@@ -1,17 +1,29 @@
 <p align="center"><img src="solasi/logo.png" alt="SOLASI" width="250"></p>
 
-# SOLASI – Zero Feed-in and Energy Control for Home Batteries
+# SOLASI – your solar power stays at home
 
 🇩🇪 [Deutsche Version](README.md)
 
-The user interface is currently available in German only.
+**Zero feed-in and energy control for home batteries in Home Assistant.** SOLASI runs your batteries so that hardly anything goes into the grid and hardly anything comes from it. It also shows where the power flows, which devices consume it and what your heating is doing. Everything runs locally, no cloud. A Codegulasch project.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/tag.webp" alt="One day in time lapse: power flow between solar, batteries, house and grid" width="800"></p>
+
+**[Try it in your browser](https://codegulasch.github.io/solasi/#vorschau)** · [Preview page](https://codegulasch.github.io/solasi/) · [Documentation](solasi/DOCS.en.md) · [Changelog](solasi/CHANGELOG.en.md)
+
+| Control | History | Power hogs | Heating |
+| :-: | :-: | :-: | :-: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/start-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/start-hell.webp" alt="Power flow" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/verlauf-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/verlauf-hell.webp" alt="Statistics" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/geraete-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/geraete-hell.webp" alt="Device ranking" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/waerme-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/waerme-hell.webp" alt="Heating" width="180"></picture> |
+
+<p align="center"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/rundgang.webp" alt="A tour through the SOLASI pages on a phone" width="260"></p>
+
+<sub>The pictures and the preview show the real interface with a made-up house. The preview is in German.</sub>
 
 > **🧪 Beta:** SOLASI is still in beta. It was developed and tested in everyday use on a system with Anker SOLIX (Solarbank 4); other storage types are implemented according to the descriptions of their integrations and have so far only been checked in simulations. It controls real hardware, so errors are possible. Always start in **Testmodus** (test mode), keep the **Not-Aus** (emergency stop) in view, and try new functions (for example grid charging and discharge lock) with short tests first. Use at your own risk. Feedback and bug reports are welcome.
 
 SOLASI is an add-on for **Home Assistant**. It controls your battery storage so that your house uses as much as possible of the electricity your
 solar system produces: hardly any feed-in to the grid, hardly any draw from the grid. Everything runs **locally** on your Home Assistant, with no cloud and no account.
 
-[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDEIN-NAME%2Fsolasi)
+[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FCodegulasch%2Fsolasi)
 
 ## What SOLASI can do
 
@@ -20,6 +32,11 @@ solar system produces: hardly any feed-in to the grid, hardly any draw from the 
 - **Eco mode:** Protects the battery at a low charge level and, if you like, learns your house's nightly base load.
 - **Use surplus:** A heating element, wall box (continuously variable) or any switches run when there is more solar power than the house needs.
 - **Multiple storage types:** Anker SOLIX, Marstek and others, plus inverter limits and a custom script for everything else. Types can be mixed.
+- **Modes:** balanced, maximum self-sufficiency, battery care, holiday, backup and your own.
+- **Grid charging** up to a target level, **discharge lock** per battery.
+- **Power hogs:** metering plugs ranked with standby and yearly cost.
+- **Heating (optional):** control room thermostats; oil, gas or pellets with usage, cost and range.
+- **Meters and phases:** water with leak warning, load per phase, accounts with roles.
 - **Live overview:** Energy flow with solar, battery, house and grid (with two systems, each with its own battery), total charge level in kWh and a card for your dashboard.
 - **Fixed entities (MQTT):** Sensors, energy counters for the Energy dashboard and switches for control, *Testmodus* (test mode) and *Not-Aus* (emergency stop).
 - **Evaluation:** Daily statistics with self-sufficiency, savings and the energy from the batteries, plus a "what if" replay (*Was wäre wenn*) using your real history data.
@@ -36,7 +53,7 @@ solar system produces: hardly any feed-in to the grid, hardly any draw from the 
 ## Installation
 
 1. In Home Assistant: **Settings → Add-ons → Add-on Store → ⋮ (top right) → Repositories** and add this address:
-   `https://github.com/DEIN-NAME/solasi` (or use the button above).
+   `https://github.com/Codegulasch/solasi` (or use the button above).
 2. Open **SOLASI**, click **Install** and **Start**, then turn on **Show in sidebar**.
 3. Open SOLASI in the sidebar. The *Willkommensseite* (welcome page) guides you through the setup.
 
@@ -91,7 +108,7 @@ With the **Not-Aus** at the top right. The battery then returns to its own mode.
 
 - Under **System → Selbsttest**, open the system check; it lists errors in your setup with a suggested solution.
 - The *Protokoll* under *System* shows what SOLASI has done.
-- If you find a bug or have an idea, [get in touch here](https://github.com/DEIN-NAME/solasi/issues/new/choose). Please attach the self-test and log, but no credentials.
+- If you find a bug or have an idea, [get in touch here](https://github.com/Codegulasch/solasi/issues/new/choose). Please attach the self-test and log, but no credentials.
 
 ## About the project
 

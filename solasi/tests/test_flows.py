@@ -107,6 +107,7 @@ def test_normaler_speicher_mit_pv_unveraendert():
     cfg = mk_cfg(); cfg["control"]["total_max_dis"] = 2000
     units = [mk_unit(cfg, 0, 80), mk_unit(cfg, 1, 40)]
     for u in units: u["pv"] = 300.0
+    cfg["features"]["solar_first"] = False                                   # klassische Aufteilung
     d = decide(cfg, mk_snap(cfg, 400, units))
     assert d["t_target"] == 390 and [u["p"] for u in units] == [280, 110]    # wie ohne PV-Daten
 

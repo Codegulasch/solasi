@@ -1,9 +1,9 @@
 name: "SOLASI"
-version: "2.4.0"
+version: "2.12.3"
 slug: solasi
 stage: experimental
 description: "[BETA] SOLASI – Nulleinspeisung und Energieregelung für Heimspeicher (Anker SOLIX, Marstek u. a.) mit Eco-Modus, Überschusssteuerung, Not-Aus und Live-Übersicht"
-url: "https://github.com/DEIN-NAME/solasi"
+url: "https://github.com/Codegulasch/solasi"
 arch:
   - amd64
   - aarch64

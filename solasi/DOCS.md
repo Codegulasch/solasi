@@ -20,12 +20,13 @@ Alle Einstellungen nimmst du in der Oberfläche von SOLASI vor (Seitenleiste in 
 7. [Sicherheit und Not-Aus](#sicherheit-und-not-aus)
 8. [Benachrichtigungen](#benachrichtigungen)
 9. [Auswertung: Statistik und Replay](#auswertung-statistik-und-replay)
-10. [Selbsttest und Energiebilanz](#selbsttest-und-energiebilanz)
-11. [Dashboard-Karte](#dashboard-karte)
-12. [Feste Entitäten und Energie-Dashboard (MQTT)](#feste-entitäten-und-energie-dashboard-mqtt)
-13. [Sicherung der Einstellungen](#sicherung-der-einstellungen)
-14. [Häufige Fragen und Fehlersuche](#häufige-fragen-und-fehlersuche)
-15. [Datenschutz und Haftung](#datenschutz-und-haftung)
+10. [Wärme](#wärme), [Funktionen auswählen](#funktionen-auswählen)
+11. [Selbsttest und Energiebilanz](#selbsttest-und-energiebilanz)
+12. [Dashboard-Karte](#dashboard-karte)
+13. [Feste Entitäten und Energie-Dashboard (MQTT)](#feste-entitäten-und-energie-dashboard-mqtt)
+14. [Sicherung der Einstellungen](#sicherung-der-einstellungen)
+15. [Häufige Fragen und Fehlersuche](#häufige-fragen-und-fehlersuche)
+16. [Datenschutz und Haftung](#datenschutz-und-haftung)
 
 ## Voraussetzungen
 
@@ -62,11 +63,17 @@ Links steht die Seitenleiste, am Handy eine Leiste unten (der Rest steckt im Men
 
 | Bereich | Inhalt |
 |---|---|
-| **Betrieb** | *Übersicht* (Kennzahlen, Zähler, Energiefluss, Speicher, Überschuss, Protokoll), *Speicher*, *Überschuss*, *Zähler* |
-| **Auswertung** | *Statistik* und *Replay* |
-| **System** | *Selbsttest*, *Protokoll*, *Dashboard-Karte*, *Entitäten (MQTT)* |
-| **Einrichtung** | Zähler und Speicher einrichten, auch als Assistent beim ersten Start |
-| **Einstellungen** | *Regelung*, *Sicherheit & Meldungen*, *Darstellung* |
+| **Steuern** | Die Schaltzentrale: Betrieb *Aus / Test / Live*, Modi, Energiefluss, je Speicher Schnellaktionen (*Entladen sperren*, *Aus Netz laden*, *Pause*) und aufklappbare *Grenzen*, Netz-Laden und „Laufende Eingriffe“. Unterseite *Netz-Laden & Sperre* mit allen Optionen |
+| **Fluss** | Kennzahlen, Zähler, Energiefluss, Verlauf, Speicher, Überschuss, Protokoll (die frühere Übersicht, blockweise anordenbar) |
+| **Verlauf** | *Statistik* (inkl. Tagesverlauf und Wasser) und *Was-wäre-wenn* |
+| **Geräte** | *Stromfresser* |
+| **Automatik** | Zeitpläne und Wenn-dann-Regeln |
+| **Einrichtung** | *Übersicht*, *Speicher*, *Zähler*, *Phasen*, *Überschuss*, *Ziele*, *Regelung*, *Sicherheit & Meldungen*, *Darstellung*, *Assistent*, *Konten* |
+| **System** | *Gesundheit* (Selbsttest), *Protokoll*, *Dashboard-Karte*, *Entitäten (MQTT)*, *Update* (Experten-Modus) |
+
+**Suchen und Befehle (Strg+K bzw. Cmd+K):** Öffnet eine Suche für Aktionen und Einstellungen. „sperren 4“ sperrt das Entladen eines Speichers für 4 Stunden, „live“ schaltet den Betrieb um, „sicherung“ springt zur Hauptsicherung. Mit ↑ ↓ wählen, Enter führt aus, Esc schließt. Das Suchsymbol in der Kopfleiste öffnet sie ebenfalls (auch am Handy).
+
+**Speicher einrichten:** Oben stehen die *Wichtigen Einstellungen* (Name, Mindest- und Höchst-Ladestand, Leistungen, Kapazität). Darunter liegen *Verbindung & Entitäten*, *Messwerte*, *Grenzen im Speicher* und *Umladen & Abregelung* als aufklappbare Abschnitte mit Status („alles erkannt“, „n Entitäten unbekannt“). Ein Abschnitt öffnet sich von selbst, wenn etwas fehlt. Die klassische Ansicht (*Darstellung*) bringt die alten Menüs zurück.
 
 Die Kopfleiste zeigt Verbindung und Modus (**Live**, **Testmodus**, **Beobachten** oder **Gestoppt**) und enthält die Schalter **Regelung** und **Testmodus** sowie den **Not-Aus**, der vor dem Auslösen nachfragt.
 Ein Hinweisband erscheint, wenn etwas Aufmerksamkeit braucht. Unter *Einstellungen → Darstellung* wählst du Startseite und Dichte; beides gilt nur für das jeweilige Gerät.
@@ -148,12 +155,14 @@ Jede Funktion lässt sich einzeln ein- und ausschalten.
 | **Strenge Nulleinspeisung bei vollem Speicher** | Ein voller Speicher wird auf „Entladen“ gestellt, damit die Solarleistung gedrosselt wird statt ins Netz zu gehen. Ob der Speicher das umsetzt, hängt von seiner Firmware ab. Der Selbsttest beobachtet es |
 | **Externe Steuerung automatisch einschalten** | Sobald SOLASI live steuert, stellt es den Betriebsmodus des Speichers auf externe Steuerung (bei Anker `third_party_control`): beim Start, nach „Fortsetzen“ und wenn der Modus von außen verstellt wird. Zum Zurückgeben dient der Not-Aus |
 | **PV direkt ins Haus geben, auch bei leerem Speicher** | Liegt der Ladestand unter dem Minimum, darf der Speicher trotzdem so viel abgeben, wie seine Module gerade liefern. Die Batterie wird dabei nicht entladen. Braucht den PV-Sensor |
+| **Solar zuerst** | Hat ein Speicher gerade genug Sonne für den Hausbedarf, deckt er ihn mit den Modulen und gibt nichts aus der Batterie ab – der Akku lädt dabei weiter. Erst der Rest wird nach der gewählten Aufteilung (z. B. „nach Ladestand“) aus den Batterien geholt. Braucht den PV-Sensor je Speicher. Voreingestellt an |
 | **Failsafe** | Fällt der Zähler aus, gehen die Speicher auf 0 W. Fließt noch Leistung, obwohl 0 W gewollt sind, wird 0 W erneut gesendet |
 
 ### Grenzen und Akku
 - **Gesamtlimit Entladung / Laden:** Voreingestellt sind vorsichtige 800 W für die Abgabe. Passe es an deine Anlage und die Vorgaben deines Netzbetreibers an.
 - **Nicht entladen unter / Nicht laden über:** Ladestandsgrenzen (voreingestellt 15 % und 99 %). Eine Hysterese verhindert Hin- und Herschalten an der Grenze.
 - **Eco-Modus ab mittlerem Ladestand** (voreingestellt 35 %) und **Eco-Entladeleistung** (150 W) legen fest, wann und wie stark Eco bremst.
+- **Leere Speicher:** An der Entladegrenze gilt ein Speicher als „leer, nur Solar“ und gibt nur seine aktuelle Solarleistung ins Haus (Höchstwert der letzten 60 Sekunden bzw. nachgewiesene Abgabe). Erst **„Wiedereinstieg“** Punkte über der Grenze (voreingestellt 5) entlädt er wieder aus der Batterie. Die Übersicht zeigt dann „Nur Solar“.
 - **Grundlast lernen:** Mit „Eco-Leistung aus gelernter Grundlast“ misst SOLASI nachts den Verbrauch deines Hauses und passt die Eco-Leistung selbst an (Median der letzten sieben Nächte plus Zuschlag).
   Dafür braucht es Sensoren für Laden und Entladen oder einen Hausverbrauchs-Sensor. Der gelernte Wert steht in den Einstellungen und als `sensor.solasi_base_load`.
 
@@ -218,6 +227,44 @@ Die Werte sind Näherungen. Für den Hausverbrauch braucht SOLASI Sensoren für 
 Schaltvorgänge im Vergleich zu den gemessenen Werten und zu deinen aktuellen Einstellungen. Voraussetzung sind Netzsensor sowie je Speicher Ladestand, Lade- und Entladeleistung und PV-Leistung, außerdem ein aktiver Recorder.
 Das Replay ist eine **Näherung**. Der „Modell-Check“ zeigt, wie weit die Simulation mit deinen Einstellungen vom Gemessenen abweicht. Mit der Annahme „Firmware drosselt PV bei vollem Speicher“ spielst du beide Möglichkeiten durch.
 
+## Wärme
+
+Unter **Wärme** steuerst du Heizkörper-Thermostate, z. B. die tado-Räume aus Home Assistant. Zuerst unter *Einrichtung → Funktionen* **Wärme** einschalten, dann unter *Wärme → Einrichten* die Räume anlegen: Die Thermostate (`climate`-Entitäten) werden als Vorschläge angeboten. Die Sensoren des Geräts (Temperatur, Ziel, Heizung %, Fenster, Verbindung, z. B. bei tado CE) findet SOLASI selbst; im Einrichten lassen sie sich je Raum überschreiben. Dazu Komfort- und Abwesend-Temperatur je Raum.
+
+- **Räume:** Ist- und Solltemperatur, „heizt“, Ventilstellung, Fensterhinweis. Mit **−/+** änderst du den Soll in 0,5-Schritten (gesendet wird kurz nach dem letzten Tipp). **Auto** gibt den Raum an den Zeitplan des Herstellers zurück, **Boost** heizt für die eingestellte Zeit auf die Boost-Temperatur und springt dann zurück auf Auto, **Aus** schaltet das Thermostat ab.
+- **Haus** (oben auf *Räume*): *Automatik, Komfort, Nacht, Abwesend, Urlaub* für alle Räume, optional mit **Dauer** – danach wieder Automatik. Nacht ist Komfort minus die eingestellte Absenkung. Der **Haus-Regler ±°C** verschiebt alle Räume gemeinsam; stellst du ihn zurück, sind die Sollwerte wieder wie vorher (Räume aus oder im Boost bleiben unberührt). Mit Automatik und Haus-Regler gilt: tado behandelt eine Temperaturänderung als manuelle Überschreibung bis zum nächsten Zeitplanwechsel.
+- **Wärmepumpe:** Unter *Einrichten* die Sensoren zuordnen; SOLASI zeigt Leistung, COP (Wärme ÷ Strom) und Temperaturen. Steuern lässt sie sich noch nicht.
+- Die Zeitpläne bleiben beim Hersteller (tado); SOLASI ändert sie nicht.
+
+### Wärmeerzeuger, Heizöl und Statistik
+
+Unter *Wärme → Einrichten → Wärmeerzeuger* legst du an, womit du heizt: **Öl, Gas, Pellets, Wärmepumpe, Fernwärme oder Strom** – auch mehrere. Der Erzeuger wird nur **beobachtet**, SOLASI schaltet ihn nie. Den Verbrauch holt SOLASI aus der besten Quelle, die du angibst:
+
+1. **Zähler** (hat Vorrang): eine steigende Entität in m³, kWh oder Liter, z. B. ein Gaszähler.
+2. **Leistung** bei kWh-Erzeugern (Wärmepumpe, Strom): die Leistung wird über die Zeit zu kWh aufsummiert.
+3. **Laufzeit × Durchsatz** (Öl, Gas, Pellets): *Läuft er gerade?* aus einer **Leistung** (läuft ab einer Schwelle in W, z. B. ein Shelly an Brenner oder Steckdose), einem **Status** (an/aus) oder einem **Betriebsstundenzähler**. Der Durchsatz je Stunde steht auf dem Typenschild des Brenners (Öl grob Feuerungsleistung ÷ 10 in l/h) und wird bei jeder Volltank-Lieferung automatisch nachgezogen.
+4. **Nur Lieferungen und Wetter:** Trägst du Lieferungen mit „Tank danach voll“ ein, kennt SOLASI den Verbrauch zwischen zwei Füllungen und verteilt ihn nach Heizgradtagen (Raum 20 °C, Heizgrenze 15 °C) auf die Tage. Dafür unter *Außentemperatur* eine Wetter-Entität oder einen Sensor wählen.
+
+**Schwelle für „läuft“:** An einer Steckdose hängen oft Regelung, Pumpe und Ölvorwärmer mit. Die Schwelle muss daher zwischen Bereitschaft und Brennerbetrieb liegen. Auf der Seite *Heizkessel* zeigt **Kurve laden** die Leistung der letzten 6 Stunden samt Schwelle. Der Shelly sollte nur messen: „nach Stromausfall: an“ und kein Schalten aus der Ferne.
+
+**Heizöl (Tankseite):** *Tankstand ablesen* (ein Feld je Tank, die Summe zählt) und *Lieferung eintragen*. Daraus rechnet SOLASI den Stand weiter, schätzt die **Reichweite** (Stand ÷ Ø der letzten 14 Tage) und zeigt Verbrauch, kWh und Kosten für Monat und Jahr. Der Preis kommt aus der letzten Lieferung. Ein Grenzwertgeber (Überfüllsicherung) liefert keinen Füllstand und wird nicht genutzt.
+
+**Wärme-Statistik** (unter *Verlauf → Statistik → Reiter „Wärme“*): Energie (kWh) und Kosten je Erzeuger, bei 14 bis 90 Tagen je Tag, bei einem Jahr je Monat, mit Vergleich zum Vorjahr, sobald Daten vorliegen. **Effizienz** ist der Verbrauch je Heizgradtag – sinkt der Wert, hat sich Dämmung oder Anlage verbessert. Die **Heizkennlinie** trägt jeden Tag als Punkt auf (Außentemperatur gegen kWh); daraus rechnet SOLASI eine Gerade und sagt, was das Haus bei 0 °C oder −5 °C braucht. Sie erscheint ab sieben Heiztagen mit Außentemperatur und Verbrauch. Die **Heatmap** zeigt aus der Laufzeit, zu welchen Stunden der Erzeuger läuft (die ersten 14 Tage füllen sich ab dem Update). Dazu Rangliste der Räume nach Heizzeit, Strom + Wärme je Monat (Netzbezug × Bezugspreis) und je Raum Ø Ist, Ø Soll, Heizzeit und Verlauf. Aufgezeichnet wird, solange das Modul Wärme an ist; Räume und Außentemperatur im Takt von 30 Sekunden, gespeichert wird alle paar Minuten.
+
+**Brennstoffpreise:** Unter *Einrichten → Brennstoffpreise* führst du je Brennstoff eine Liste „Preis ab Datum“. Pellets rechnest du in € je kg (0,33 € je kg = 330 € je t). SOLASI nimmt für jeden Tag den **jüngsten** Preis bis dahin – aus einer eingetragenen Lieferung, der Liste oder der Live-Quelle. Als Live-Quelle (z. B. ein Preisportal) trägst du eine Entität aus Home Assistant ein, etwa einen REST-Sensor, und einen Faktor zur Einheit (liefert das Portal € je 100 l, ist er 0,01). Den Wert merkt sich SOLASI einmal je Tag; fällt die Quelle aus, gilt der letzte Preis weiter.
+
+**Durchsatz:** Beim Erzeuger kannst du die **Feuerungsleistung** (Typenschild, kW) eintragen; *Durchsatz aus Leistung berechnen* teilt sie durch die Energie je Einheit (Öl 22 kW ÷ 9,96 ≈ 2,2 l/h). Danach kalibriert sich der Wert selbst: aus den zwei jüngsten bekannten Tankständen (Volltank-Lieferung, Lieferung mit Stand danach oder Ablesung) und der Laufzeit dazwischen. Dafür sind mindestens 8 Stunden Laufzeit und 80 % erfasste Tage nötig.
+
+**Pelletofen mit Leistungsstufen:** Beim Erzeuger „Pellets“ mit Status oder Leistung als Quelle erscheint der Block *Leistungsstufen*. Trage die Entität der aktuellen Stufe ein (Zahl, auch „P3“), den Verbrauch bei Stufe 1 und bei der höchsten Stufe (MCZ: etwa 0,85 und 2,7 kg/h) und die Anzahl der Stufen. Dazwischen steigt der Verbrauch linear an; ein Korrekturfaktor gleicht Abweichungen zu deinen Ablesungen aus. Ohne Entität zählt der feste Durchsatz.
+
+**Raumkarte und Raum-Blatt:** Die Kacheln sind nach der Ist-Temperatur eingefärbt. Trage unter *Einrichten* je Raum eine **Etage** ein (z. B. EG, OG), erscheint ein Etagen-Umschalter. Ein Tipp auf die Kachel öffnet das Raum-Blatt mit Soll, Auto/Boost/Aus und dem 24-Stunden-Verlauf. Die **Aufheizzeit** misst SOLASI bei jedem Heizlauf (mindestens 10 Minuten und 0,3 °C Anstieg); nach drei Läufen steht sie da. Der 24-Stunden-Verlauf wird im 15-Minuten-Raster gespeichert und füllt sich nach dem Update.
+
+**Übersicht:** Mit eingerichtetem Erzeuger zeigt die Übersicht zusätzlich die Kacheln *Heizung* (Leistung, läuft/aus, kWh heute) und – bei Öl/Pellets – *Heizöl* (Liter heute, Tankstand, Reichweite).
+
+## Funktionen auswählen
+
+Unter *Einrichtung → Funktionen* schaltest du Bereiche einzeln ein oder aus: Steuern, Netz-Laden, Stromfresser, Phasen, Überschuss, Automatik, Was-wäre-wenn, Wärme. Ausgeblendete Bereiche verschwinden aus Menü, Schnellwahl und Suche. Einstellungen und Daten bleiben erhalten. Stromfresser (Aufzeichnung) und Wärme pausieren dann im Hintergrund; eine laufende Überschuss-Steuerung oder Automatik schaltest du dort selbst aus.
+
 ## Selbsttest und Energiebilanz
 
 **System → Selbsttest** zeigt:
@@ -244,7 +291,15 @@ Tippe in der Übersicht auf eine Kachel (Tagesverbrauch, Zähler, Solarertrag, N
 
 ## Blöcke anordnen
 
-Unter *Einstellungen → Darstellung → Anordnung* legst du die Reihenfolge der Blöcke in **Übersicht** (Kennzahlen, Zähler, Energiefluss, Verlauf, Speicher, Überschuss, Protokoll) und **Statistik** (Zeitraum, Kennzahlen, Diagramm) fest. Mit den Pfeilen verschiebst du einen Block, mit dem Haken blendest du ihn aus. Die Anordnung wird mit *Speichern* abgelegt und gilt auf allen Geräten. *Standard wiederherstellen* setzt sie zurück. Falls die Seite beim Scrollen von allein springt: *Einstellungen → Darstellung → Sprung-Diagnose* einschalten, dann erscheint unten links, was sich verschiebt.
+Unter *Einstellungen → Darstellung → Anordnung* legst du die Reihenfolge der Blöcke in **Übersicht** (Kennzahlen, Zähler, Energiefluss, Verlauf, Speicher, Überschuss, Protokoll) und **Tagesverlauf:** Im Reiter *Tagesverlauf* der Statistik siehst du jeden Tag in 5-Minuten-Schritten: Solar (gelb), Haus (grau), aus Speichern (türkis), Netzbezug (rot) und Speicher lädt (blau). Blättere mit ◀ ▶ oder wähle ein Datum; Maus oder Fingertipp zeigt Uhrzeit, Leistungen und Ladestand. Aufgezeichnet wird ab Version 2.5.0 (400 Tage), frühere Tage fehlen.
+
+**Lücken im Tagesverlauf:** Fehlen 5-Minuten-Felder (z. B. nach einem Neustart), füllt SOLASI sie aus dem Verlauf von Home Assistant nach, nach dem Start und danach stündlich. Das setzt voraus, dass die Sensoren für Netz, Speicher und Solar im HA-Recorder aufgezeichnet werden. Nachgefüllte Werte sind etwas gröber, eigene Aufzeichnungen haben Vorrang. Was auch HA nicht hat, wird schraffiert.
+
+**Stromfresser-Tagesverlauf:** Im Reiter *Tagesverlauf* der Stromfresser siehst du alle Geräte eines Tages gestapelt, dazu den nicht gemessenen Rest. Mit den Chips wechselst du auf ein einzelnes Gerät (mit dem Haus als dünner Linie). Läuft ein Gerät mit Zyklen auffällig lange am Stück, wird der Zeitraum rot markiert. Es stehen die Minutenwerte der letzten 90 Tage zur Verfügung.
+
+**Wasser & Zähler:** Der Reiter zeigt den Verbrauch eines Zählers pro Stunde aus der Langzeitstatistik von Home Assistant, dazu Tagessumme, 7-Tage-Schnitt und Nachtgrundlast. Mit *Zähler → Leck-Überwachung* meldet SOLASI einen Verdacht, wenn zwischen 00 und 05 Uhr in jeder Stunde mehr als der Grenzwert (Liter pro Stunde) fließt. Das funktioniert für Zähler in m³ oder Liter.
+
+**Statistik** (Zeitraum, Kennzahlen, Diagramm) fest. Mit den Pfeilen verschiebst du einen Block, mit dem Haken blendest du ihn aus. Die Anordnung wird mit *Speichern* abgelegt und gilt auf allen Geräten. *Standard wiederherstellen* setzt sie zurück. Falls die Seite beim Scrollen von allein springt: *Einstellungen → Darstellung → Sprung-Diagnose* einschalten, dann erscheint unten links, was sich verschiebt.
 
 Auf breiten Bildschirmen verteilt SOLASI die Blöcke in der gewählten Reihenfolge auf zwei Spalten, am Handy stehen sie untereinander.
 
@@ -345,7 +400,7 @@ Lade die Seite neu (`Strg + Umschalt + R`, auf dem Mac `Cmd + Umschalt + R`).
 Einstellungen, Statistik und gelernte Werte liegen im Datenordner des Add-ons und sind Teil der Home-Assistant-Backups.
 
 **Ich habe einen Fehler gefunden oder eine Idee.**
-Melde dich unter [github.com/DEIN-NAME/solasi/issues](https://github.com/DEIN-NAME/solasi/issues/new/choose). Bitte hänge Selbsttest und Protokoll an, aber keine Zugangsdaten.
+Melde dich unter [github.com/Codegulasch/solasi/issues](https://github.com/Codegulasch/solasi/issues/new/choose). Bitte hänge Selbsttest und Protokoll an, aber keine Zugangsdaten.
 
 ## Datenschutz und Haftung
 

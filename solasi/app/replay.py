@@ -11,7 +11,7 @@ ALLOWED = {
     "control.offset_discharge": (0, 500), "control.offset_charge": (0, 500), "control.step": (1, 200),
     "control.total_max_dis": (0, 10000), "control.total_max_chg": (0, 10000), "control.split": ("equal", "soc", "sequential"),
     "features.eco": bool, "features.thresholds": bool, "features.ac_charge": bool, "features.strict_zero": bool,
-    "soc.min": (0, 100), "soc.max": (0, 100), "soc.hyst": (0, 50), "soc.eco_threshold": (0, 100), "soc.base_load": (0, 5000),
+    "soc.min": (0, 100), "soc.max": (0, 100), "soc.hyst": (0, 50), "soc.restart": (0, 50), "soc.eco_threshold": (0, 100), "soc.base_load": (0, 5000),
 }
 
 

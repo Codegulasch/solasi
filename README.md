@@ -1,15 +1,29 @@
 <p align="center"><img src="solasi/logo.png" alt="SOLASI" width="250"></p>
 
-# SOLASI – Nulleinspeisung und Energieregelung für Heimspeicher
+# SOLASI – dein Solarstrom bleibt im Haus
 
 🇬🇧 [English version](README.en.md)
+
+**Nulleinspeisung und Energieregelung für Heimspeicher in Home Assistant.** SOLASI führt deine Speicher so, dass kaum etwas ins Netz geht und kaum etwas aus dem Netz kommt. Dazu zeigt es, wohin der Strom fließt, welche Geräte ihn fressen und was die Heizung macht. Alles läuft lokal, ohne Cloud. Ein Codegulasch Projekt.
+
+<p align="center"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/tag.webp" alt="Ein Tag im Zeitraffer: Energiefluss zwischen Solar, Speichern, Haus und Netz" width="800"></p>
+
+**[Im Browser ausprobieren](https://codegulasch.github.io/solasi/#vorschau)** · [Vorschauseite](https://codegulasch.github.io/solasi/) · [Installieren](#installation) · [Anleitung](solasi/DOCS.md) · [Änderungen](solasi/CHANGELOG.md)
+
+| Steuern | Verlauf | Stromfresser | Heizung |
+| :-: | :-: | :-: | :-: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/start-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/start-hell.webp" alt="Energiefluss" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/verlauf-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/verlauf-hell.webp" alt="Statistik" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/geraete-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/geraete-hell.webp" alt="Rangliste der Geräte" width="180"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/waerme-dunkel.webp"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/waerme-hell.webp" alt="Heizung" width="180"></picture> |
+
+<p align="center"><img src="https://raw.githubusercontent.com/Codegulasch/solasi/main/docs/bilder/rundgang.webp" alt="Rundgang am Handy durch die Seiten von SOLASI" width="260"></p>
+
+<sub>Die Bilder und die Vorschau zeigen die echte Oberfläche mit einem erfundenen Haus.</sub>
 
 > **🧪 Beta:** SOLASI ist noch in der Beta-Phase. Es wurde an einer Anlage mit Anker SOLIX (Solarbank 4) entwickelt und im Alltag erprobt; andere Speichertypen sind nach den Beschreibungen ihrer Integrationen umgesetzt und bisher nur in Simulationen geprüft. Es steuert echte Hardware, Fehler sind möglich. Fang immer im **Testmodus** an, behalte den **Not-Aus** im Blick und prüfe neue Funktionen (zum Beispiel Netz-Laden und Entladesperre) zuerst mit kurzen Versuchen. Die Nutzung erfolgt auf eigene Verantwortung. Rückmeldungen und Fehlerberichte sind willkommen.
 
 SOLASI ist ein Add-on für **Home Assistant**. Es steuert deinen Batteriespeicher so, dass dein Haus möglichst viel von dem Strom verbraucht, den deine
 Solaranlage erzeugt: kaum Einspeisung ins Netz, kaum Bezug aus dem Netz. Alles läuft **lokal** auf deinem Home Assistant, ohne Cloud und ohne Konto.
 
-[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDEIN-NAME%2Fsolasi)
+[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FCodegulasch%2Fsolasi)
 
 ## Was SOLASI kann
 
@@ -18,6 +32,11 @@ Solaranlage erzeugt: kaum Einspeisung ins Netz, kaum Bezug aus dem Netz. Alles l
 - **Eco-Modus:** Schont den Akku bei niedrigem Ladestand und lernt auf Wunsch die nächtliche Grundlast deines Hauses.
 - **Überschuss nutzen:** Heizstab, Wallbox (stufenlos) oder beliebige Schalter laufen, wenn mehr Solarstrom da ist, als das Haus braucht.
 - **Mehrere Speichertypen:** Anker SOLIX, Marstek und andere, dazu Wechselrichter-Limits und ein eigenes Skript für alles Weitere. Typen lassen sich mischen.
+- **Modi:** Ausgewogen, Max. Autarkie, Akku schonen, Urlaub, Notstrom und eigene.
+- **Aus dem Netz laden** bis zu einem Ladestand, **Entladen sperren** je Speicher.
+- **Stromfresser:** Messsteckdosen als Rangliste mit Standby und Kosten im Jahr.
+- **Heizung (abschaltbar):** Raumthermostate steuern, Heizöl, Gas oder Pellets mit Verbrauch, Kosten und Reichweite.
+- **Zähler und Phasen:** Wasser mit Leck-Warnung, Last je Phase, Konten mit Rollen.
 - **Live-Übersicht:** Energiefluss mit Solar, Speicher, Haus und Netz (bei zwei Anlagen jede mit ihrem Speicher), Gesamt-Ladestand in kWh und eine Karte für dein Dashboard.
 - **Feste Entitäten (MQTT):** Sensoren, Energiezähler für das Energie-Dashboard und Schalter für Regelung, Testmodus und Not-Aus.
 - **Auswertung:** Tagesstatistik mit Autarkie, Ersparnis und der Energie aus den Speichern sowie ein „Was wäre wenn“-Replay mit deinen echten Verlaufsdaten.
@@ -34,7 +53,7 @@ Solaranlage erzeugt: kaum Einspeisung ins Netz, kaum Bezug aus dem Netz. Alles l
 ## Installation
 
 1. In Home Assistant: **Einstellungen → Add-ons → Add-on-Store → ⋮ (oben rechts) → Repositories** und diese Adresse hinzufügen:
-   `https://github.com/DEIN-NAME/solasi` (oder den Knopf oben benutzen).
+   `https://github.com/Codegulasch/solasi` (oder den Knopf oben benutzen).
 2. **SOLASI** öffnen, **Installieren** und **Starten**, dann **In der Seitenleiste anzeigen** einschalten.
 3. SOLASI in der Seitenleiste öffnen. Die Willkommensseite führt durch die Einrichtung.
 
@@ -89,7 +108,7 @@ Mit dem **Not-Aus** oben rechts. Der Speicher geht dann zurück in seinen eigene
 
 - Öffne unter **System → Selbsttest** die Systemprüfung, sie nennt Fehler in der Einrichtung mit Lösungsvorschlag.
 - Das **Protokoll** unter *System* zeigt, was SOLASI getan hat.
-- Findest du einen Fehler oder hast du eine Idee, [melde dich hier](https://github.com/DEIN-NAME/solasi/issues/new/choose). Bitte hänge Selbsttest und Protokoll an, aber keine Zugangsdaten.
+- Findest du einen Fehler oder hast du eine Idee, [melde dich hier](https://github.com/Codegulasch/solasi/issues/new/choose). Bitte hänge Selbsttest und Protokoll an, aber keine Zugangsdaten.
 
 ## Über das Projekt
 

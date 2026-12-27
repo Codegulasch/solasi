@@ -2,6 +2,89 @@
 
 🇩🇪 [Deutsche Version](CHANGELOG.md)
 
+## 2.12.3
+- **Security fix:** Updates could be uploaded or rolled back through the separate port (off by default), although this is meant to work through Home Assistant only. Without an account, anyone on the local network could do it. If you opened the port, install this update.
+
+## 2.12.2
+- **Fixed: overshoot with slow storage units.** If a unit needs 10 to 15 seconds to react to a setpoint (in the video: DACH at high solar power), SOLASI already counted the part not yet delivered. The setpoint wound up (e.g. 986 → 1160 W), and once the device reacted the power flowed into the grid (up to 800 W feed-in although the load was long gone). If the measured output of a unit deviates clearly from the setpoint for more than 8 seconds, the measurement now counts. In the simulation the mean deviation with 10 to 15 s reaction time dropped from about 800 W to about 400 W. Fast units behave as before. Needs the unit's output power sensor.
+
+## 2.12.1
+- **Empty detection by behaviour:** If SOLASI requests more than 50 W above a unit's solar power, the battery delivers nothing for 20 seconds and the state of charge is at most 3 points above the limit, the unit counts as empty ("solar only") until the restart point. So control also works when the discharge limit inside the device is higher than SOLASI knows. Before, it took 90 seconds until the lock.
+
+## 2.12.0
+- **Control with empty storage reworked.** A storage unit at its discharge limit is now **"empty, solar only"**: it only passes solar power to the house and discharges the battery again only once it is **"restart"** points above the limit (new under *Battery limits & Eco*, default 5, at least the hysteresis). Before, the unit hovered around the limit because its output kept switching between "solar only" and "full".
+- **Fixed: setpoint dropped in 10 W steps despite grid import.** The solar limit of an empty unit depended on the currently measured solar power. If the unit throttles its solar input to the requested output, the limit fell by 10 W every cycle. Now the **peak of the last 60 seconds** and the **output the device provably delivers** count. If the device delivers everything that is set, SOLASI probes upward in 40 W steps.
+- New indicator **"Solar only: <unit>"** (overview and card), so it is visible why there is grid import right now.
+
+## 2.11.1
+- **Fixed: thermostats showed wrong values with tado CE in automatic mode.** The `climate` entity sometimes reports stale actual and target temperatures. SOLASI now uses the **device's own sensors**: temperature, target, heating in %, window and connection. They are found **automatically** from the room name; a room counts as "heating" when heating power is above 0 %. In *Heating → Setup* you can also set temperature, target, valve and window sensor per room by hand (takes priority).
+
+## 2.11.0
+- **Fuel prices** (new, *Heating → Setup*): one price list for everything you burn (oil €/l, gas €/m³, pellets €/kg, electricity and district heating €/kWh). Each entry is valid **from its date**, so past months are costed at the price of that time. The most recent price wins, whether from a **delivery**, the **list** or a **live source**. The live source is a Home Assistant entity (e.g. a REST sensor from a price portal) with a factor, e.g. 0.01 for "€ per 100 l"; SOLASI stores the value per day. The per-generator price is gone; old values stay as a fallback.
+- **Power levels for the pellet stove:** name the entity that provides the current level (number 1 to 5, also "P3" or "3"). SOLASI computes consumption per level linearly between level 1 (e.g. 0.85 kg/h) and the highest level (e.g. 2.7 kg/h), so consumption during run time is more accurate. A correction factor closes the gap to your measurements.
+- **Easier throughput:** (1) enter the nominal power from the type plate and a button computes l/h or kg/h. (2) Throughput **now also calibrates on tank readings**, not only on full-tank deliveries: from the two most recent known tank levels and the run time in between. Differences under 3 % of tank capacity are ignored so reading errors do not distort it.
+- Daily costs use the price valid on that day (today, month, year, statistics).
+
+## 2.10.1
+- **Fixed: the "Heating" menu item disappeared after reloading the page.** At start the menu was built before the settings were loaded and did not know about Heating yet; only switching it off and on brought it back. The menu now rebuilds as soon as the settings are loaded (also after import and "Discard") and keeps the current page highlighted. The 2.9.1 fix addressed only part of the problem.
+
+## 2.10.0
+- **Heating redesigned.** *Heating → Rooms* now starts with an overview of the whole house: house average in a ring, one sentence on the state, outdoor temperature, whether the generator runs and how long the tank lasts. Below it the house mode and the **room map as a heat picture**: every tile is coloured by its temperature (cold blue, warm orange) and shows heating, open window and boost. Rooms with a **floor** (new field under *Setup*) get a floor switch. Today's figures (use, run time, tank) and the **last 24 hours** (house avg, outdoor, generator running) follow.
+- **Room sheet:** tapping a tile opens the target control, Auto/Boost/Off and the 24-hour curve (actual, target, heating phases). New: the **warm-up time** – SOLASI measures on every heating run how many minutes the room needs for +1 °C and shows how long it takes to reach the target.
+- **Statistics → "Heating" tab** (instead of its own menu item): energy, cost, **heating degree days and efficiency (kWh per degree day)** with last year, the house's **heating curve** (daily use against outdoor temperature, with fitted line and projection "at 0 °C you need about …"), a **heat map "When does the generator run?"** (14 days × hour), a ranking of rooms by heating time, and electricity plus heating together per month.
+- **Overview:** two new tiles after Solar, House, Battery and Grid: **Heating** (power, running/off, kWh today) and **Heating oil** (litres today, tank level, range). Tapping opens the page. Without a generator they stay hidden; hide them like other tiles under *Layout*.
+- The energy flow stays a pure electricity flow.
+
+## 2.9.1
+- **Fixed: the "Heating" menu item disappeared.** The switches under *Setup → Functions* only lasted until the next reload because they waited for "Save". They are now **saved immediately**.
+
+## 2.9.0
+- **House mode:** on *Heating → Rooms* you control all rooms centrally: **Auto, Comfort, Night, Away, Holiday**, optionally with a **duration** (2 hours up to 2 weeks, or until a date) – afterwards the house returns to Auto by itself. Plus a **house dial ±°C** that raises or lowers all rooms together; rooms that are off or boosting are left alone. Night = comfort minus a configurable drop.
+- **Heat sources** (new, under *Heating → Setup*): oil, gas, pellets, heat pump, district heating or electric – several at once if you like. SOLASI takes consumption from the best source available: a **meter** in Home Assistant, **power** over time, **run time × throughput** (power above a threshold, a state, or an hours counter) or – with no hardware at all – **deliveries plus heating degree days**. The source is only observed, never switched.
+- **"Boiler" page:** running / off, power, run time and starts today, consumption in units and kWh, boiler, flow, return and hot-water temperature. A **power curve** of the last 6 hours with the threshold drawn in helps to set "running" correctly.
+- **"Heating oil" page** (for gas "Gas", for pellets "Pellets"): **tank level** (several tanks, estimated from delivery or reading), **range in days**, consumption today, average per day, month, year with kWh and cost, price and throughput. **Read tank** and **add delivery** (date, amount, price, tank full afterwards). With every full-tank delivery the throughput **calibrates itself**.
+- **"Heating statistics" page:** energy and cost per source (days, months for one year), comparison with last year, outdoor temperature and heating degree days, per room average actual, average target, heating time and trend. Recording starts when you switch it on.
+- **Setup:** outdoor temperature (weather entity or sensor), night drop, sources with type, running detection, throughput, meter, energy per unit, price, tanks and temperatures. Boiler and Heating oil only appear once a matching source exists.
+- **Under the hood:** `/api/heat/fuel`, `/api/heat/stats`, `/api/heat/power`, `/api/heat/delivery`, `/api/heat/reading`, `/api/heat/offset`. Scenes optionally accept `until`.
+
+## 2.8.0
+- **New: Heating.** Show and control radiator thermostats (e.g. tado). Per room: current and target temperature, heating state, valve position and open-window hint; target in 0.5° steps, **Auto / Boost / Off**, plus scenes for all rooms (**Auto, Comfort, Away, Holiday**). Boost runs for a configurable time (default 30 minutes) and then returns to Auto. Set up under *Heating → Setup*: pick rooms from suggestions found in Home Assistant.
+- **Heat pump (display):** assign sensors (power, heat output, flow/return, outdoor, hot water); SOLASI shows output, COP and temperatures. Control (solar priority for the heat pump) will follow once the integration is settled.
+- **Choose features:** new page *Setup → Functions*. Control, grid charging, power hogs, phases, surplus, automation, what-if and heating can be shown or hidden individually (menu, quick bar, search). Settings and data are kept; power-hog recording and heating pause in the background. Heating is off by default.
+- **Search & commands:** heating scenes and boost per room.
+
+## 2.7.0
+- **New "Steuern" (Control) page:** The control centre and start page. Operation **Off / Test / Live** in one switch, modes, energy flow in the usual design, per storage **Lock discharge** (1 h, 4 h, until tomorrow morning or until released), **Charge from grid** and **Pause**, plus expandable **limits** (discharge limit, charge limit, max. discharge and charge power) with sliders that save immediately. On the right: **running interventions** as chips (✕ to cancel) and a compact **grid charging** card.
+- **Search & commands (Ctrl/Cmd+K):** Actions (lock, release, pause, mode, operation, grid charging, emergency stop) and settings via type-ahead, e.g. "sperren 4" or "sicherung". Also via the search icon in the header.
+- **Tidier navigation:** Steuern, Fluss, Verlauf, Geräte, Automatik, Einrichtung, System, with sub-pages instead of many single entries. The energy flow stays one tap away under **Fluss**. On a phone: Steuern, Fluss, Verlauf, Geräte, More. The classic view remains selectable.
+- **Setup › Storage tidied:** Key settings on top; connection & entities, measurements, limits in the storage and transfer & curtailment as collapsible sections with a status ("all recognised", "2 entities unknown"). Sections open by themselves when something is missing.
+- **Solar first (control):** If a storage's sun is enough for the house demand, it covers it directly, and that storage's battery gives nothing but charges. Only the rest is drawn from the batteries by the split (e.g. "by state of charge"). Fixes the case where an almost empty storage feeds the house although another one has enough solar. Switchable under *Regelung → Funktionen*, on by default.
+- **Small things:** Removed the duplicated lock chip from the header. The lock API now also accepts a duration in hours.
+
+## 2.6.1
+- **Daily curve: gaps are back-filled:** SOLASI fills empty 5-minute slots from Home Assistant's history (solar, house, grid, storage, state of charge). This happens 45 seconds after start (for the last 3 days) and hourly afterwards. Own recordings are never overwritten. The tooltip notes "aus HA-Verlauf rekonstruiert" (reconstructed from HA history), and the log gives the number of filled slots.
+- **Gaps visible:** Periods without data (from 15 minutes) are hatched and labelled "keine Aufzeichnung" (no recording).
+- **Background:** The file of the last 24 hours adopted on first start was not gapless; the card bridges such gaps with a straight line, which is why it did not show there.
+
+## 2.6.0
+- **Power hogs: daily curve:** New tab next to the ranking. All devices are stacked (with "Rest (nicht gemessen)", not measured = house minus devices), with date navigation and a tooltip per time of day. A chip switches to a single device: the device as an area, the house as a thin line (right scale), consumption and cost compared with the 7-day average, peak, standby, runtime and cycles.
+- **Unusually long runs:** If a cycling device (e.g. a fridge) runs much longer in one go than during the last 7 days, the period is marked red.
+- **Data:** Uses the minute values already stored for the last 90 days, also for past days. The previous power curve (10 s, 1 min, 15 min) stays on the ranking tab.
+
+## 2.5.1
+- **Daily curve without gaps:** Points were set after 300 seconds of runtime; because of the timing offset of the control cycles an occasional 5-minute slot was skipped (vertical gaps in the chart). Averages now belong to fixed 5-minute slots of the clock. Single missing slots, also from the adopted 24-hour trend, are bridged in the chart.
+- **Beta tag:** "Beta · lokal x.y.z" in the header is no longer cut off.
+
+## 2.5.0
+- **Daily curve in the statistics:** New tab *Tagesverlauf* (daily curve) in the style of the dashboard card (solar yellow, house grey, from storage teal, plus grid import red and storage charging blue) with a 00–24 h time axis. Browse days with ◀ ▶, "Heute" (today) or a date picker; mouse or tap shows the time, power values and state of charge. Below are day tiles with totals, peaks including time of day, self-sufficiency and "storage empty from".
+- **Recording:** SOLASI stores one small file per day with 5-minute averages (400 days, a few MB). The previous 24-hour trend is taken over on first start. Earlier days cannot be reconstructed.
+- **Water & meters:** New tab with hourly consumption (bars, from the HA long-term statistics, also for past days), daily total, comparison with the 7-day average and the night base load.
+- **Leak monitoring:** Switchable per water meter under *Zähler* (Meters). If more than the threshold (default 5 l/h) flows in every hour between 00:00 and 05:00, SOLASI shows a warning and sends a notification (once per day, can be disabled under *Meldungen → Leck-Verdacht*, Notifications → leak suspicion).
+
+## 2.4.1
+- **Update upload additionally secured:** Installing and rolling back now double-check that the request does not come through the direct port.
+- **Tests:** Two tests interfered through shared state files (job, locks, stop) and could fail sporadically. Each test now starts clean.
+
 ## 2.4.0
 - **Local update (beta):** Under System → *Update (Beta)* (expert mode only) you upload the repo zip without publishing it on GitHub. SOLASI checks the file (structure, file types, syntax, a trial import of all modules in a separate process), installs the code into its data folder and restarts. SOLASI keeps the previous version as a fallback.
 - **Safety net:** A new launcher (`boot.py`) starts SOLASI from the local version. If a freshly installed version crashes within the first minute, SOLASI immediately falls back to the version shipped with the add-on, and the interface shows what happened. If a real add-on update with the same or a higher version arrives, the local version is discarded.

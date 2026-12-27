@@ -19,11 +19,15 @@ import watchdog
 from ha import is_num, num
 import automation
 import hogs as hogs_mod
+import heat as heat_mod
 import phases as phases_mod
 import charge as charge_mod
 import goals
 from learn import BaseLoadLearner, is_night
 from meters import Meters
+import meterhist
+import backfill
+from dayline import DayLine
 from mqtt import MqttBridge
 from notify import Notifier
 from stats import Stats
@@ -115,18 +119,22 @@ DEFAULT_CONFIG = {
     "grid": {"entity": "", "invert": False, "max_age": 60},
     "units": [default_unit("Speicher A"), default_unit("Speicher B")],
     "features": {"eco": True, "thresholds": True, "ac_charge": True,
-                 "strict_zero": True, "failsafe": True, "pv_passthrough": True, "cross_charge": True,
+                 "strict_zero": True, "failsafe": True, "pv_passthrough": True, "solar_first": True, "cross_charge": True,
                  "enforce_mode": True},
     "control": {"min_gap": 5, "heartbeat": 10, "split": "soc",
                 "total_max_dis": 800, "total_max_chg": 2000,
                 "threshold_on": 120, "threshold_off": 80,
                 "offset_discharge": 10, "offset_charge": 0, "step": 10},
-    "soc": {"min": 15, "max": 99, "hyst": 5, "eco_threshold": 35, "base_load": 150,
+    "soc": {"min": 15, "max": 99, "hyst": 5, "restart": 5, "eco_threshold": 35, "base_load": 150,
             "learn_base_load": False, "base_load_margin": 10, "base_load_min": 50, "base_load_max": 600},
     "notify": {"service": "", "delay_min": 2, "cooldown_min": 60, "recovery": True,
-               "events": {"meter": True, "offline": True, "empty": True, "curtail": True, "errors": True, "stopped": True}},
+               "events": {"meter": True, "offline": True, "empty": True, "curtail": True, "errors": True, "stopped": True, "leak": True}},
     "rules": [],
     "hogs": {"devices": []},
+    # Funktionen: was in der Oberfläche erscheint (aus = Seite, Menüpunkt und Hintergrundarbeit entfallen; Daten bleiben erhalten)
+    "modules": {"steer": True, "charge": True, "hogs": True, "phases": True, "surplus": True, "auto": True, "replay": True, "heat": False},
+    "heat": {"rooms": [], "boost_temp": 24.0, "boost_min": 30, "holiday_temp": 15.0, "night_drop": 2.0, "outdoor": "", "sources": [], "prices": [], "price_src": [],
+             "pump": {"name": "Wärmepumpe", "power": "", "heat": "", "flow": "", "ret": "", "outdoor": "", "dhw": ""}},
     "phases": {"enabled": False, "invert": False, "fuse_a": 0, "warn_pct": 90, "feed": "",
                "sensors": {"L1": {"power": "", "voltage": "", "current": ""}, "L2": {"power": "", "voltage": "", "current": ""},
                            "L3": {"power": "", "voltage": "", "current": ""}}},
@@ -244,6 +252,18 @@ def deep_merge(base, over):
                 out.append(copy.deepcopy(base[i]))
         return out
     return over
+
+
+def module_on(cfg, key):
+    """Ist die Funktion (Modul) eingeschaltet? Unbekannte Schlüssel gelten als an."""
+    m = (cfg or {}).get("modules")
+    return bool(m.get(key, True)) if isinstance(m, dict) else True
+
+
+def clean_modules(raw):
+    base = DEFAULT_CONFIG["modules"]
+    raw = raw if isinstance(raw, dict) else {}
+    return {k: (bool(raw[k]) if k in raw else v) for k, v in base.items()}
 
 
 class ConfigStore:
@@ -379,7 +399,12 @@ def decide(cfg, snap):
     slot_own = [slot_own_power(s, snap["slots"][i]) for i, s in enumerate(slots)]
     blocked_w = sum(slot_own[i] for i, s in enumerate(slots) if s["block"]) if sp_on else 0.0
 
-    set_total = sum(u["set"] for u in units if not u.get("obs"))   # beobachtete Speicher regelt jemand anders
+    # Bilanz: Was die Speicher gerade ins Haus geben. Normalerweise ist das der Sollwert. Reagiert ein Speicher aber träge
+    # (Abgabe weicht länger vom Sollwert ab), zählt seine gemessene Abgabe. Sonst würde der noch nicht gelieferte Teil
+    # mitgerechnet, der Sollwert schaukelt sich hoch und überschießt, sobald das Gerät reagiert.
+    def _out(u):
+        return u["ac"] if u.get("lag") and u.get("ac") is not None else u["set"]
+    set_total = sum(_out(u) for u in units if not u.get("obs"))   # beobachtete Speicher regelt jemand anders
     net_balance = grid_w + set_total
     net_dis = net_balance - blocked_w
     dis_now = set_total > 5
@@ -389,7 +414,7 @@ def decide(cfg, snap):
 
     # ---- SOC-Logik je Gerät ----
     for u in units:
-        soc, st = u["soc"], u["set"]
+        soc, st = u["soc"], u["set"]   # st: Sollwert (Richtung und Hysterese)
         ok = soc >= 0   # Verfügbarkeit der Leistungs-Entität ist hier egal: der Modus-Wächter macht sie verfügbar
         # Wirksame Grenzen: Die Grenzen im Speicher (Entladegrenze, Ladeobergrenze) kann SOLASI nicht überschreiben.
         lo = max([x for x in (u.get("lim_dis"), u.get("lim_res")) if x is not None], default=None)   # Entladegrenze und Notstromreserve
@@ -403,14 +428,30 @@ def decide(cfg, snap):
         if job and (not job["units"] or u["k"] in job["units"]) and not u.get("obs"):
             u["max"] = max(u["max"], job["target"])         # Auftrag hebt die Ladeobergrenze an
         u["full"] = ok and soc >= u["max"]
-        u["elig_dis"] = ok and (soc > u["min"] if st > 5 else soc >= u["min"] + so["hyst"])
+        # Leer-Zustand: An der Entladegrenze gilt der Speicher als leer (nur Solar). Er wird erst wieder aus der
+        # Batterie entladen, wenn er um „Wiedereinstieg“ Punkte über die Grenze geladen ist. Das verhindert das Pendeln.
+        restart = max(float(so.get("restart", so["hyst"])), float(so["hyst"]))
+        was_empty = bool(u.get("was_empty"))
+        u["empty"] = bool(ok and (soc <= u["min"] or (was_empty and soc < u["min"] + restart)
+                                  or (u.get("no_batt") and soc <= u["min"] + 3)))
+        u["elig_dis"] = ok and not u["empty"] and (st > 5 or soc >= u["min"] + so["hyst"])
         u["elig_chg"] = (bool(f["ac_charge"]) or bool(snap.get("charge"))) and drivers.can_charge(u["cfg"]) and ok and (
             soc < u["max"] if st < -5 else soc <= u["max"] - so["hyst"])
         # PV-Durchleitung: Der Speicher darf so viel ins Haus geben, wie seine Module gerade liefern, auch wenn die
         # Batterie unter dem Mindest-Ladestand ist. Die Batterie wird dadurch nicht entladen.
         pv_u = u.get("pv")
         pass_ok = bool(f.get("pv_passthrough", True)) and pv_u is not None
-        u["pvcap"] = min(u["cfg"]["max_dis"], max(pv_u - 10.0, 0.0)) if pass_ok else 0.0
+        if pass_ok:
+            # Solar-Limit aus Messwerten: Höchstwert der Solarleistung der letzten Sekunden und das, was das Gerät
+            # nachweislich abgibt. Ein gedrosselter Solareingang lässt das Limit so nicht Schritt für Schritt sinken.
+            seen = max(pv_u, u.get("pv_peak") or 0.0)
+            real = u.get("real") or 0.0
+            proven = min(real, st) if st > 5 else 0.0
+            if st > 5 and real >= st - 15:
+                proven += 40.0                       # Gerät liefert alles: vorsichtig weiter nach oben tasten
+            u["pvcap"] = min(u["cfg"]["max_dis"], max(seen - 10.0, proven, 0.0))
+        else:
+            u["pvcap"] = 0.0
         u["dcap"] = u["cfg"]["max_dis"] if (u["elig_dis"] and not u.get("locked")) else u["pvcap"]
         u["ccap"] = u["cfg"]["max_chg"] if u["elig_chg"] else 0
         jb = snap.get("charge")
@@ -457,14 +498,30 @@ def decide(cfg, snap):
     mode = c["split"]
     if t > 0:
         caps = [u["dcap"] for u in units]
+        # Solar-Vorrang: Das Haus wird zuerst aus der Solarleistung der vollsten Speicher versorgt (ohne Batterie).
+        # Der leerste Speicher behält sein Solar so zum Laden. Erst der Rest wird nach der gewählten Aufteilung verteilt.
+        pv_part = [0] * len(units)
+        if f.get("solar_first", True):
+            rem = t
+            for i in sorted(range(len(units)), key=lambda i: -units[i]["soc"]):
+                if rem <= 0:
+                    break
+                take = min(rem, units[i]["pvcap"], caps[i])
+                if take > 0:
+                    pv_part[i] = take
+                    rem -= take
+        rest = t - sum(pv_part)
+        caps2 = [max(caps[i] - pv_part[i], 0) for i in range(len(units))]
         if mode == "sequential":
-            first = min(range(len(units)), key=lambda i: -units[i]["soc"])       # bei Gleichstand der erste
-            w = [(1 if i == first else 0) if caps[i] > 0 else 0 for i in range(len(units))]
+            cand = [i for i in range(len(units)) if caps2[i] > 0] or list(range(len(units)))
+            first = min(cand, key=lambda i: -units[i]["soc"])                    # bei Gleichstand der erste
+            w = [(1 if i == first else 0) if caps2[i] > 0 else 0 for i in range(len(units))]
         elif mode == "soc":
-            w = [(max(u["soc"] - u["min"], 0) + 1) if caps[i] > 0 else 0 for i, u in enumerate(units)]
+            w = [(max(u["soc"] - u["min"], 0) + 1) if caps2[i] > 0 else 0 for i, u in enumerate(units)]
         else:
-            w = [1 if caps[i] > 0 else 0 for i in range(len(units))]
-        plan = _split(t, caps, w)
+            w = [1 if caps2[i] > 0 else 0 for i in range(len(units))]
+        extra = _split(rest, caps2, w) if rest > 0 else [0] * len(units)
+        plan = [pv_part[i] + extra[i] for i in range(len(units))]
     elif t < 0:
         total = -t
         caps = [u["ccap"] for u in units]
@@ -500,6 +557,7 @@ def decide(cfg, snap):
     return {
         "meter_ok": meter_ok, "grid_w": grid_w, "net_balance": net_balance, "net_dis": net_dis,
         "want_dis": want_dis, "want_chg": want_chg, "eco_active": eco_active,
+        "empty": [u["k"] for u in units if u.get("empty") and not u.get("obs")],
         "avg_soc": avg_soc, "kwh": kwh_now, "cap_kwh": cap_all, "t_target": t, "blocked_w": blocked_w,
         "slot_own": slot_own, "surplus_w": surplus_w, "charge_alloc": chg_alloc,
     }
@@ -520,6 +578,10 @@ class Controller:
         self._last_cycle = 0.0
         self._timers = {}  # (slot_idx, 'on'/'off') -> Startzeit
         self._prop_last = {}  # slot_idx -> Zeitpunkt der letzten Anpassung
+        self._pvh = {}       # Gerätename -> [(Zeit, PV-Leistung)] der letzten PV_HOLD_S Sekunden
+        self._lagsince = {}  # Gerätename -> seit wann weicht die Abgabe deutlich vom Sollwert ab
+        self._nobatt = {}    # Gerätename -> seit wann fordert SOLASI mehr, als der Speicher aus Solar liefert, ohne Batterie
+        self._empty = {}     # Gerätename -> war im letzten Zyklus leer (nur Solar)
         self._real_fix = {}  # Gerätename -> Zeitpunkt des letzten Real-Power-Fixes
         self._script_mem = {}  # Speicher mit Skript-Treiber -> zuletzt gesendeter Sollwert
         self.safety_path = data_path("safety.json")
@@ -541,6 +603,7 @@ class Controller:
         self._shutdown = False
         self.stats = Stats(data_path("stats.json"))
         self.hogs = hogs_mod.Hogs(data_path("hogs.db"))
+        self._heat = None
         self.feed_det = phases_mod.FeedDetector(data_path("phases.json"))
         self.phases_view = None
         self._fuse_warned = 0.0
@@ -568,6 +631,8 @@ class Controller:
         self._meters_at = 0.0
         self._meters_view = None
         self._trend_path = data_path("trend.json")
+        self.dayline = DayLine(data_path("dayline"))
+        self.leak_sent = set()
         self.trend = load_json(self._trend_path, {}).get("p", [])     # [Zeit, Solar, Haus, Speicher-Abgabe] alle 5 Minuten, 24 Stunden
         self.card_version = ""           # Version des Add-ons, die Karte vergleicht sie mit ihrer eigenen
         self.addon_slug = ""             # für „Antippen öffnet SOLASI“ in der Dashboard-Karte
@@ -724,6 +789,7 @@ class Controller:
                 "locked": False,
             })
         self._update_locks(units)
+        self._track_units(units)
         has_pv = pv_cfg and pv_known
         has_out = out_cfg and out_known
         bat_total = bat_w if (out_cfg and bat_known) else None
@@ -754,6 +820,43 @@ class Controller:
             "sun": ha.state("sun.sun"),
             "base_load": self.base_load_effective(),
         }
+
+    LAG_S = 8                  # so lange darf die Abgabe vom Sollwert abweichen, bis die Messung statt des Sollwerts zählt
+    NOBATT_S = 20              # so lange darf der Speicher die angeforderte Leistung nur aus Solar liefern, bis er als leer gilt
+    PV_HOLD_S = 60             # so lange zählt der Höchstwert der Solarleistung für das Durchleit-Limit
+
+    def _track_units(self, units):
+        """Merkt je Speicher den Höchstwert der Solarleistung (letzte PV_HOLD_S s) und den Leer-Zustand des letzten Zyklus."""
+        now = time.monotonic()
+        for u in units:
+            k = u["k"]
+            h = [(t, v) for t, v in self._pvh.get(k, []) if now - t <= self.PV_HOLD_S]
+            if u.get("pv") is not None:
+                h.append((now, u["pv"]))
+            self._pvh[k] = h
+            u["pv_peak"] = max((v for _, v in h), default=None)
+            u["was_empty"] = self._empty.get(k, False)
+            # Träger Speicher: Abgabe weicht seit LAG_S Sekunden deutlich vom Sollwert ab, dann zählt die Messung
+            ac = u.get("ac")
+            sv = u.get("set") or 0.0
+            gap = abs(sv - ac) if (ac is not None and not u.get("obs") and u.get("has")) else 0.0
+            if gap > max(100.0, 0.25 * abs(sv)):
+                self._lagsince.setdefault(k, now)
+            elif gap <= max(60.0, 0.15 * abs(sv)) or ac is None:
+                self._lagsince.pop(k, None)
+            u["lag"] = bool(k in self._lagsince and now - self._lagsince[k] >= self.LAG_S)
+            # Verhalten statt Grenze: Fordert SOLASI deutlich mehr, als die Module liefern, und die Batterie gibt nichts ab,
+            # obwohl der Ladestand nahe der Grenze liegt, ist der Speicher praktisch leer (Gerätegrenze höher als gedacht).
+            cfgu, so = u.get("cfg") or {}, self.cfg["soc"]
+            base_lo = own_pct(cfgu, "min_soc") if cfgu else None
+            lows = [x for x in (base_lo if base_lo is not None else so["min"], u.get("lim_dis"), u.get("lim_res")) if x is not None]
+            stuck = (not u.get("obs") and u.get("pv") is not None and u.get("bat") is not None and u["soc"] >= 0
+                     and u["soc"] <= max(lows) + 3 and u["set"] > u["pv"] + 50 and u["bat"] <= 10)
+            if stuck:
+                self._nobatt.setdefault(k, now)
+            else:
+                self._nobatt.pop(k, None)
+            u["no_batt"] = bool(stuck and now - self._nobatt[k] >= self.NOBATT_S)
 
     # ---------- Speicher, der trotz Sollwert nichts liefert ----------
     LOCK_AFTER_S = 90          # so lange Sollwert > 0 und keine Abgabe, bis der Speicher als gesperrt gilt
@@ -793,7 +896,8 @@ class Controller:
 
     # ---------- Hauptschleifen ----------
     async def run(self):
-        await asyncio.gather(self._control_loop(), self._surplus_loop(), self._heartbeat_loop(), self._hogs_loop())
+        self.dayline.seed(self.trend)
+        await asyncio.gather(self._control_loop(), self._surplus_loop(), self._heartbeat_loop(), self._hogs_loop(), self._heat_loop(), self._leak_loop(), self._backfill_loop())
 
     async def _control_loop(self):
         while True:
@@ -842,6 +946,13 @@ class Controller:
             self._fuse_warned = time.monotonic()
             self.event("warn", f"Phase {f['phase']} ist mit {f['a']} A zu {f['pct']} % der Sicherung ausgelastet")
 
+    @property
+    def heat(self):
+        """Wärme-Steuerung (Heizkörper-Thermostate); entsteht beim ersten Zugriff, weil HA erst nach dem Controller da ist."""
+        if self._heat is None or self._heat.ha is not self.ha:
+            self._heat = heat_mod.Heat(self.ha, lambda: self.cfg.get("heat"), data_path("heat.json"), save=save_json, load=load_json)
+        return self._heat
+
     def hogs_sample(self):
         """Eine Messung aller Stromfresser-Steckdosen plus Gesamtverbrauch des Hauses."""
         devs = (self.cfg.get("hogs") or {}).get("devices") or []
@@ -855,15 +966,112 @@ class Controller:
         vals[hogs_mod.HOUSE] = None if hw is None else float(hw)
         self.hogs.sample(vals)
 
+    async def water_hourly(self, eid, days):
+        """Stundenwerte eines Zählers aus der HA-Langzeitstatistik: ({Datum: [24 Werte]}, Einheit)."""
+        end = datetime.now(timezone.utc)
+        res = await self.ha.call({"type": "recorder/statistics_during_period", "start_time": (end - timedelta(days=days + 1)).isoformat(),
+                                  "end_time": end.isoformat(), "statistic_ids": [eid], "period": "hour", "types": ["change"]}, timeout=40)
+        unit = ((self.ha.states.get(eid) or {}).get("attributes") or {}).get("unit_of_measurement") or ""
+        return meterhist.hourly_from_stats((res or {}).get(eid)), unit
+
+    async def leak_check(self):
+        """Prüft alle Zähler mit Leck-Überwachung auf Dauerverbrauch in der Nacht (00–05 Uhr, heute)."""
+        now = now_local()
+        if now.hour < 5:
+            return
+        today = now.strftime("%Y-%m-%d")
+        self.leak_sent = {k for k in self.leak_sent if k[1] == today}
+        for it in (self.cfg.get("meters") or {}).get("items", []):
+            eid = (it.get("entity") or "").strip()
+            if not eid or not it.get("leak") or (eid, today) in self.leak_sent:
+                continue
+            try:
+                hours, unit = await self.water_hourly(eid, 1)
+            except Exception:  # noqa: BLE001
+                continue
+            f = meterhist.LITERS.get(unit)
+            if not f:
+                continue
+            try:
+                thr = float(it.get("leak_lph") or 5)
+            except (TypeError, ValueError):
+                thr = 5.0
+            nb = meterhist.night_base(hours.get(today) or [])
+            if nb and nb["min"] * f > thr:
+                self.leak_sent.add((eid, today))
+                name = it.get("name") or eid
+                self.event("warn", f"Leck-Verdacht: {name} lief heute Nacht durchgehend (mind. {nb['min'] * f:.1f} l/h)")
+                if self.cfg["notify"]["events"].get("leak", True):
+                    try:
+                        await self.notifier.send("💧 Leck-Verdacht", f"{name}: zwischen 00 und 05 Uhr floss in jeder Stunde Wasser "
+                                                 f"(mindestens {nb['min'] * f:.1f} l/h). Bitte Hähne, WC-Spülung und Leitungen prüfen.", "leak")
+                    except Exception:  # noqa: BLE001
+                        log.exception("Benachrichtigung")
+
+    async def backfill_dayline(self, hours=6):
+        """Füllt leere 5-Minuten-Felder des Tagesverlaufs aus dem Verlauf von Home Assistant. -> Anzahl gefüllter Felder."""
+        if not getattr(self.ha, "api_url", None):
+            return 0
+        ids = backfill.wanted(self.cfg)
+        if not ids:
+            return 0
+        t1 = int(time.time() // 300) * 300
+        t0 = t1 - int(hours * 3600)
+        raw = await self.ha.history(ids, datetime.fromtimestamp(t0 - 600, timezone.utc), datetime.fromtimestamp(t1, timezone.utc))
+        import replay
+        hist = replay.parse_history(raw)
+        if not hist:
+            return 0
+        rows = await asyncio.to_thread(backfill.rebuild, self.cfg, hist, t0, t1)
+        slots = [(t0 + k * 300 + 150, v) for k, v in enumerate(rows)]
+        n = self.dayline.fill(slots)
+        if n >= 3:
+            self.event("info", f"Tagesverlauf: {n} Lücken aus dem Verlauf von Home Assistant nachgefüllt")
+        return n
+
+    async def _backfill_loop(self):
+        await asyncio.sleep(45)
+        hours = 72
+        while True:
+            try:
+                if self.ha.connected:
+                    await self.backfill_dayline(hours)
+                    hours = 6
+            except Exception as e:  # noqa: BLE001
+                log.warning("Nachfüllen des Tagesverlaufs: %r", e)
+            await asyncio.sleep(3600 if hours == 6 else 60)
+
+    async def _leak_loop(self):
+        await asyncio.sleep(120)
+        while True:
+            try:
+                if self.ha.connected:
+                    await self.leak_check()
+            except Exception:  # noqa: BLE001
+                log.exception("Leck-Prüfung")
+            await asyncio.sleep(1800)
+
     async def _hogs_loop(self):
         while True:
             await asyncio.sleep(10)
             if not self.ha.connected:
                 continue
+            if not module_on(self.cfg, "hogs"):
+                continue
             try:
                 self.hogs_sample()
             except Exception:  # noqa: BLE001
                 log.exception("Fehler bei der Stromfresser-Aufzeichnung")
+
+    async def _heat_loop(self):
+        while True:
+            await asyncio.sleep(30)
+            if not self.ha.connected or not module_on(self.cfg, "heat"):
+                continue
+            try:
+                await self.heat.tick()
+            except Exception:  # noqa: BLE001
+                log.exception("Fehler in der Wärme-Steuerung")
 
     async def _surplus_loop(self):
         while True:
@@ -894,6 +1102,7 @@ class Controller:
             log.exception("Fehler beim Netz-Laden")
             snap["charge"] = None
         d = decide(cfg, snap)
+        self._empty = {u["k"]: bool(u.get("empty")) for u in snap["units"]}
         dry = cfg["dry_run"]
         await self._safety_check(snap, d)
         await self._unit_transitions(snap)
@@ -1318,6 +1527,10 @@ class Controller:
             for g in gone:
                 self.hogs.remove_device(g)
             data = {**data, "hogs": new}
+        if isinstance(data, dict) and "modules" in data:
+            data = {**data, "modules": clean_modules(data["modules"])}
+        if isinstance(data, dict) and "heat" in data:
+            data = {**data, "heat": heat_mod.clean_heat(data["heat"])}
         if isinstance(data, dict) and isinstance(data.get("reports"), dict):
             data = {**data, "reports": {"weekly": bool(data["reports"].get("weekly"))}}
         if isinstance(data, dict) and isinstance(data.get("meters"), dict):
@@ -1605,7 +1818,7 @@ class Controller:
         night = is_night(pv if snap["has_pv"] else None, snap["sun"], datetime.now(timezone.utc).hour)
         self.learner.observe(time.time(), house, night)
         self._curtail_update(snap, d, now_m)
-        self._trend_add(pv, house, bat)
+        self._trend_add(pv, house, bat, imp=max(snap["grid_w"], 0.0) if snap.get("grid_w") is not None else None, soc=d.get("avg_soc"))
 
     trend_every = 300
     trend_keep = 288
@@ -1647,17 +1860,45 @@ class Controller:
         return {"t": [p[0] for p in self.trend], "pv": [p[1] for p in self.trend], "house": [p[2] for p in self.trend],
                 "bat": [p[3] if len(p) > 3 else None for p in self.trend]}
 
-    def _trend_add(self, pv, house, bat=None):
+    def _dayline_add(self, pv, house, bat, imp, soc, now=None):
+        """Mittelwerte je festem 5-Minuten-Feld der Uhr (keine Lücken durch Zeitversatz der Regelzyklen)."""
+        now = time.time() if now is None else now
+        slot = int(now // 300)
+        acc = getattr(self, "_dl_acc", None)
+        if acc is not None and acc["slot"] != slot:
+            avg = lambda v: (sum(v) / len(v)) if v else None  # noqa: E731
+            try:
+                self.dayline.add(acc["slot"] * 300 + 150, {"pv": avg(acc["pv"]), "house": avg(acc["h"]), "bat": avg(acc["b"]),
+                                                          "chg": avg(acc["c"]), "imp": avg(acc["i"]), "soc": avg(acc["s"])})
+            except Exception:  # noqa: BLE001
+                log.exception("Tagesverlauf konnte nicht gespeichert werden")
+            acc = None
+        if acc is None:
+            acc = self._dl_acc = {"slot": slot, "pv": [], "h": [], "b": [], "c": [], "i": [], "s": []}
+        for k, v in (("pv", pv), ("h", house), ("i", imp), ("s", soc)):
+            if v is not None:
+                acc[k].append(v)
+        if bat is not None:
+            acc["b"].append(max(0.0, bat))
+            acc["c"].append(max(0.0, -bat))
+
+    def _trend_add(self, pv, house, bat=None, imp=None, soc=None):
         """Kurzer Tagesverlauf für die Dashboard-Karte (Mittel je 5 Minuten, letzte 24 Stunden)."""
+        self._dayline_add(pv, house, bat, imp, soc)
         acc = getattr(self, "_trend_acc", None)
         if acc is None:
-            acc = self._trend_acc = {"t0": time.time(), "pv": [], "h": [], "b": []}
+            acc = self._trend_acc = {"t0": time.time(), "pv": [], "h": [], "b": [], "c": [], "i": [], "s": []}
         if pv is not None:
             acc["pv"].append(pv)
         if house is not None:
             acc["h"].append(house)
         if bat is not None:
             acc["b"].append(max(0.0, bat))        # nur die Abgabe der Speicher
+            acc["c"].append(max(0.0, -bat))
+        if imp is not None:
+            acc["i"].append(imp)
+        if soc is not None:
+            acc["s"].append(soc)
         if time.time() - acc["t0"] < self.trend_every:
             return
         avg = lambda v: round(sum(v) / len(v)) if v else None  # noqa: E731
@@ -1754,7 +1995,7 @@ class Controller:
             "battery_w": st.get("bat_w"), "target_w": st.get("t_target"),
             "surplus_w": st.get("surplus_w"), "avg_soc": st.get("avg_soc"),
             "kwh": st.get("kwh"), "cap_kwh": st.get("cap_kwh"), "limited": st.get("limited"),
-            "eco_active": st.get("eco_active"), "meter_ok": st.get("meter_ok"),
+            "eco_active": st.get("eco_active"), "empty_units": st.get("empty") or [], "meter_ok": st.get("meter_ok"),
             "blocked_w": st.get("blocked_w"), "want": st.get("want"),
             "units": st.get("units", []), "slots": st.get("slots", []),
             "stop_reason": st.get("safety", {}).get("reason", "") if stopped else "",
@@ -1824,7 +2065,7 @@ class Controller:
             "surplus_enabled": cfg["surplus"]["enabled"], "surplus_dry_run": cfg["surplus"]["dry_run"],
             "meter_ok": d["meter_ok"], "grid_w": round(d["grid_w"]),
             "net_balance": round(d["net_balance"]), "net_dis": round(d["net_dis"]),
-            "t_target": round(d["t_target"]), "eco_active": d["eco_active"],
+            "t_target": round(d["t_target"]), "eco_active": d["eco_active"], "empty": d.get("empty") or [],
             "avg_soc": round(d["avg_soc"], 1), "blocked_w": round(d["blocked_w"]),
             "curtail": dict(self.curtail), "learned_base_load": self.learner.value, "safety": dict(self.safety),
             "base_load_used": round(self.base_load_effective()),

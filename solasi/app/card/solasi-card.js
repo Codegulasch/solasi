@@ -945,6 +945,7 @@ const SF = (() => {
             ${a.mode_name ? `<span class="tag">${esc(a.mode_icon || "")} Modus: ${esc(a.mode_name)}</span>` : ""}
             ${a.charge && a.charge.active ? `<span class="tag warn">🔌 Netz-Laden${a.charge.target ? " bis " + esc(a.charge.target) + " %" : ""}</span>` : ""}
             ${a.locks && a.locks.length ? `<span class="tag warn">🔒 Entladen gesperrt: ${esc(a.locks.join(", "))}</span>` : ""}
+            ${a.empty_units && a.empty_units.length ? `<span class="tag warn">🔋 Nur Solar: ${esc(a.empty_units.join(", "))}</span>` : ""}
             ${a.eco_active ? '<span class="tag warn">🌙 Eco-Modus</span>' : ""}
             <span class="tag ${a.meter_ok === false ? "bad" : "ok"}">Zähler ${a.meter_ok === false ? "Ausfall" : "in Ordnung"}</span>
             <span class="tag">Sollwert ${W(a.target_w)}</span>

@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Inter",system-
 .brand svg{width:34px;height:34px;flex:none}
 .brand b{font-size:21px;letter-spacing:-.01em}
 .brand small{display:block;color:var(--muted);font-size:12px;margin-top:-3px}
-.betatag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--test);border:1px solid var(--test);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:middle}
+.betatag{white-space:nowrap;display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--test);border:1px solid var(--test);border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:middle}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:600;background:var(--chip);color:var(--muted)}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .pill.ok i{background:var(--ok)}.pill.ok{color:var(--ok)}
@@ -127,6 +127,12 @@ details.slot>summary::before{content:"▸";display:inline-block;margin-right:8px
 details.slot[open]>summary::before{transform:rotate(90deg)}
 details.slot[open]>summary{margin-bottom:12px}
 .chart{width:100%;height:auto;display:block}
+.stabs{display:flex;gap:6px;flex-wrap:wrap}.stabs button{padding:5px 14px;border-radius:999px;background:var(--chip);color:var(--fg);border:0;cursor:pointer;font-weight:600}.stabs button.primary{background:var(--accent,#2a8f86);color:#fff}
+.dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dnav b{font-size:16px}.dnav button,.dnav input{padding:5px 11px;border-radius:9px;border:0;background:var(--chip);color:var(--fg);cursor:pointer}.dnav button:disabled{opacity:.4;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.tile{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}.tile b{font-size:18px;color:var(--fg)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.note.bad{background:rgba(224,100,92,.15);color:var(--fg);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13px}
+#lhit{touch-action:pan-y;cursor:crosshair}
 .axis{fill:var(--muted);font-size:11px;font-family:inherit}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:6px;font-size:12.5px}
 .legend .lg{display:inline-flex;align-items:center;gap:6px}
@@ -316,8 +322,129 @@ button.sec2{border:1px solid var(--line);background:var(--chip);border-radius:12
 .vtab{width:100%;border-collapse:collapse}.vtab td,.vtab th{padding:7px 8px;text-align:left;border-top:1px solid var(--line);font-size:13.5px}.vtab th{color:var(--muted);font-weight:600;font-size:12px;border-top:0}
 .vtab input[type=number]{width:96px;padding:5px 9px}
 button.ghost{background:var(--chip);color:var(--fg);border:0;border-radius:11px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+/* ---------- 2.7: Steuern, Palette, Speicher-Abschnitte ---------- */
+#p-steer{overflow-anchor:none}
+.st-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:12px 16px}
+.st-bar>div:first-child{margin-right:auto}
+.st-bar .seg2{margin-left:0}
+.st-bar .seg2 button.a{background:var(--accent);color:#2b1c00}
+.st-banners:not(:empty){margin-bottom:14px}
+#p-steer>.modes,#p-steer>.modefx{margin-bottom:14px}
+#p-steer .hero{margin-bottom:14px}
+.st-cols{margin-top:14px}
+.slim a,.ukey a{color:var(--accent-d);font-weight:700}
+body.pg-steer .bar .tg,body.pg-steer .bar .kill{display:none}
+.su{padding:14px 16px}
+.suh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.suh .bat svg{width:46px;height:26px}
+.suh b{font-size:15.5px}
+.sq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qk{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:12px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.qk:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.qk.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.sdur{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.chipb{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--fg)}
+.chipb:hover{background:var(--accent-soft);border-color:var(--accent)}
+.slim{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.slim>summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:650;list-style:none}
+.slim>summary::-webkit-details-marker{display:none}
+.slim>summary::before{content:"▸ ";color:var(--accent)}
+.slim[open]>summary::before{content:"▾ "}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;font-size:13.5px}
+.srow span{color:var(--muted)}.srow b{font-weight:700}
+.srow input[type=range]{grid-column:1/3;width:100%;accent-color:var(--accent);height:26px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:600;color:var(--fg);text-decoration:none}
+.chip.warn{color:var(--warn);padding-right:12px}
+.chip.lock,.chip.chg{background:var(--accent-soft)}
+.chip button{border:0;background:color-mix(in srgb,var(--fg) 10%,transparent);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:12px;line-height:1}
+.palbtn{cursor:pointer;border:0;font:inherit;font-weight:600}
+.palbtn kbd{font:inherit;font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:2px}
+@media(max-width:700px){.palk{display:none}}
+.pal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.42);display:flex;justify-content:center;align-items:flex-start;padding:10vh 14px 14px}
+.pal[hidden]{display:none}
+.palbox{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.palbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);padding:16px 18px;font:inherit;font-size:16px;outline:none;border-radius:0}
+#pall{max-height:52vh;overflow:auto;padding:6px}
+.pali{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--fg);text-align:left;font:inherit;padding:10px 12px;border-radius:11px;cursor:pointer}
+.pali.sel,.pali:hover{background:var(--accent-soft)}
+.pali .pic{width:26px;text-align:center;flex:none}
+.palhint{padding:8px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+.ukey{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:6px 14px 4px;margin:6px 0 14px}
+.ukey h3{margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+details.usec{box-shadow:none;border-radius:14px;margin:0 0 8px}
+details.usec>summary{padding:11px 14px;font-size:14.5px}
+details.usec>summary .sdot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none;margin-left:4px}
+details.usec>summary .sdot.ok{background:var(--ok)}details.usec>summary .sdot.warn{background:var(--warn)}
+details.usec>.fbody{padding:0 14px 8px}
 body.dens-compact{font-size:13.5px}
 body.dens-large{font-size:16.5px}
+/* 2.8 Wärme + Funktionen */
+.hz{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
+.hz-room{position:relative;overflow:hidden}.hz-room:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.hz-room.h:before{background:var(--heat,#ef6a3c)}.hz-room.off{opacity:.78}
+.hz-rh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.hz-rn{font-weight:700;font-size:16px}
+.hz-temp{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}.hz-temp b{font-size:30px;font-weight:750;letter-spacing:-.02em}.hz-temp small{color:var(--muted)}
+.hz-bar{height:6px;border-radius:3px;background:var(--chip);margin-top:8px;overflow:hidden}.hz-bar i{display:block;height:100%;background:var(--heat,#ef6a3c);border-radius:3px}
+.hz-step{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--chip);border-radius:14px;padding:6px}
+.hz-step button{width:38px;height:38px;border-radius:11px;border:0;background:var(--card);color:var(--fg);font-size:20px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+.hz-step button:active{transform:scale(.95)}.hz-step div{flex:1;text-align:center;font-weight:700;font-size:18px}
+.hz-step small{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.hz-seg{display:flex;gap:4px;background:var(--chip);border-radius:11px;padding:3px;margin-top:10px}
+.hz-seg button{flex:1;border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);padding:5px 4px;border-radius:8px;cursor:pointer}
+.hz-seg button[aria-pressed=true]{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.hz-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;min-height:22px}
+.hz-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.hz-row .f{display:block;border:0;padding:0;margin:0}.hz-row .f label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.hz-row .f input{width:100%}
+.hz-row>button{justify-self:end}
+.hz-sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mod{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mod:last-child{border:0}.mod b{font-weight:650}.mod small{display:block;color:var(--muted);font-size:12.5px}
+.mod input{display:none}.mod i{width:38px;height:22px;border-radius:11px;background:#b9b2a5;position:relative;flex:none;transition:.18s}
+.mod i:after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.mod input:checked+i{background:var(--ok)}.mod input:checked+i:after{left:18px}
+/* 2.10 Wärme neu */
+.hz-hero{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:center;background:linear-gradient(120deg,#fff4e0,var(--card))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hz-hero{background:linear-gradient(120deg,#3a2c1b,var(--card))}}
+:root[data-theme=dark] .hz-hero{background:linear-gradient(120deg,#3a2c1b,var(--card))}
+.hz-ring{width:132px;height:132px;position:relative}.hz-ring svg{width:100%;height:100%}.hz-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hz-ring b{font-size:30px;letter-spacing:-.02em;line-height:1}.hz-ring small{color:var(--muted);font-size:11px;margin-top:2px}
+.hz-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.hz-chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.hz-chip.h{color:var(--heat,#ef6a3c)}.hz-chip.ok{color:var(--ok)}.hz-chip.c{color:#3c8ee6}
+@media(max-width:560px){.hz-hero{grid-template-columns:1fr}.hz-ring{margin:0 auto}}
+.hz-fh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.hz-floors{margin:0 0 0 auto!important}
+.hz-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hz-tile{border-radius:16px;padding:12px;color:#1c1a17;cursor:pointer;position:relative;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;font:inherit;text-align:left;transition:transform .12s}
+.hz-tile:hover{transform:translateY(-2px)}.hz-tile.sel{border-color:var(--fg)}.hz-tile:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.hz-tile .n{font-weight:700;font-size:14px;display:block}.hz-tile .t{font-size:30px;font-weight:760;letter-spacing:-.03em;line-height:1;display:block}.hz-tile .s{font-size:12px;opacity:.78;display:block}
+.hz-tile .hz-ic{position:absolute;right:10px;top:10px;font-size:15px}
+.hz-tile.off{background:repeating-linear-gradient(45deg,var(--chip),var(--chip) 8px,var(--card) 8px,var(--card) 16px);color:var(--muted)}
+.hz-leg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-top:10px;flex-wrap:wrap}.hz-leg i{flex:0 0 120px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(215 70% 62%),hsl(150 50% 60%),hsl(20 85% 62%))}
+.hz-bg{position:fixed;inset:0;background:rgba(20,15,5,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.hz-sheet{width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0}
+@media(min-width:700px){.hz-bg{align-items:center}.hz-sheet{border-radius:22px}}
+.hz-grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.hz-ins{display:flex;gap:10px;align-items:flex-start;background:var(--chip);border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.hs-two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.hz-rank .r{display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;font-size:13px;padding:3px 0}.hz-rank .rb{height:9px;border-radius:5px;background:var(--chip);overflow:hidden;display:block}.hz-rank .rb em{display:block;height:100%;background:var(--heat,#ef6a3c);border-radius:5px}
+.hz-sh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.hz-pw{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.hz-lv{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+/* 2.9 Haus-Modus, Heizkessel, Heizöl, Wärme-Statistik */
+.hz-house h3{margin:0 0 2px}.hz-until{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.hz-until select,.hz-until input{font:inherit;padding:5px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.hz-off{max-width:330px}
+.fl-tank{height:16px;border-radius:8px;background:var(--chip);overflow:hidden;margin:10px 0 4px;position:relative}
+.fl-tank i{display:block;height:100%;background:linear-gradient(90deg,var(--heat,#ef6a3c),#f3b45a);border-radius:8px}
+.fl-tank.low i{background:var(--bad)}.fl-tank b{position:absolute;top:0;bottom:0;width:2px;background:var(--fg);opacity:.35}
+.fl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 12px;align-items:end;margin-top:10px}
+.fl-form label{font-size:12px;color:var(--muted);display:block}.fl-form input{width:100%;font:inherit;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);margin-top:3px;box-sizing:border-box}
+.fl-form .ck{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--fg)}.fl-form .ck input{width:auto;margin:0}
+.fl-list .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.fl-list .row:last-child{border:0}.fl-list button{font-size:12px;padding:2px 8px}
+.hs-src{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.hs-src>.hz-sh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hs-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.hs-tbl th,.hs-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.hs-tbl th{color:var(--muted);font-weight:600;font-size:12px}
+.hs-tbl td:not(:first-child),.hs-tbl th:not(:first-child){text-align:right}
+:root{--heat:#ef6a3c}@media(prefers-color-scheme:dark){:root{--heat:#ff8a5c}}
 </style>
 </head>
 <body>
@@ -338,13 +465,14 @@ body.dens-large{font-size:16.5px}
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
+  <div class="pal" id="pal" hidden><div class="palbox" role="dialog" aria-modal="true" aria-label="Aktionen und Einstellungen"><input id="palq" type="text" placeholder="Aktion oder Einstellung suchen …" autocomplete="off" aria-label="Suchen"><div id="pall" role="listbox"></div><div class="palhint">↑ ↓ wählen · Enter ausführen · Esc schließen</div></div></div>
   <div class="content">
     <div class="bar">
-      <h1 id="title">Übersicht</h1>
+      <h1 id="title">Steuern</h1>
+      <button type="button" class="pill palbtn" id="palbtn" title="Aktionen und Einstellungen suchen (Strg+K)" aria-label="Suchen und Befehle"><span aria-hidden="true">🔎</span><span class="palk">Suchen · <kbd>Strg K</kbd></span></button>
       <button type="button" class="pill" id="modechip" data-p="goals" title="Aktueller Modus – öffnet Ziele &amp; Verhalten" style="cursor:pointer;border:0;font:inherit"><span id="modechiptxt">–</span></button>
-      <button type="button" class="pill" id="lkchip" data-p="charge" title="Entladen gesperrt – öffnet die Sperre" style="display:none;cursor:pointer;border:0;font:inherit"><span id="lkchiptxt"></span></button>
-      <button type="button" class="pill" id="lkchip" data-p="charge" title="Entladen gesperrt – öffnet die Sperre" style="display:none;cursor:pointer;border:0;font:inherit"><span id="lkchiptxt"></span></button>
-      <button type="button" class="pill ok" id="chgchip" data-p="charge" title="Netz-Laden läuft – öffnet die Ladeseite" style="display:none;cursor:pointer;border:0;font:inherit"><span id="chgchiptxt"></span></button>
+      <button type="button" class="pill" id="lkchip" data-p="steer" title="Entladen gesperrt – öffnet Steuern" style="display:none;cursor:pointer;border:0;font:inherit"><span id="lkchiptxt"></span></button>
+      <button type="button" class="pill ok" id="chgchip" data-p="steer" title="Netz-Laden läuft – öffnet Steuern" style="display:none;cursor:pointer;border:0;font:inherit"><span id="chgchiptxt"></span></button>
       <span class="pill" id="modepill"><i></i><span id="modetext">–</span></span>
       <label class="tg"><input type="checkbox" id="q_enabled"><i></i>Regelung</label>
       <label class="tg test"><input type="checkbox" id="q_dry"><i></i>Testmodus</label>
@@ -356,7 +484,8 @@ body.dens-large{font-size:16.5px}
         <label class="tg" id="tg_sp"><input type="checkbox" id="q_sp"><i></i>Überschuss</label>
         <label class="tg test" id="tg_spdry"><input type="checkbox" id="q_spdry"><i></i>Überschuss-Test</label>
       </div>
-      <section class="page act" id="p-status"></section>
+      <section class="page act" id="p-steer"></section>
+      <section class="page" id="p-status"></section>
       <section class="page" id="p-setup"></section>
       <section class="page" id="p-units"></section>
       <section class="page" id="p-settings"></section>
@@ -370,6 +499,12 @@ body.dens-large{font-size:16.5px}
       <section class="page" id="p-look"></section>
       <section class="page" id="p-stats"></section>
       <section class="page" id="p-hogs"></section>
+      <section class="page" id="p-heat"></section>
+      <section class="page" id="p-boiler"></section>
+      <section class="page" id="p-fuel"></section>
+      <section class="page" id="p-hpump"></section>
+      <section class="page" id="p-heatset"></section>
+      <section class="page" id="p-modules"></section>
       <section class="page" id="p-phases"></section>
       <section class="page" id="p-charge"></section>
       <section class="page" id="p-tile"></section>
@@ -387,7 +522,7 @@ body.dens-large{font-size:16.5px}
 </div>
 <div id="toast"></div>
 <datalist id="dl-sensor"></datalist><datalist id="dl-number"></datalist><datalist id="dl-select"></datalist>
-<datalist id="dl-script"></datalist><datalist id="dl-fb0"></datalist><datalist id="dl-fb1"></datalist><datalist id="dl-sens0"></datalist><datalist id="dl-sens1"></datalist><datalist id="dl-notify"></datalist><datalist id="dl-switchy"></datalist><datalist id="dl-all"></datalist>
+<datalist id="dl-script"></datalist><datalist id="dl-fb0"></datalist><datalist id="dl-fb1"></datalist><datalist id="dl-sens0"></datalist><datalist id="dl-sens1"></datalist><datalist id="dl-notify"></datalist><datalist id="dl-switchy"></datalist><datalist id="dl-all"></datalist><datalist id="dl-climate"></datalist><datalist id="dl-outdoor"></datalist>
 
 <script>
 let cfg = null, baseCfg = null, dirty = false, lastStatus = null;
@@ -412,6 +547,7 @@ function field(path,label,kind,o={}){
   if(kind==="bool") inner=`<input type="checkbox" id="${id}" ${v?"checked":""}>`;
   else if(kind==="select") inner=`<select id="${id}">${o.options.map(([val,t])=>`<option value="${val}" ${v===val?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
   else if(kind==="num"||kind==="numn") inner=`<input type="number" id="${id}" value="${esc(v==null?"":v)}" ${o.min!=null?`min="${o.min}"`:""} ${o.max!=null?`max="${o.max}"`:""} step="${o.step??1}" ${o.ph?`placeholder="${esc(o.ph)}"`:""}>`;
+  else if(kind==="date") inner=`<input type="date" id="${id}" value="${esc(v||"")}">`;
   else inner=`<input type="text" id="${id}" value="${esc(v)}" ${o.list?`list="dl-${o.list}"`:""} ${o.ph?`placeholder="${esc(o.ph)}"`:""} autocomplete="off">`;
   setTimeout(()=>{const e=document.getElementById(id);if(!e)return;
     e.addEventListener(kind==="bool"||kind==="select"?"change":"input",()=>{
@@ -500,15 +636,17 @@ function unitFields(i,u){
      field(p+"capacity_kwh","Nutzbare Kapazität (kWh)","num",{min:0.5,step:0.1,hint:"Wird für den Gesamt-Ladestand (nach Kapazität gewichtet), die kWh-Anzeige und den Replay gebraucht. Beispiel: 5 oder 10 bei zwei gekoppelten Akkus."});
   return h;
 }
-let selUnit=0,unitTab="conn";
-const UTABS=[["conn","Verbindung",["name","driver","observe","num","dir","mode","num_chg","enable","script","sign","mode_option","soc","real_dis","real_chg","power","power_sign","dir_dis","dir_chg","dir_stop"]],
-  ["lim","Grenzen",["lim_dis","lim_res","lim_chg","min_soc","max_soc","write_limits"]],
-  ["pow","Leistung",["max_dis","max_chg","capacity_kwh","pv","power_basis","devsens"]],
-  ["x","Umladen & Abregeln",["can_charge","curtail"]],
+let selUnit=0,unitTab="";
+const UTABS=[["key","Wichtige Einstellungen",["name","min_soc","max_soc","max_dis","max_chg","capacity_kwh"]],
+  ["conn","Verbindung & Entitäten",["driver","observe","num","dir","mode","num_chg","enable","script","sign","mode_option","dir_dis","dir_chg","dir_stop","fallback_mode","fallback_value"]],
+  ["meas","Messwerte",["soc","real_dis","real_chg","power","power_sign","pv","power_basis","devsens"]],
+  ["lim","Grenzen im Speicher",["lim_dis","lim_res","lim_chg","write_limits"]],
+  ["x","Umladen & Abregelung",["can_charge","curtail"]],
   ["adv","Erweitert",[]]];
+let allEnts=new Set(),unitOpen={};
 function unitPanels(i,u){
   const tmp=document.createElement("div");tmp.innerHTML=unitFields(i,u).replace(/\u0001/g,"");
-  const out={conn:"",lim:"",pow:"",x:"",adv:""};
+  const out={key:"",conn:"",meas:"",lim:"",x:"",adv:""};
   [...tmp.children].forEach(el=>{
     let key="";
     if(el.classList.contains("drvdesc"))key="driver";
@@ -517,6 +655,18 @@ function unitPanels(i,u){
     const t=UTABS.find(x=>x[2].includes(key));
     out[t?t[0]:"adv"]+=el.outerHTML;});
   return out;}
+function secState(id,u,html){
+  const tmp=document.createElement("div");tmp.innerHTML=html;
+  const ins=[...tmp.querySelectorAll("input[list]")].filter(e=>!/^fb/.test(e.getAttribute("list")||""));
+  const t=ins.length,vals=ins.map(e=>e.value.trim()).filter(Boolean),f=vals.length,k=allEnts.size?vals.filter(v=>allEnts.has(v)).length:f;
+  const miss=id==="conn"?!isConf(u):id==="meas"?!u.observe&&!u.soc:false;
+  if(!t)return {dot:"mut",text:""};
+  if(miss)return {dot:"warn",text:f?"unvollständig":"nicht gesetzt"};
+  if(k<f)return {dot:"warn",text:`${f-k} Entität${f-k===1?"":"en"} unbekannt`};
+  if(!f)return {dot:"mut",text:"nicht gesetzt"};
+  return {dot:"ok",text:f===t?`alles erkannt (${k} von ${t})`:`${k} von ${t} erkannt`};
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.usec)unitOpen[d.dataset.usec]=d.open;},true);
 function renderUnits(){
   advHidden=0;
   let h=fs("⚡ Stromzähler",
@@ -534,12 +684,16 @@ function renderUnits(){
     const stl={active:"Aktiv",maint:"Wartung",off:"Aus"};
     const list=cfg.units.map((x,j)=>`<button type="button" class="udev${j===i?" sel":""}" data-usel="${j}"><span class="ic">🔋</span><span><b>${esc(x.name||"Speicher "+(j+1))}</b><small>${isConf(x)?`${x.capacity_kwh||5} kWh · ${stl[x.state||"active"]}`+(su&&j===i&&su.soc>=0?` · ${su.soc} %`:""):"nicht eingerichtet"}</small></span></button>`).join("")+
       (cfg.units.length<4?`<button type="button" class="udev add" id="addunit">＋ Speicher hinzufügen</button>`:"");
-    const tabs=UTABS.filter(t=>t[0]!=="adv"||pn.adv).map(([id,l])=>`<button type="button" data-utab="${id}" class="${id===unitTab?"on":""}">${l}</button>`).join("");
-    const tab=pn[unitTab]!==undefined&&UTABS.some(t=>t[0]===unitTab&&(t[0]!=="adv"||pn.adv))?unitTab:"conn";
-    const note=tab==="x"?`<div class="tabnote">Ob ein voller Speicher den Überschuss in einen anderen umlädt, stellst du für alle Speicher gemeinsam unter <a href="#" data-p="control" style="color:var(--accent-d);font-weight:700">Regelung → Funktionen</a> ein.</div>`:"";
+    if(unitTab){unitOpen[({pow:"meas"})[unitTab]||unitTab]=true;unitTab="";}
+    const secs=UTABS.filter(t=>t[0]!=="key"&&(t[0]!=="adv"||pn.adv)&&pn[t[0]]).map(([id,l])=>{
+      const st=secState(id,u,pn[id]);
+      const open=unitOpen[id]!==undefined?unitOpen[id]:st.dot==="warn";
+      const note=id==="x"?`<div class="tabnote">Ob ein voller Speicher den Überschuss in einen anderen umlädt, stellst du für alle Speicher gemeinsam unter <a href="#" data-p="control" style="color:var(--accent-d);font-weight:700">Regelung → Funktionen</a> ein.</div>`:"";
+      return `<details class="fsec usec" data-usec="${id}"${open?" open":""}><summary>${esc(l)}<span class="sdot ${st.dot}"></span><span class="sub">${esc(st.text)}</span></summary><div class="fbody">${note}${pn[id]}</div></details>`;}).join("");
     h+=`<div class="ulist"><div>${list}</div><div class="udetail"><div class="uh"><h2>${esc(u.name||"Speicher "+(i+1))}</h2>
       <span class="seg2" role="group" aria-label="Betrieb">${[["active","Aktiv"],["maint","Wartung"],["off","Aus"]].map(([k,l])=>`<button type="button" data-ustate="${k}" class="${(u.state||"active")===k?"a":""}" aria-pressed="${(u.state||"active")===k}">${l}</button>`).join("")}</span></div>
-      <div class="tabs2" role="tablist">${tabs.replace(new RegExp(`data-utab="${tab}" class="[^"]*"`),`data-utab="${tab}" class="on"`)}</div>${note}<div id="upanel">${pn[tab]||`<div class="sub" style="padding:10px 0">Hier gibt es nichts einzustellen.</div>`}</div></div></div>`;
+      <div class="ukey" id="ukey"><h3>Wichtige Einstellungen</h3>${pn.key}<div class="sub" style="margin-top:6px">Mindest- und Höchst-Ladestand sowie die Leistungsgrenzen kannst du auch direkt auf der Seite <a href="#" data-p="steer" style="color:var(--accent-d);font-weight:700">Steuern</a> einstellen.</div></div>
+      <div id="upanel">${secs}</div></div></div>`;
   }
   $("#p-units").innerHTML=h.replace(/\u0001/g,"")+advNote();
   cfg.units.forEach((u,i)=>{
@@ -551,7 +705,6 @@ function renderUnits(){
 }
 document.addEventListener("click",async e=>{
   const sel=e.target.closest("[data-usel]");if(sel){selUnit=+sel.dataset.usel;renderUnits();return;}
-  const tb=e.target.closest("[data-utab]");if(tb){unitTab=tb.dataset.utab;renderUnits();return;}
   const st=e.target.closest("[data-ustate]");if(st){set(`units.${selUnit}.state`,st.dataset.ustate);renderUnits();return;}
   if(e.target.closest("#addunit")){
     let found=[];try{const j=await (await fetch("api/discover")).json();if(j&&Array.isArray(j.units))found=j.units.filter(x=>!x.configured);}catch(x){}
@@ -576,7 +729,7 @@ async function addUnit(f){
   if(!d){d=JSON.parse(JSON.stringify(cfg.units[cfg.units.length-1]));for(const k of Object.keys(d)){if(typeof d[k]==="string"&&!["driver","state","sign","power_sign","power_basis"].includes(k))d[k]="";}}
   d.name="Speicher "+(cfg.units.length+1);d.state="active";
   if(f){d.name=f.name;if(f.driver)d.driver=f.driver;for(const k of ["num","dir","mode","soc","pv","lim_res","lim_dis","lim_chg"])if(f[k])d[k]=f[k];}
-  cfg.units.push(d);selUnit=cfg.units.length-1;unitTab="conn";markDirty();renderUnits();
+  cfg.units.push(d);selUnit=cfg.units.length-1;unitTab="";markDirty();renderUnits();
 }
 // ---- Vorschlagslisten je Speicher: erst alle Sensoren, dann (wenn möglich) die des Geräts zuerst ----
 const timers={};
@@ -618,6 +771,7 @@ function renderControl(){
     field(f+"cross_charge","Überschuss in anderen Speicher umladen","bool",{hint:"Ist ein Speicher voll und ein anderer kann noch laden, wird der volle nicht abgeregelt. Seine Solarleistung geht ins Haus, die Einspeisung lädt den anderen Speicher per AC (Netz-zu-Batterie). Dabei gehen etwa 10–15 % Wandlungsverlust an. Braucht „Laden aus Fremd-Überschuss erlauben“."})+
     field(f+"strict_zero","Strenge Nulleinspeisung bei vollem Speicher","bool",{hint:"Voller Speicher wird auf „Entladen“ gestellt, damit er die PV drosselt (nur bei Speichertypen, die das können)."})+
     field(f+"enforce_mode","Externe Steuerung automatisch einschalten","bool",{hint:"Sobald SOLASI live steuert, stellt es den Betriebsmodus des Speichers auf die Option für externe Steuerung (bei Anker „third_party_control“): beim Start, nach „Fortsetzen“ und wenn der Modus von außen verstellt wird, auch wenn gerade nichts zu regeln ist. Zum Zurückgeben dient der Not-Aus."})+
+    field(f+"solar_first","Solar zuerst: Speicher mit viel Sonne geben ihre PV ab, volle Akkus bleiben geschont","bool",{hint:"Reicht die Solarleistung eines Speichers für den Hausbedarf, deckt sie den Bedarf direkt – der Akku dieses Speichers gibt nichts ab und lädt stattdessen. Erst was die Sonne nicht schafft, wird nach „Aufteilung“ aus den Batterien geholt. Ohne diese Funktion verteilt SOLASI den Bedarf nur nach der Aufteilung. Braucht den PV-Sensor je Speicher."})+
     field(f+"pv_passthrough","PV direkt ins Haus geben, auch bei leerem Speicher","bool",{hint:"Liegt der Ladestand unter dem Minimum, darf der Speicher trotzdem so viel abgeben, wie seine Module gerade liefern. Die Batterie wird dabei nicht entladen. Braucht den PV-Sensor je Speicher."})+
     field(f+"failsafe","Failsafe","bool",{hint:"Bei Zähler-Ausfall gehen die Speicher auf 0 W. Außerdem wird 0 W erneut gesendet, wenn die echte Leistung noch fließt."}))+
    fs("🎚️ Regelung",
@@ -635,6 +789,7 @@ function renderControl(){
     field(s+"min","Nicht entladen unter (%)","num",{min:0,max:100})+
     field(s+"max","Nicht laden über (%)","num",{min:0,max:100})+
     field(s+"hyst","Hysterese (%-Punkte)","num",{min:0,max:30,adv:true})+
+    field(s+"restart","Wiedereinstieg nach „leer“ (%-Punkte über der Grenze)","num",{min:0,max:30,adv:true,hint:"Ein Speicher an der Entladegrenze gibt nur noch Solarstrom ins Haus. Aus der Batterie entlädt er erst wieder, wenn er so viele Punkte über der Grenze liegt (mindestens die Hysterese)."})+
     field(s+"eco_threshold","Eco-Modus ab mittlerem Ladestand (%)","num",{min:0,max:100})+
     field(s+"base_load","Eco-Entladeleistung gesamt (W)","num",{min:0,step:10,hint:"Etwa die nächtliche Grundlast deines Hauses. Gilt, solange das Lernen aus ist oder noch kein Wert vorliegt."})+
     field(s+"learn_base_load","Eco-Leistung aus gelernter Grundlast","bool",{hint:"SOLASI misst die Grundlast nachts und passt die Eco-Leistung automatisch an. Braucht die echten Leistungssensoren oder einen Hausverbrauchs-Sensor."})+
@@ -705,6 +860,7 @@ function renderExtras(){
     field("notify.events.errors","Steuerbefehle schlagen fehl","bool")+
     field("notify.events.stopped","SOLASI wurde gestoppt (Not-Aus oder automatisch)","bool")+
     field("notify.events.charge","Netz-Laden beendet (Ziel erreicht, Zeit um oder hängt)","bool")+
+    field("notify.events.leak","Leck-Verdacht (Wasserzähler, nachts Dauerverbrauch)","bool")+
     field("notify.delay_min","Erst melden nach (Minuten)","num",{min:0,step:0.5,adv:true})+
     field("notify.cooldown_min","Gleiche Meldung frühestens nach (Minuten)","num",{min:1,adv:true})+
     field("notify.recovery","Auch Entwarnung senden","bool",{adv:true})+
@@ -738,7 +894,7 @@ function renderExtras(){
         if(!confirm("Aktuelle Einstellungen durch die Datei ersetzen?"))return;
         const r=await fetch("api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
         const j=await r.json();if(!j.ok)throw new Error(j.error);
-        cfg=await (await fetch("api/config")).json();renderForms();toast("Einstellungen importiert ✓");
+        cfg=await (await fetch("api/config")).json();renderForms();renderNav();toast("Einstellungen importiert ✓");
       }catch(err){toast("Import fehlgeschlagen: "+err.message)}});
     loadWatchdog();
   },0);
@@ -778,6 +934,8 @@ function renderMeters(){
       field(p+"icon","Symbol","select",{options:MICONS})+
       field(p+"color","Farbe","select",{options:MCOLS})+
       field(p+"daily","Verbrauch heute anzeigen","bool",{hint:"SOLASI merkt sich den Stand zu Beginn des Tages und zeigt die Differenz."})+
+      field(p+"leak","Leck-Überwachung (Wasser)","bool",{hint:"Nur für Wasserzähler in m³ oder Liter. Fließt zwischen 00 und 05 Uhr in jeder Stunde mehr als der Grenzwert, meldet SOLASI einen Leck-Verdacht."})+
+      (get(p+"leak")?field(p+"leak_lph","Grenzwert in der Nacht (Liter pro Stunde)","num",{min:1,max:500,step:1,ph:"5"}):"")+
       `<div class="f"><span></span><div><button type="button" data-delmeter="${i}">Zähler entfernen</button></div></div>`,
       {closed:!!it.entity});});
   const tl=[];
@@ -802,6 +960,7 @@ function renderForms(){renderUnits();renderControl();renderSurplus();renderMeter
 function syncQuick(){
   $("#q_enabled").checked=!!cfg.enabled;$("#q_dry").checked=!!cfg.dry_run;
   $("#q_sp").checked=!!cfg.surplus.enabled;$("#q_spdry").checked=!!cfg.surplus.dry_run;
+  const ts=$("#tg_sp");if(ts)ts.style.display=modOn("surplus")?"":"none";
 }
 
 // ---------- Laden / Speichern ----------
@@ -811,7 +970,7 @@ async function save(){
     const r=await fetch("api/config",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cfg)});
     const j=await r.json();
     if(!j.ok)throw new Error(j.error);
-    dirty=false;baseCfg=JSON.parse(JSON.stringify(cfg));updateSavebar();$("#savemsg").textContent="Gespeichert um "+new Date().toLocaleTimeString("de-DE");toast("Gespeichert ✓");loadGoals().then(()=>{if(lastStatus)renderStatus(lastStatus)});
+    dirty=false;baseCfg=JSON.parse(JSON.stringify(cfg));updateSavebar();$("#savemsg").textContent="Gespeichert um "+new Date().toLocaleTimeString("de-DE");toast("Gespeichert ✓");renderNav();loadGoals().then(()=>{if(lastStatus)renderStatus(lastStatus)});
   }catch(e){$("#savemsg").textContent="Fehler: "+e.message;toast("Fehler beim Speichern")}
   b.disabled=false;
 }
@@ -819,16 +978,19 @@ async function loadAll(){
   cfg=await (await fetch("api/config")).json();baseCfg=JSON.parse(JSON.stringify(cfg));
   const ents=await (await fetch("api/entities")).json();
   const fill=(id,list)=>$("#"+id).innerHTML=list.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
-  allSensors=ents.filter(e=>e.domain==="sensor");
+  allSensors=ents.filter(e=>e.domain==="sensor");allEnts=new Set(ents.map(e=>e.id));
   fill("dl-sensor",allSensors);
   fill("dl-number",ents.filter(e=>e.domain==="number"));
   fill("dl-select",ents.filter(e=>e.domain==="select"));
   fill("dl-switchy",ents.filter(e=>SW.includes(e.domain)));
   fill("dl-all",ents);
+  fill("dl-climate",ents.filter(e=>e.domain==="climate"));
+  fill("dl-outdoor",ents.filter(e=>e.domain==="weather"||(e.domain==="sensor"&&/°/.test(e.unit||""))));
   fill("dl-script",ents.filter(e=>e.domain==="script"));
   try{const sv=await (await fetch("api/notify/services")).json();
     $("#dl-notify").innerHTML=sv.map(x=>`<option value="${esc(x)}"></option>`).join("");}catch(e){}
   renderForms();
+  renderNav();                       // erst jetzt sind die Funktionen (Wärme usw.) bekannt
   loadGoals().then(()=>{if(lastStatus)renderStatus(lastStatus);if(curPage==="goals")renderGoals();});
 }
 [["q_enabled","enabled"],["q_dry","dry_run"],["q_sp","surplus.enabled"],["q_spdry","surplus.dry_run"]].forEach(([id,path])=>{
@@ -850,6 +1012,7 @@ async function killOrResume(){
 }
 $("#killbtn").addEventListener("click",killOrResume);
 const IC={
+  steer:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   auto:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   accounts:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   status:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
@@ -869,6 +1032,10 @@ const IC={
   setup:'<path d="m5 12 4 4 10-10"/>',
   control:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2 1.2l.4 2.6h4l.4-2.6c.7-.3 1.4-.7 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+  heat:'<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',
+  hpump:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3"/><path d="M15 9h3M15 12h3M15 15h3"/>',
+  heatset:'<path d="M4 21V9l8-6 8 6v12z"/><path d="M10 21v-6h4v6"/>',
+  modules:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
   more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 const svgi=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||""}</svg>`;
 const isClassic=()=>lookGet("classic","0")==="1";
@@ -876,34 +1043,65 @@ const NAVS=[["Betrieb",[["status","Übersicht"],["units","Speicher"],["charge","
   ["Auswertung",[["stats","Statistik"],["hogs","Stromfresser"],["replay","Was-wäre-wenn"]]],
   ["System",[["selftest","Gesundheit"],["log","Protokoll"],["card","Dashboard-Karte"],["mqtt","Entitäten (MQTT)"],["update","Update (Beta)"]]]];
 const NAV_FOOT_NEW=[["settings","Einstellungen"],["setup","Einrichtung"]],NAV_FOOT_OLD=[["setup","Einrichtung"],["control","Einstellungen"]];
-const TITLES={tile:"Kachel-Statistik",status:"Übersicht",units:"Speicher",surplus:"Überschuss",meters:"Zähler",phases:"Phasen",charge:"Laden aus dem Netz",stats:"Statistik",hogs:"Stromfresser",replay:"Was-wäre-wenn",selftest:"Gesundheit",log:"Protokoll",
+const TITLES={modules:"Funktionen",heat:"Wärme",hpump:"Wärmepumpe",boiler:"Heizkessel",fuel:"Heizöl",heatstats:"Wärme-Statistik",heatset:"Wärme einrichten",steer:"Steuern",tile:"Kachel-Statistik",status:"Übersicht",units:"Speicher",surplus:"Überschuss",meters:"Zähler",phases:"Phasen",charge:"Laden aus dem Netz",stats:"Statistik",hogs:"Stromfresser",replay:"Was-wäre-wenn",selftest:"Gesundheit",log:"Protokoll",
   card:"Dashboard-Karte",mqtt:"Entitäten (MQTT)",update:"Update (Beta)",setup:"Einrichtung",control:"Regelung",extras:"Sicherheit & Meldungen",look:"Darstellung",settings:"Einstellungen",goals:"Ziele & Verhalten",auto:"Automatik",accounts:"Konten & Zugang"};
 const SET_SUB_NEW=[["settings","Übersicht"],["goals","Ziele"],["control","Regelung"],["extras","Sicherheit & Meldungen"],["look","Darstellung"]],
   SET_SUB_OLD=[["control","Regelung"],["extras","Sicherheit & Meldungen"],["look","Darstellung"]];
-const SETTINGS_PAGES=["charge","phases","hogs","units","goals","auto","control","surplus","extras","meters","look"];
+const SETTINGS_PAGES=["heatset","charge","phases","hogs","units","goals","auto","control","surplus","extras","meters","look"];
 const setSub=()=>isClassic()?SET_SUB_OLD:SET_SUB_NEW,setGroup=()=>setSub().map(x=>x[0]),navFoot=()=>isClassic()?NAV_FOOT_OLD:NAV_FOOT_NEW;
-const TAB_ITEMS=[["status","Übersicht"],["units","Speicher"],["stats","Statistik"],["surplus","Überschuss"]];
-let curPage="status";
+const TAB_OLD=[["status","Übersicht"],["units","Speicher"],["stats","Statistik"],["surplus","Überschuss"]],
+  TAB_NEW=[["steer","Steuern"],["status","Fluss"],["stats","Verlauf"],["hogs","Geräte"]];
+const GROUPS=[["steer","Steuern",[["steer","Steuern"],["charge","Netz-Laden & Sperre"]]],
+  ["status","Fluss",[["status","Fluss"],["tile","Kachel-Statistik"]]],
+  ["stats","Verlauf",[["stats","Statistik"],["replay","Was-wäre-wenn"]]],
+  ["hogs","Geräte",[["hogs","Stromfresser"]]],
+  ["heat","Wärme",[["heat","Räume"],["boiler","Heizkessel"],["fuel","Heizöl"],["hpump","Wärmepumpe"],["heatset","Einrichten"]]],
+  ["auto","Automatik",[["auto","Automatik"]]],
+  ["settings","Einrichtung",[["settings","Übersicht"],["modules","Funktionen"],["units","Speicher"],["meters","Zähler"],["phases","Phasen"],["surplus","Überschuss"],["goals","Ziele"],["control","Regelung"],["extras","Sicherheit & Meldungen"],["look","Darstellung"],["setup","Assistent"],["accounts","Konten"]]],
+  ["selftest","System",[["selftest","Gesundheit"],["log","Protokoll"],["card","Dashboard-Karte"],["mqtt","Entitäten (MQTT)"],["update","Update (Beta)"]]]];
+const grpOf=p=>GROUPS.find(g=>g[2].some(x=>x[0]===p));
+const MODS=[["steer","Steuern","Schnelle Kontrolle: Entladen sperren, Pause, Modi, Grenzen"],["charge","Netz-Laden","Speicher gezielt aus dem Netz laden, Sperrzeiten"],
+  ["hogs","Stromfresser","Verbrauch einzelner Geräte aufzeichnen und auswerten"],["phases","Phasen","Dreiphasiger Zähler, Schieflast, Einspeise-Phase"],
+  ["surplus","Überschuss","Verbraucher bei PV-Überschuss einschalten"],["auto","Automatik","Regeln und Zeitpläne"],["replay","Was-wäre-wenn","Einstellungen an vergangenen Tagen ausprobieren"],
+  ["heat","Wärme","Heizung, Heizöl/Gas und Wärmepumpe: Räume, Haus-Modus, Verbrauch, Kosten, Statistik"]];
+const PAGE_MOD={steer:"steer",charge:"charge",hogs:"hogs",phases:"phases",surplus:"surplus",auto:"auto",replay:"replay",heat:"heat",hpump:"heat",heatset:"heat",boiler:"heat",fuel:"heat",heatstats:"heat"};
+const PAGE_EXTRA={boiler:()=>heatSrc().length>0,fuel:()=>hasTank()};
+const modOn=k=>{const m=cfg&&cfg.modules;if(m&&k in m)return !!m[k];return k!=="heat";};
+const pageOn=id=>{const m=PAGE_MOD[id];return (!m||modOn(m))&&(!PAGE_EXTRA[id]||PAGE_EXTRA[id]());};
+const grpItems=g=>g[2].filter(([id])=>pageOn(id)&&(id!=="update"||expert||curPage==="update")&&(id!=="tile"||curPage==="tile")).map(([id,l])=>[id,id==="fuel"?fuelLabel():l]);
+const grpGo=g=>{const it=grpItems(g);return it.length&&!it.some(x=>x[0]===g[0])?it[0][0]:g[0]};
+let curPage="steer";
 function renderNav(){
   let h="";
-  NAVS.forEach(([sec,items])=>{h+=`<div class="sec">${sec}</div>`+items.filter(([id])=>id!=="update"||expert||curPage==="update").map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("")});
-  h+=`<div class="sep"></div>`+navFoot().map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("");
+  if(isClassic()){
+    NAVS.forEach(([sec,items])=>{h+=`<div class="sec">${sec}</div>`+items.filter(([id])=>pageOn(id)&&(id!=="update"||expert||curPage==="update")).map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("")});
+    h+=`<div class="sep"></div>`+NAV_FOOT_OLD.map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("");
+  }else{
+    GROUPS.forEach(g=>{const [id,l]=g;if(!grpItems(g).length&&id!==curPage)return;if(id==="settings")h+=`<div class="sep"></div>`;h+=`<button type="button" data-p="${grpGo(g)}" data-g="${id}">${svgi(id)}${l}</button>`});
+  }
   $("#nav").innerHTML=h;
-  $("#tabbar").innerHTML=TAB_ITEMS.map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("")+`<button type="button" id="moreBtn">${svgi("more")}Mehr</button>`;
+  $("#tabbar").innerHTML=(isClassic()?TAB_OLD:TAB_NEW).filter(([id])=>pageOn(id)).map(([id,l])=>`<button type="button" data-p="${id}">${svgi(id)}${l}</button>`).join("")+`<button type="button" id="moreBtn">${svgi("more")}Mehr</button>`;
+  const na=navActive(curPage);
+  document.querySelectorAll("#nav button,#tabbar button[data-p]").forEach(x=>{if((x.dataset.g||x.dataset.p)===na)x.setAttribute("aria-current","page");});
 }
-function navActive(p){return setGroup().includes(p)?(isClassic()?"control":"settings"):p==="tile"?"status":p}
+function navActive(p){if(isClassic())return setGroup().includes(p)?"control":p==="tile"?"status":p;const g=grpOf(p);return g?g[0]:p}
 function showPage(p){
-  if(!document.getElementById("p-"+p))p="status";
+  if(!document.getElementById("p-"+p)||!pageOn(p))p="status";
   curPage=p;
+  if(p!=="steer"){const se=document.getElementById("p-steer");if(se&&se._html){se._html=null;se.innerHTML="";}}
   const na=navActive(p);
-  document.querySelectorAll("#nav button,#tabbar button[data-p]").forEach(x=>{if(x.dataset.p===na)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
-  const isSet=setGroup().includes(p);
+  document.querySelectorAll("#nav button,#tabbar button[data-p]").forEach(x=>{if((x.dataset.g||x.dataset.p)===na)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});
+  let sub=[];
+  if(isClassic()){if(setGroup().includes(p))sub=setSub();}
+  else{const g=grpOf(p);if(g){const it=grpItems(g);if(it.length>1)sub=it;}}
+  const isSet=sub.length>0;
   $("#main").classList.toggle("hasset",isSet);
-  $("#subnav").innerHTML=isSet?setSub().map(([id,l])=>`<button type="button" data-p="${id}" class="${id===p?"act":""}">${l}</button>`).join(""):"";
+  $("#subnav").innerHTML=isSet?sub.map(([id,l])=>`<button type="button" data-p="${id}" class="${id===p?"act":""}">${l}</button>`).join(""):"";
   document.querySelectorAll(".page").forEach(x=>x.classList.toggle("act",x.id==="p-"+p));
   $("#pagetools").classList.toggle("on",p==="surplus");
   $("#savebar").style.display=SETTINGS_PAGES.includes(p)?"flex":"none";
-  $("#title").textContent=TITLES[p]||"SOLASI";
+  document.body.classList.toggle("pg-steer",p==="steer"&&!isClassic());
+  $("#title").textContent=(p==="status"&&!isClassic()?"Fluss":p==="settings"&&!isClassic()?"Einrichtung":p==="fuel"?fuelLabel():TITLES[p])||"SOLASI";
   document.body.classList.toggle("first",!!(firstRun&&p==="setup"));
   closeSheet();window.scrollTo(0,0);
   if(p==="card")loadCard();
@@ -913,12 +1111,18 @@ function showPage(p){
   if(p==="stats")loadStats();
   if(p==="tile")loadTile();
   if(p==="replay")renderReplayForm();
+  if(p==="steer"&&lastStatus&&cfg)renderSteer(lastStatus,true);
+  if(p==="units"&&cfg)renderUnits();
   if(p==="setup")renderSetup();
   if(p==="look")renderLook();
   if(p==="settings")renderSettings();
   if(p==="goals")renderGoals();
   if(p==="auto")renderAuto();
   if(p==="hogs")openHogs();
+  if(p==="heat"||p==="hpump")openHeat();
+  if(p==="heatset")openHeatSet();
+  if(p==="boiler"||p==="fuel")openFuel();
+  if(p==="modules")renderModules();
   if(p==="phases")openPhases();
   if(p==="charge")openCharge();
   if(p==="accounts")loadAccounts();
@@ -958,12 +1162,12 @@ try{new PerformanceObserver(l=>{if(!dbg.on)return;for(const e of l.getEntries())
   dbgNote("Layout-Verschiebung "+e.value.toFixed(3)+" bei "+(e.sources||[]).map(s=>s.node?(s.node.id||(s.node.className&&String(s.node.className).slice(0,20))||s.node.nodeName):"?").join(", "));}}).observe({type:"layout-shift",buffered:false});}catch(e){}
 
 // ---------- Darstellung (gilt nur für dieses Gerät) ----------
-const LOOK_START=[["status","Übersicht"],["units","Speicher"],["surplus","Überschuss"],["selftest","Selbsttest"]];
+const LOOK_START=[["steer","Steuern"],["status","Fluss / Übersicht"],["units","Speicher"],["surplus","Überschuss"],["selftest","Selbsttest"]];
 function lookGet(k,d){try{return localStorage.getItem("solasi_"+k)||d}catch(e){return d}}
 function lookSet(k,v){try{localStorage.setItem("solasi_"+k,v)}catch(e){}}
 function applyDensity(){const d=lookGet("density","normal");document.body.classList.toggle("dens-compact",d==="compact");document.body.classList.toggle("dens-large",d==="large")}
 function renderLook(){
-  const st=lookGet("start","status"),d=lookGet("density","normal");
+  const st=lookGet("start",isClassic()?"status":"steer"),d=lookGet("density","normal");
   $("#p-look").innerHTML=`<details class="fsec" open><summary>Start und Aussehen <span class="sub">gilt nur für dieses Gerät</span></summary><div class="fbody">
     <div class="f"><label for="look_start">Startseite</label><div><select id="look_start">${LOOK_START.map(([k,l])=>`<option value="${k}" ${k===st?"selected":""}>${l}</option>`).join("")}</select></div><div class="hint">Diese Seite öffnet SOLASI beim Aufrufen.</div></div>
     <div class="f"><label>Dichte</label><div class="seg" id="look_dens" role="group" aria-label="Dichte">${[["compact","Kompakt"],["normal","Normal"],["large","Groß"]].map(([k,l])=>`<button type="button" data-d="${k}" aria-pressed="${k===d}">${l}</button>`).join("")}</div><div class="hint">Schriftgröße und Abstände.</div></div>
@@ -1042,20 +1246,20 @@ applyDensity();dbgSet(lookGet("debug","0")==="1");
 
 // ---------- Diagramme ----------
 function niceStep(range,ticks=4){const raw=Math.max(range,1e-9)/ticks,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
-function lineChart(series,{h=210,unit="W",title=""}={}){
+function lineChart(series,{h=210,unit="W",title="",zero:zr=true}={}){
   const all=series.flatMap(x=>x.data);if(!all.length)return "";
-  let lo=Math.min(0,...all),hi=Math.max(...all,1);if(hi===lo)hi=lo+1;
+  let lo=zr?Math.min(0,...all):Math.min(...all),hi=zr?Math.max(...all,1):Math.max(...all);if(!zr&&hi-lo<2){hi+=1;lo-=1}if(hi===lo)hi=lo+1;
   const st=niceStep(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
   const W0=640,pl=44,pr=10,pt=10,pb=22,iw=W0-pl-pr,ih=h-pt-pb;
   const X=(i,n)=>pl+(n<=1?0:i/(n-1))*iw,Y=v=>pt+(1-(v-lo)/(hi-lo))*ih;
   const ticks=Math.max(1,Math.round((hi-lo)/st));let g="";
-  for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="axis">${Math.round(v)}</text>`;}
+  for(let i=0;i<=ticks;i++){const v=lo+(hi-lo)*i/ticks;g+=`<line x1="${pl}" x2="${W0-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="axis">${st<1?v.toFixed(1):Math.round(v)}</text>`;}
   const zero=lo<0?`<line x1="${pl}" x2="${W0-pr}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`:"";
   const lines=series.map(x=>`<polyline fill="none" stroke="${x.color}" stroke-width="${x.w||2}" ${x.dash?`stroke-dasharray="${x.dash}"`:""} points="${x.data.map((v,i)=>X(i,x.data.length).toFixed(1)+","+Y(v).toFixed(1)).join(" ")}"/>`).join("");
   const legend=series.map((x,i)=>`<span class="lg"><i style="background:${x.color}"></i>${esc(x.name)}</span>`).join("");
   return `<div class="legend">${legend}<span class="sub">${esc(title)}</span></div><svg viewBox="0 0 ${W0} ${h}" class="chart" role="img">${g}${zero}${lines}<text x="${pl}" y="${h-4}" class="axis">Start</text><text x="${W0-pr}" y="${h-4}" text-anchor="end" class="axis">Ende</text></svg>`;
 }
-function barChart(days,keys,{h=200,unit="kWh"}={}){
+function barChart(days,keys,{h=200,unit="kWh",lab=null}={}){
   if(!days.length)return "";
   const W0=640,pl=40,pr=8,pt=8,pb=34,iw=W0-pl-pr,ih=h-pt-pb;
   const top=Math.max(1,...days.flatMap(d=>keys.map(k=>d[k.key]||0))),bst=niceStep(top),hi=Math.ceil(top/bst)*bst,bt=Math.max(1,Math.round(hi/bst));
@@ -1065,7 +1269,7 @@ function barChart(days,keys,{h=200,unit="kWh"}={}){
   let bars="";
   days.forEach((d,i)=>{const x0=pl+i*gw+(gw-bw*keys.length)/2;
     keys.forEach((k,j)=>{const v=d[k.key]||0,bh=(v/hi)*ih;bars+=`<rect x="${x0+j*bw}" y="${pt+ih-bh}" width="${bw-1}" height="${bh}" rx="2" fill="${k.color}"><title>${d.date}: ${k.name} ${v} ${esc(unit)}</title></rect>`;});
-    if(days.length<=16||i%Math.ceil(days.length/12)===0)bars+=`<text x="${pl+i*gw+gw/2}" y="${h-pb+14}" text-anchor="middle" class="axis">${d.date.slice(8)}.${d.date.slice(5,7)}.</text>`;});
+    if(days.length<=16||i%Math.ceil(days.length/12)===0)bars+=`<text x="${pl+i*gw+gw/2}" y="${h-pb+14}" text-anchor="middle" class="axis">${lab?lab(d.date):d.date.slice(8)+"."+d.date.slice(5,7)+"."}</text>`;});
   const legend=keys.map(k=>`<span class="lg"><i style="background:${k.color}"></i>${esc(k.name)}</span>`).join("");
   return `<div class="legend">${legend}<span class="sub">${esc(unit)} pro Tag</span></div><svg viewBox="0 0 ${W0} ${h}" class="chart" role="img">${g}${bars}</svg>`;
 }
@@ -1118,11 +1322,102 @@ document.addEventListener("click",e=>{
 
 // ---------- Statistik ----------
 let statsDays=30;
+const STABS=[["days","Tage"],["line","Tagesverlauf"],["water","Wasser & Zähler"]];
+let statsTab="days",lineDate=null,waterDate=null,waterEnt=null,lineData=null;
+function statsTabs(){return `<div class="stabs">${STABS.concat(modOn("heat")?[["heat","Wärme"]]:[]).map(([k,n])=>`<button type="button" class="${statsTab===k?"primary":""}" data-stab="${k}">${n}</button>`).join("")}</div>`;}
+const dz=(v,d=1)=>v==null?"–":Number(v).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fw=v=>v==null?"–":(Math.abs(v)>=1000?dz(v/1000,1)+" kW":Math.round(v)+" W");
+function shiftDate(d,n){const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");}
+function dateNav(date,first,today,kind){
+  const label=new Date(date+"T12:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
+  return `<div class="dnav"><button type="button" data-dnav="${kind}:-1" aria-label="Vortag" ${first&&date<=first?"disabled":""}>◀</button><b>${label}</b><button type="button" data-dnav="${kind}:1" aria-label="Folgetag" ${date>=today?"disabled":""}>▶</button><button type="button" data-dnav="${kind}:0" ${date===today?"disabled":""}>Heute</button><input type="date" data-dpick="${kind}" value="${date}" ${first?`min="${first}"`:""} max="${today}" aria-label="Datum wählen"></div>`;}
+function runs(a,gap=3){const out=[];let cur=null,last=-99;a.forEach((v,i)=>{if(v==null)return;if(!cur||i-last>gap){cur=[];out.push(cur);}cur.push([i,v]);last=i;});return out;}
+function dayChart(d){
+  const W0=720,H0=270,pl=40,pr=10,pt=10,pb=30,iw=W0-pl-pr,ih=H0-pt-pb,N=d.pv.length;
+  const top=Math.max(500,...["pv","house","bat","imp","chg"].flatMap(k=>d[k].map(v=>v||0))),st=niceStep(top),hi=Math.ceil(top/st)*st,tk=Math.max(1,Math.round(hi/st));
+  const X=i=>pl+(i/N)*iw,Y=v=>pt+(1-v/hi)*ih;
+  let g="";
+  for(let i=0;i<=tk;i++){const v=hi*i/tk,y=Y(v);g+=`<line x1="${pl}" x2="${W0-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-5}" y="${y+4}" text-anchor="end" class="axis">${v>=1000?(v/1000)+"k":v}</text>`;}
+  for(let h=0;h<=24;h+=3)g+=`<line x1="${X(h*12)}" x2="${X(h*12)}" y1="${pt}" y2="${pt+ih}" stroke="var(--line)" opacity=".5"/><text x="${X(h*12)}" y="${H0-10}" text-anchor="${h===24?"end":"middle"}" class="axis">${String(h).padStart(2,"0")}:00</text>`;
+  const hv=d.house.map((v,i)=>v!=null||d.pv[i]!=null?1:null),f0=hv.indexOf(1),f1=hv.lastIndexOf(1);
+  if(f0>=0){g+=`<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="1.2" opacity=".35"/></pattern></defs>`;
+    for(let i=f0;i<=f1;){if(hv[i]){i++;continue;}let j=i;while(j<=f1&&!hv[j])j++;
+      if(j-i>=3)g+=`<rect x="${X(i)}" y="${pt}" width="${X(j)-X(i)}" height="${ih}" fill="url(#hatch)"/>${X(j)-X(i)>110?`<text x="${(X(i)+X(j))/2}" y="${pt+ih/2}" text-anchor="middle" font-size="11" fill="var(--muted)">keine Aufzeichnung</text>`:""}`;
+      i=j;}}
+  const area=(k,c,o)=>runs(d[k]).map(r=>r.length<2?"":`<path d="M${X(r[0][0])},${Y(0)}${r.map(([i,v])=>`L${X(i)},${Y(v)}`).join("")}L${X(r.at(-1)[0])},${Y(0)}Z" fill="${c}" fill-opacity="${o}"/>`).join("");
+  const line=(k,c)=>runs(d[k]).map(r=>r.length<2?"":`<path d="M${r.map(([i,v])=>`${X(i)},${Y(v)}`).join("L")}" stroke="${c}" stroke-width="2" fill="none" stroke-linejoin="round"/>`).join("");
+  g+=area("pv","#f2c230",.28)+area("chg","#5b8def",.35)+area("bat","#2fb3a5",.38)+area("imp","#e0645c",.6)+line("pv","#f2c230")+line("house","#8b95a3");
+  return `<svg class="chart" id="lsvg" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Tagesverlauf" data-pl="${pl}" data-iw="${iw}" data-pt="${pt}" data-ih="${ih}" data-hi="${hi}">${g}<g id="ltip"></g><rect id="lhit" x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;}
+function lineTip(ev){
+  const svg=$("#lsvg");if(!svg||!lineData)return;
+  const r=svg.getBoundingClientRect(),vb={width:+svg.getAttribute("viewBox").split(" ")[2]},pl=+svg.dataset.pl,iw=+svg.dataset.iw,pt=+svg.dataset.pt,ih=+svg.dataset.ih,hi=+svg.dataset.hi;
+  const x=(ev.clientX-r.left)/r.width*vb.width,N=lineData.pv.length;
+  let i=Math.floor((x-pl)/iw*N);i=Math.max(0,Math.min(N-1,i));
+  const d=lineData,cx=pl+((i+.5)/N)*iw,hh=String(Math.floor(i/12)).padStart(2,"0")+":"+String(i%12*5).padStart(2,"0");
+  const rows=[["Solar","#f2c230",d.pv[i]],["Haus","#8b95a3",d.house[i]],["aus Speichern","#2fb3a5",d.bat[i]],["Netzbezug","#e0645c",d.imp[i]]];
+  if((d.chg[i]||0)>0)rows.push(["Speicher lädt","#5b8def",d.chg[i]]);
+  const none=d.house[i]==null&&d.pv[i]==null;
+  const lines=none?[`<tspan x="0" dy="16" fill="var(--muted)">keine Aufzeichnung</tspan>`]:rows.map(([n,c,v])=>`<tspan x="0" dy="15" fill="${c}">${n} ${fw(v)}</tspan>`).concat(d.soc[i]!=null?[`<tspan x="0" dy="15" fill="var(--muted)">Ladestand ${Math.round(d.soc[i])} %</tspan>`]:[]).concat(d.bf&&d.bf[i]?[`<tspan x="0" dy="14" fill="var(--muted)" font-size="10">aus HA-Verlauf rekonstruiert</tspan>`]:[]);
+  const bw=150,bh=24+lines.length*15,bx=cx>pl+iw/2?cx-bw-8:cx+8;
+  $("#ltip").innerHTML=`<line x1="${cx}" x2="${cx}" y1="${pt}" y2="${pt+ih}" stroke="var(--fg)" stroke-dasharray="3" opacity=".6"/><rect x="${bx}" y="${pt+4}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="var(--line)"/><text x="${bx+10}" y="${pt+8}" font-size="12"><tspan x="${bx+10}" dy="14" font-weight="700" fill="var(--fg)">${hh} Uhr</tspan>${lines.join("").replace(/x="0"/g,`x="${bx+10}"`)}</text>`;}
+async function loadLine(){
+  const box=$("#p-stats");
+  let r;try{r=await (await fetch("api/dayline"+(lineDate?"?date="+lineDate:""))).json();}catch(e){patchEl(box,statsTabs()+`<div class="card">Tagesverlauf nicht verfügbar.</div>`);return;}
+  if(!r.ok){patchEl(box,statsTabs()+`<div class="card">${esc(r.error||"Fehler")}</div>`);return;}
+  lineDate=r.date;lineData=r.has?r:null;
+  const sm=r.sum,k=(l,v,s)=>`<div class="tile"><span>${l}</span><b>${v}</b><span>${s||""}</span></div>`;
+  let body;
+  if(!r.has)body=`<div class="card welcome"><div style="font-size:36px">🕒</div><h2>Für diesen Tag gibt es keinen Verlauf</h2><div class="sub">SOLASI zeichnet den Tagesverlauf in 5-Minuten-Schritten auf, ab dem Update auf 2.5.0. Frühere Tage sind leider nicht mehr rekonstruierbar.</div></div>`;
+  else body=`<div class="card">${dayChart(r)}<div class="leg"><span><i style="background:#f2c230"></i>Solar</span><span><i style="background:#2fb3a5"></i>aus Speichern</span><span><i style="background:#8b95a3"></i>Haus</span><span><i style="background:#e0645c"></i>Netzbezug</span><span><i style="background:#5b8def"></i>Speicher lädt</span></div></div>
+    <div class="tiles">${k("Solar",dz(sm.pv_kwh)+" kWh",sm.pv_peak?`Spitze ${fw(sm.pv_peak.w)} · ${sm.pv_peak.at}`:"")}${k("Haus",dz(sm.house_kwh)+" kWh",sm.house_peak?`Spitze ${fw(sm.house_peak.w)} · ${sm.house_peak.at}`:"")}${k("Netzbezug",dz(sm.imp_kwh)+" kWh",sm.last_imp?`zuletzt ${sm.last_imp}`:"kein Bezug")}${k("Autarkie",sm.autarky==null?"–":Math.round(sm.autarky*100)+" %",sm.empty_from?`Speicher leer ab ${sm.empty_from}`:"Speicher nicht leer")}</div>
+    <div class="sub" style="margin-top:8px">Mittelwerte je 5 Minuten${r.bf&&r.bf.some(x=>x)?"; Lücken der Aufzeichnung (z. B. nach einem Neustart) werden aus dem Verlauf von Home Assistant nachgefüllt":""}. Fahre mit der Maus über das Diagramm oder tippe darauf, um die Uhrzeit abzulesen.</div>`;
+  patchEl(box,`<div class="stack">${statsTabs()}${dateNav(r.date,r.first,r.today,"line")}${body}</div>`);
+}
+async function loadWater(){
+  const box=$("#p-stats"),items=((lastStatus&&lastStatus.meter_view&&lastStatus.meter_view.items)||[]).filter(i=>i.entity);
+  if(!items.length){patchEl(box,`<div class="stack">${statsTabs()}<div class="card welcome"><div style="font-size:36px">💧</div><h2>Noch kein Zähler</h2><div class="sub">Lege unter „Einstellungen → Zähler“ einen Wasserzähler (m³ oder Liter) an. Hier siehst du dann den Verbrauch pro Stunde, und SOLASI meldet nachts Dauerverbrauch.</div></div></div>`);return;}
+  if(!waterEnt||!items.some(i=>i.entity===waterEnt))waterEnt=(items.find(i=>i.icon==="wasser")||items[0]).entity;
+  const today=new Date().toLocaleDateString("sv-SE");if(!waterDate)waterDate=today;
+  let r;try{r=await (await fetch(`api/meter_hourly?entity=${encodeURIComponent(waterEnt)}&date=${waterDate}`)).json();}catch(e){r={ok:false,error:"nicht erreichbar"};}
+  const sel=items.length>1?`<select data-wsel>${items.map(i=>`<option value="${esc(i.entity)}" ${i.entity===waterEnt?"selected":""}>${esc(i.name)}</option>`).join("")}</select>`:"";
+  if(!r.ok){patchEl(box,`<div class="stack">${statsTabs()}${dateNav(waterDate,null,today,"water")}${sel}<div class="card">${esc(r.error||"Fehler")}</div></div>`);return;}
+  const u=r.unit||"",per=r.liters?"Liter pro Stunde":(u?u+" pro Stunde":"pro Stunde"),W0=720,H0=190,pl=40,pr=10,pt=10,pb=28,iw=W0-pl-pr,ih=H0-pt-pb;
+  const vals=r.hours.map(v=>v||0),top=Math.max(1,...vals),st=niceStep(top,3),hi=Math.ceil(top/st)*st,tk=Math.max(1,Math.round(hi/st));
+  let g="";for(let i=0;i<=tk;i++){const v=hi*i/tk,y=pt+(1-v/hi)*ih;g+=`<line x1="${pl}" x2="${W0-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-5}" y="${y+4}" text-anchor="end" class="axis">${st<1?dz(v,1):Math.round(v)}</text>`;}
+  const bw=iw/24;
+  r.hours.forEach((v,h)=>{const hh=(v||0)/hi*ih,x=pl+h*bw+3;g+=`<rect x="${x}" y="${pt+ih-hh}" width="${bw-6}" height="${hh}" rx="3" fill="${r.leak&&h<5?"#e0645c":"#4fa8e8"}"><title>${String(h).padStart(2,"0")}:00–${String(h+1).padStart(2,"0")}:00 · ${v==null?"keine Daten":dz(v,r.liters?1:2)+" "+(r.liters?"l":u)}</title></rect>`;if(h%3===0)g+=`<text x="${x+(bw-6)/2}" y="${H0-9}" text-anchor="middle" class="axis">${String(h).padStart(2,"0")}</text>`;});
+  const cmp=r.avg7!=null?` · Ø 7 Tage: ${dz(r.avg7,r.liters?0:2)} ${r.liters?"l":u}`:"";
+  const nb=r.night;
+  let leak="";
+  if(r.liters){
+    if(r.leak)leak=`<div class="note bad">⚠️ Leck-Verdacht: Zwischen 00 und 05 Uhr floss in jeder Stunde Wasser (mindestens ${dz(nb.min,1)} l/h, Grenzwert ${dz(r.leak_lph,0)} l/h). Hähne, WC-Spülung, Boiler und Leitungen prüfen.</div>`;
+    else if(nb)leak=`<div class="sub">Nachtgrundlast 00–05 Uhr: mindestens ${dz(nb.min,1)} l/h, Mittel ${dz(nb.avg,1)} l/h → unauffällig (Leck-Verdacht ab mehr als ${dz(r.leak_lph,0)} l/h in jeder Nachtstunde).</div>`;
+    else leak=`<div class="sub">Für die Nachtstunden liegen noch nicht alle Werte vor.</div>`;
+    if(!r.leak_on)leak+=`<div class="sub">Die Meldung bei Leck-Verdacht ist für diesen Zähler aus (Einstellungen → Zähler → Leck-Überwachung).</div>`;
+  }
+  patchEl(box,`<div class="stack">${statsTabs()}${dateNav(waterDate,null,today,"water")}${sel}<div class="card"><h3>${esc(r.name)}</h3><div class="sub">Σ ${dz(r.total,r.liters?0:2)} ${r.liters?"l":u}${cmp}</div><svg class="chart" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="${per}">${g}<text x="${W0-pr}" y="${pt+2}" text-anchor="end" class="axis">${per}</text></svg>${leak}</div></div>`);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("#p-stats [data-stab]");
+  if(t){statsTab=t.dataset.stab;loadStats();return;}
+  const n=e.target.closest("#p-stats [data-dnav]");
+  if(n){const [kind,dv]=n.dataset.dnav.split(":"),today=new Date().toLocaleDateString("sv-SE");
+    if(kind==="line"){lineDate=dv==="0"?today:shiftDate(lineDate||today,+dv);}else{waterDate=dv==="0"?today:shiftDate(waterDate||today,+dv);}
+    loadStats();}});
+document.addEventListener("change",e=>{
+  const p=e.target.closest&&e.target.closest("#p-stats [data-dpick]");
+  if(p&&p.value){if(p.dataset.dpick==="line")lineDate=p.value;else waterDate=p.value;loadStats();return;}
+  const w=e.target.closest&&e.target.closest("#p-stats [data-wsel]");if(w){waterEnt=w.value;loadStats();}});
+document.addEventListener("pointermove",e=>{if(e.target.id==="lhit")lineTip(e);});
+document.addEventListener("pointerdown",e=>{if(e.target.id==="lhit")lineTip(e);});
 async function loadStats(){
+  if(statsTab==="heat")return openHeatStats();
+  if(statsTab==="line")return loadLine();
+  if(statsTab==="water")return loadWater();
   if(!$("#p-stats").firstElementChild)$("#p-stats").innerHTML=`<div class="card">Lade …</div>`;
   let r;try{r=await (await fetch("api/stats?days="+statsDays)).json();}catch(e){$("#p-stats").innerHTML=`<div class="card">Statistik nicht verfügbar.</div>`;return;}
   const t=r.total,pc=v=>v==null?"–":Math.round(v*100)+" %",eur=v=>v.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
-  if(!r.days.length){$("#p-stats").innerHTML=`<div class="card welcome"><div style="font-size:40px">📊</div><h2>Noch keine Daten</h2><div class="sub">SOLASI sammelt ab jetzt. Die ersten Werte erscheinen nach einigen Minuten.<br>Für Hausverbrauch und Eigenversorgung werden die echten Lade-/Entladesensoren (oder ein Hausverbrauchs-Sensor) gebraucht.</div></div>`;return;}
+  if(!r.days.length){$("#p-stats").innerHTML=`<div class="card welcome"><div style="font-size:40px">📊</div><h2>Noch keine Daten</h2><div class="sub">SOLASI sammelt ab jetzt. Die ersten Werte erscheinen nach einigen Minuten.<br>Für Hausverbrauch und Eigenversorgung werden die echten Lade-/Entladesensoren (oder ein Hausverbrauchs-Sensor) gebraucht.</div></div>`;$("#p-stats").insertAdjacentHTML("afterbegin",statsTabs());return;}
   const tile=(l,v,s)=>`<div class="card"><h3>${l}</h3><div class="big">${v}</div><div class="sub">${s||""}</div></div>`;
   const SB={};
   SB.period=`<div class="hero"><div class="headline">Die letzten ${r.days.length} Tage</div>
@@ -1138,7 +1433,7 @@ async function loadStats(){
     </div>`;
   SB.chart=`<div class="card">${barChart(r.days,[{key:"house",name:"Verbrauch",color:"#94a3b8"},{key:"pv",name:"PV",color:"#f59e0b"},{key:"imp",name:"Netzbezug",color:"#6366f1"},{key:"bat_dis",name:"Aus Speichern",color:"#2dd4bf"},{key:"exp",name:"Einspeisung",color:"#14b8a6"}])}</div>
     <div class="sub" style="margin-top:8px">Die Werte sind Näherungen aus den Messwerten im Regeltakt. Eigenversorgung und Beträge nutzen die Preise aus „Einstellungen → Sicherheit & Meldungen“.</div>`;
-  const h=`<div class="stack">${uiBlocks("stats",STATS_BLOCKS).visible.map(id=>SB[id]).join("")}</div>`;
+  const h=`<div class="stack">${statsTabs()}${uiBlocks("stats",STATS_BLOCKS).visible.map(id=>SB[id]).join("")}</div>`;
   patchEl($("#p-stats"),h);
   document.querySelectorAll("#p-stats [data-days]").forEach(b=>b.addEventListener("click",()=>{statsDays=+b.dataset.days;loadStats();}));
 }
@@ -2118,6 +2413,20 @@ async function loadToday(){
   try{const j=await (await fetch("api/stats?days=1")).json();today=(j.days&&j.days.at(-1))||null;if(lastStatus&&curPage==="status")renderStatus(lastStatus);}catch(e){}
 }
 const kwh=v=>v==null?"–":(Math.round(v*10)/10).toLocaleString("de-DE")+" kWh";
+let fuelAt=0;
+function heatTilesHtml(){
+  if(!modOn("heat")||!heatSrc().length)return "";
+  if(Date.now()-fuelAt>30000){fuelAt=Date.now();loadFuel();}
+  const v=fuelView;if(!v||!v.sources||!v.sources.length)return "";
+  const go=p=>`role="link" tabindex="0" onclick="showPage('${p}')" onkeydown="if(event.key==='Enter')showPage('${p}')" style="cursor:pointer;border-color:var(--heat,#ef6a3c)"`;
+  const s=v.sources[0],kwhT=s.use_today==null?null:s.use_today*s.kwh_per_unit;
+  const st=s.running==null?(s.power!=null&&s.power>0?"läuft":"–"):s.running?"läuft":"aus";
+  const pw=s.power!=null?(s.power>=1000?fmtN(s.power/1000,1)+"<em>kW</em>":fmtN(s.power)+"<em>W</em>"):st;
+  let h=`<div class="kpi" ${go("boiler")}><span>🔥 Heizung</span><b style="color:var(--heat,#ef6a3c)">${s.power!=null&&s.running!==false?pw:st}</b><small>${esc(s.name)} ${s.running?"läuft":"aus"}${kwhT!=null?" · heute "+fmtN(kwhT)+" kWh":""}</small></div>`;
+  const t=v.sources.find(x=>x.tank&&x.level);
+  if(t)h+=`<div class="kpi" ${go("fuel")}><span>🛢 ${esc(HSRC[t.type].n)}</span><b style="color:var(--heat,#ef6a3c)">${t.use_today==null?"–":fmtN(t.use_today,t.use_today<100?1:0)}<em>${esc(t.unit)} heute</em></b><small>Tank ${t.level.pct!=null?t.level.pct+" %":fmtN(t.level.amount)+" "+esc(t.unit)}${t.range_days!=null?" · ~"+t.range_days+" Tage":""}</small></div>`;
+  return h;
+}
 function kpiHtml(s){
   const t=today,g=s.grid_w,b=s.bat_w;
   const aut=t&&t.autarky!=null?Math.round(t.autarky*100):null;
@@ -2126,11 +2435,11 @@ function kpiHtml(s){
     <div class="kpi k-home"><span>Haus</span><b>${s.house_w==null?"–":s.house_w}<em>W</em></b><small>${t?"heute "+kwh(t.house):"&nbsp;"}</small></div>
     <div class="kpi k-bat"><span>Speicher</span><b>${b==null?"–":Math.abs(b)}<em>W</em></b><small>${b==null?"":b>=5?"entlädt":b<=-5?"lädt":"ruht"}${s.avg_soc!=null?" · Ø "+s.avg_soc+" %":""}</small></div>
     <div class="kpi k-grid"><span>Netz</span><b>${Math.abs(g)}<em>W</em></b><small>${g>=5?"Bezug":g<=-5?"Einspeisung":"ausgeglichen"}${t?" · heute "+kwh(t.imp):""}</small></div>
-    <div class="kpi"><span>Autarkie heute</span><b>${aut==null?"–":aut}<em>%</em></b><small>${t&&t.selfcons!=null?"Eigenverbrauch "+Math.round(t.selfcons*100)+" %":"&nbsp;"}</small></div></div>`;
+    <div class="kpi"><span>Autarkie heute</span><b>${aut==null?"–":aut}<em>%</em></b><small>${t&&t.selfcons!=null?"Eigenverbrauch "+Math.round(t.selfcons*100)+" %":"&nbsp;"}</small></div>${heatTilesHtml()}</div>`;
 }
 
 // ---------- Anordnung und ruhiges Aktualisieren ----------
-const STATUS_BLOCKS=[["modes","Modi (Schnellwahl)"],["kpis","Kennzahlen (Solar, Haus, Speicher, Netz)"],["meters","Heute und Zähler"],["hero","Energiefluss"],["trend","Verlauf der letzten 24 Stunden"],["units","Speicher"],["surplus","Überschuss"],["log","Protokoll"]];
+const STATUS_BLOCKS=[["modes","Modi (Schnellwahl)"],["kpis","Kennzahlen (Solar, Haus, Speicher, Netz, Wärme)"],["meters","Heute und Zähler"],["hero","Energiefluss"],["trend","Verlauf der letzten 24 Stunden"],["units","Speicher"],["surplus","Überschuss"],["log","Protokoll"]];
 const STATS_BLOCKS=[["period","Zeitraum"],["tiles","Kennzahlen"],["chart","Diagramm je Tag"]];
 function uiBlocks(kind,blocks){
   const ui=(cfg&&cfg.ui)||{},all=blocks.map(b=>b[0]);
@@ -2184,14 +2493,7 @@ function layoutBlocks(root,B,order,weights){
   root.querySelectorAll("[data-blk]").forEach(el=>{patchEl(el,B[el.dataset.blk]||"");if(el.dataset.blk!=="banners")keepHeight(el);});
 }
 let firstRun=false,wizDismissed=false;
-function renderStatus(s){
-  lastStatus=s;renderBadges(s);loadToday();if(curPage==="phases")renderPhasesLive();if(curPage==="charge")renderChargeLive();
-  const needSetup=cfg&&!cfg.grid.entity;
-  if(needSetup&&!wizDismissed&&!firstRun){firstRun=true;showPage("setup");}
-  if(needSetup){
-    rawStatus(`<div class="card"><p class="headline">SOLASI ist noch nicht eingerichtet</p><div class="sub">Der Einrichtungsassistent führt dich in wenigen Schritten durch Zähler und Speicher.</div>
-      <p><button class="primary" onclick="firstRun=false;showPage('setup')">Einrichtung starten</button></p></div>`);
-    return;}
+function bannersHtml(s){
   let banners="";
   if(s.safety&&s.safety.state==="stopped")banners+=`<div class="banner bad">⛔ <span><b>SOLASI ist gestoppt</b> (${esc(s.safety.reason)}${s.safety.since?`, seit ${esc(s.safety.since)}`:""}). Die Speicher wurden an ihren eigenen Modus zurückgegeben und werden nicht mehr gesteuert.
     <button class="primary" style="margin-left:10px" onclick="killOrResume()">Fortsetzen</button></span></div>`;
@@ -2200,6 +2502,29 @@ function renderStatus(s){
   else if(s.dry_run)banners+=`<div class="banner test">🧪 <span><b>Testmodus:</b> SOLASI rechnet nur, gesendet wird nichts. Das Protokoll zeigt, was passieren würde.</span></div>`;
   if(s.enabled&&s.meter_ok===false)banners+=`<div class="banner bad">⚠️ <span><b>Der Zähler liefert keinen Wert.</b> Zur Sicherheit stehen die Speicher auf 0 W, bis er zurück ist. Prüfe in Home Assistant, ob der Zähler-Sensor verfügbar ist.
     <button class="primary" style="margin-left:10px" onclick="showPage('selftest')">Selbsttest öffnen</button></span></div>`;
+  return banners;
+}
+function heroHtml(s,hl,sub){
+  return `<div class="hero" style="margin:0"><div class="headline">${esc(hl)}</div><div class="sub">${esc(sub)}</div>
+    <div class="flow">${flowSVG(s)}</div>
+    <div>${s.empty&&s.empty.length?`<span class="tag warn" title="Der Speicher ist an der Entladegrenze und gibt nur Solarstrom ins Haus">🔋 Nur Solar: ${esc(s.empty.join(", "))}</span>`:''}${s.eco_active?'<span class="tag warn">🌙 Eco-Modus aktiv</span>':''}${s.blocked_w?`<span class="tag">Entladung gesperrt für ${s.blocked_w} W</span>`:''}<span class="tag ${s.meter_ok?"ok":"bad"}">Zähler ${s.meter_ok?"in Ordnung":"Ausfall"}</span>
+    <span class="tag">Gesamtsollwert ${s.t_target} W</span>
+    ${s.curtail&&s.curtail.state==="ok"?'<span class="tag ok">Abregelung bestätigt</span>':''}
+    ${s.curtail&&s.curtail.state==="fehlgeschlagen"?'<span class="tag bad">Abregelung greift nicht</span>':''}
+    ${s.eco_active&&s.learned_base_load?`<span class="tag">Grundlast gelernt: ${s.learned_base_load} W</span>`:''}</div></div>`;
+}
+function renderStatus(s){
+  renderStatus0(s);if(curPage==="steer")renderSteer(s);
+}
+function renderStatus0(s){
+  lastStatus=s;renderBadges(s);loadToday();if(curPage==="phases")renderPhasesLive();if(curPage==="charge")renderChargeLive();
+  const needSetup=cfg&&!cfg.grid.entity;
+  if(needSetup&&!wizDismissed&&!firstRun){firstRun=true;showPage("setup");}
+  if(needSetup){
+    rawStatus(`<div class="card"><p class="headline">SOLASI ist noch nicht eingerichtet</p><div class="sub">Der Einrichtungsassistent führt dich in wenigen Schritten durch Zähler und Speicher.</div>
+      <p><button class="primary" onclick="firstRun=false;showPage('setup')">Einrichtung starten</button></p></div>`);
+    return;}
+  const banners=bannersHtml(s);
   if(!s.units){rawStatus(banners+`<div class="card">Noch keine Daten. Bitte Zähler und Speicher einrichten und speichern.</div>`);return;}
   const [hl,sub]=headline(s);
   const mv=s.meter_view,mh=mv?SF.meters({items:mv.items,today:mv.today,show_day:mv.show_day,extra:mv.extra,compare:mv.compare,order:mv.order}):"";
@@ -2207,13 +2532,7 @@ function renderStatus(s){
   B.modes=isClassic()?"":modesHtml(s);
   B.kpis=kpiHtml(s);
   B.meters=mh?`<div class="card"><h2>Heute und Zähler <a onclick="showPage('meters')">Verwalten</a></h2>${mh}</div>`:"";
-  B.hero=`<div class="hero" style="margin:0"><div class="headline">${esc(hl)}</div><div class="sub">${esc(sub)}</div>
-    <div class="flow">${flowSVG(s)}</div>
-    <div>${s.eco_active?'<span class="tag warn">🌙 Eco-Modus aktiv</span>':''}${s.blocked_w?`<span class="tag">Entladung gesperrt für ${s.blocked_w} W</span>`:''}<span class="tag ${s.meter_ok?"ok":"bad"}">Zähler ${s.meter_ok?"in Ordnung":"Ausfall"}</span>
-    <span class="tag">Gesamtsollwert ${s.t_target} W</span>
-    ${s.curtail&&s.curtail.state==="ok"?'<span class="tag ok">Abregelung bestätigt</span>':''}
-    ${s.curtail&&s.curtail.state==="fehlgeschlagen"?'<span class="tag bad">Abregelung greift nicht</span>':''}
-    ${s.eco_active&&s.learned_base_load?`<span class="tag">Grundlast gelernt: ${s.learned_base_load} W</span>`:''}</div></div>`;
+  B.hero=heroHtml(s,hl,sub);
   B.trend=`<div class="card trendbox"><h2>Verlauf · letzte 24 Stunden <a onclick="showPage('stats')">Statistik</a></h2>${SF.trend(s.trend||{})||'<div class="empty">Der Verlauf füllt sich in den nächsten Minuten.</div>'}</div>`;
   let un=`<div class="card"><h2>Speicher <a onclick="showPage('units')">Verwalten</a></h2>`;
   const modeTxt=m=>({third_party_control:"Extern gesteuert",self_consumption:"Eigenverbrauch"})[m]||m||"–";
@@ -2279,7 +2598,7 @@ function updateSavebar(){
   if(dc)dc.style.display=dirty?"":"none";}
 $("#discard").addEventListener("click",()=>{
   if(!dirty||!baseCfg)return;
-  cfg=JSON.parse(JSON.stringify(baseCfg));dirty=false;goalState=null;goalDerived=null;renderForms();
+  cfg=JSON.parse(JSON.stringify(baseCfg));dirty=false;goalState=null;goalDerived=null;renderForms();renderNav();
   if(curPage==="goals")renderGoals();if(curPage==="settings")renderSettings();if(curPage==="look")renderLook();
   $("#savemsg").textContent="Änderungen verworfen";$("#discard").style.display="none";toast("Änderungen verworfen");});
 
@@ -2301,7 +2620,7 @@ async function activateMode(id){
   try{
     const r=await (await fetch("api/goals/mode",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})})).json();
     if(!r.ok)throw new Error(r.error||"Fehler");
-    cfg=await (await fetch("api/config")).json();baseCfg=JSON.parse(JSON.stringify(cfg));dirty=false;updateSavebar();
+    cfg=await (await fetch("api/config")).json();baseCfg=JSON.parse(JSON.stringify(cfg));dirty=false;updateSavebar();renderNav();
     goalsData=r;renderForms();
     const m=(r.modes||[]).find(x=>x.id===id);toast(`Modus „${m?m.name:id}“ aktiv`);
     if(lastStatus){lastStatus.mode_id=id;renderStatus(lastStatus);}
@@ -2392,6 +2711,7 @@ function renderSettings(){
   const T=[["units","🔋","Meine Speicher","Geräte, Reserve, Grenzen, Betrieb",us.length?[`${ok} von ${us.length} bereit`,ok===us.length?"ok":"warn"]:["noch keine Daten","mut"]],
     ["goals","🎯","Ziele & Verhalten","Reserve, Genauigkeit, Akku schonen",[m?`Modus: ${m.name}`:"Eigene Einstellung","mut"]],
     ["meters","⚡","Strom & Zähler","Hausverbrauch, Netz, Solar, eigene Zähler",[s.meter_ok===false?"Zähler ohne Meldung":s.meter_ok?"Zähler in Ordnung":"–",s.meter_ok===false?"warn":s.meter_ok?"ok":"mut"]],
+    ["modules","🧩","Funktionen","Welche Bereiche SOLASI zeigt",[`${MODS.filter(m=>modOn(m[0])).length} von ${MODS.length} an`,"mut"]],
     ["surplus","☀️","Überschuss","Verbraucher bei Überschuss schalten",[cfg&&cfg.surplus&&cfg.surplus.enabled?"an":"aus","mut"]],
     ["extras","🛡️","Sicherheit & Meldungen","Not-Aus, Rückfall, Wartung, Push",[s.safety&&s.safety.state==="stopped"?"gestoppt":"aktiv",s.safety&&s.safety.state==="stopped"?"warn":"ok"]],
     ["look","🖥️","Darstellung & Karte","Energiefluss, Dashboard-Karte, Farben",["Vorschau live","mut"]],
@@ -2405,7 +2725,7 @@ function renderSettings(){
 
 loadMe();
 loadAll().then(()=>{
-  const sp=lookGet("start","status");if(sp!=="status"&&cfg&&cfg.grid.entity)showPage(sp);
+  const sp=lookGet("start",isClassic()?"status":"steer");if(cfg&&cfg.grid.entity&&sp!==curPage)showPage(sp);
   poll();setInterval(poll,2000);});
 
 
@@ -2460,8 +2780,94 @@ document.addEventListener("click",e=>{
 });
 
 // ---- Stromfresser ----
-const hogF={days:7,tod:"all",from:22*60,to:6*60,wd:[0,1,2,3,4,5,6],dev:"",res:60,cmp:false};
-let hogData=null,hogCurve=null,hogSensors=null,hogTimer=null;
+const hogF={days:7,tod:"all",from:22*60,to:6*60,wd:[0,1,2,3,4,5,6],dev:"",res:60,cmp:false,tab:"rank",date:null,ddev:""};
+let hogData=null,hogCurve=null,hogSensors=null,hogTimer=null,hogDay=null;
+const HOGC=["#a78bfa","#6aa6ff","#f59e0b","#2fb3a5","#ec6b9a","#84cc16","#f97316","#22d3ee","#e879f9","#facc15"],HOGREST="#3a4452";
+async function loadHogDay(){
+  const q=new URLSearchParams();if(hogF.date)q.set("date",hogF.date);if(hogF.ddev)q.set("dev",hogF.ddev);
+  try{hogDay=await (await fetch("api/hogs/day?"+q)).json();}catch(e){hogDay=null;}
+  if(hogDay&&hogDay.date)hogF.date=hogDay.date;
+  if(curPage==="hogs")renderHogs();
+}
+function hogDayChart(r){
+  const n=288,W0=720,H0=260,pl=42,pr=hogF.ddev?40:10,pt=10,pb=30,iw=W0-pl-pr,ih=H0-pt-pb,X=i=>pl+(i/n)*iw;
+  const devs=(cfg.hogs&&cfg.hogs.devices)||[],single=!!hogF.ddev;
+  let layers=[],tot=Array(n).fill(0),has=Array(n).fill(null);
+  const mk=(name,color,arr)=>{layers.push({name,color,arr});};
+  if(!single){
+    const act=r.devices.filter(d=>d.kwh>0).sort((a,b)=>b.kwh-a.kwh);
+    act.forEach(d=>mk(d.icon+" "+d.name,HOGC[Math.max(0,devs.findIndex(x=>x.id===d.id))%HOGC.length],d.series));
+    if(r.rest)mk("Rest (nicht gemessen)",HOGREST,r.rest);
+  }else{const d=r.devices.find(x=>x.id===hogF.ddev);if(d)mk(d.icon+" "+d.name,HOGC[Math.max(0,devs.findIndex(x=>x.id===d.id))%HOGC.length],d.series);}
+  const cum=[];let base=Array(n).fill(0);
+  layers.forEach(L=>{const top=base.map((b,i)=>b+(L.arr[i]||0));cum.push({L,base:base.slice(),top});base=top;L.arr.forEach((v,i)=>{if(v!=null)has[i]=1;});});
+  const topv=Math.max(single?20:300,...base),st=niceStep(topv),hi=Math.ceil(topv/st)*st,tk=Math.max(1,Math.round(hi/st)),Y=v=>pt+(1-v/hi)*ih;
+  let g="";
+  for(let i=0;i<=tk;i++){const v=hi*i/tk,y=Y(v);g+=`<line x1="${pl}" x2="${W0-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-5}" y="${y+4}" text-anchor="end" class="axis">${v>=1000?(v/1000)+"k":v}</text>`;}
+  for(let h=0;h<=24;h+=3)g+=`<line x1="${X(h*12)}" x2="${X(h*12)}" y1="${pt}" y2="${pt+ih}" stroke="var(--line)" opacity=".5"/><text x="${X(h*12)}" y="${H0-10}" text-anchor="${h===24?"end":"middle"}" class="axis">${String(h).padStart(2,"0")}:00</text>`;
+  const hr=runs(has);
+  cum.forEach(({L,base:b,top})=>{hr.forEach(run=>{if(run.length<2)return;
+    const up=run.map(([i])=>`${X(i)},${Y(top[i])}`).join("L"),dn=run.slice().reverse().map(([i])=>`${X(i)},${Y(b[i])}`).join("L");
+    g+=`<path d="M${up}L${dn}Z" fill="${L.color}" fill-opacity="${single?.3:.85}"/>`;
+    if(single)g+=`<path d="M${up}" stroke="${L.color}" stroke-width="2" fill="none" stroke-linejoin="round"/>`;});});
+  if(single&&r.house){const hm=Math.max(100,...r.house.map(v=>v||0)),hs=niceStep(hm),hh=Math.ceil(hm/hs)*hs,YH=v=>pt+(1-v/hh)*ih;
+    runs(r.house).forEach(run=>{if(run.length>1)g+=`<path d="M${run.map(([i,v])=>`${X(i)},${YH(v)}`).join("L")}" stroke="#8b95a3" stroke-width="1" fill="none" opacity=".6"/>`;});
+    for(let i=0;i<=2;i++){const v=hh*i/2;g+=`<text x="${W0-pr+4}" y="${YH(v)+4}" class="axis" fill="#8b95a3">${v>=1000?(v/1000)+"k":Math.round(v)}</text>`;}}
+  const dt=r.detail;
+  if(single&&dt&&dt.long)dt.long.forEach(l=>{const a=l.from.split(":"),b2=l.to.split(":"),i0=(+a[0]*60+ +a[1])/5,i1=(+b2[0]*60+ +b2[1])/5;
+    g+=`<rect x="${X(i0)}" y="${pt}" width="${X(i1)-X(i0)}" height="${ih}" fill="#e0645c" opacity=".18"/><text x="${(X(i0)+X(i1))/2}" y="${pt+14}" text-anchor="middle" font-size="11" fill="#e0645c">${dz(l.min/60,1)} h am Stück</text>`;});
+  window._hogTip={layers,r,single,pl,iw,pt,ih,n};
+  return `<svg class="chart" id="hsvg" viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Tagesverlauf der Stromfresser" data-pl="${pl}" data-iw="${iw}" data-pt="${pt}" data-ih="${ih}">${g}<g id="htip"></g><rect id="hhit" x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/></svg>`;
+}
+function hogTip(ev){
+  const T=window._hogTip,svg=$("#hsvg");if(!T||!svg)return;
+  const r=svg.getBoundingClientRect(),vbw=+svg.getAttribute("viewBox").split(" ")[2],x=(ev.clientX-r.left)/r.width*vbw;
+  let i=Math.floor((x-T.pl)/T.iw*T.n);i=Math.max(0,Math.min(T.n-1,i));
+  const cx=T.pl+((i+.5)/T.n)*T.iw,hh=String(Math.floor(i/12)).padStart(2,"0")+":"+String(i%12*5).padStart(2,"0");
+  const rows=[...T.layers].reverse().filter(L=>(L.arr[i]||0)>0||T.single).map(L=>`<tspan x="0" dy="15" fill="${L.color==="#3a4452"?"var(--muted)":L.color}">${esc(L.name)} ${fw(L.arr[i])}</tspan>`);
+  const hs=T.r.house&&T.r.house[i]!=null?` · Haus ${fw(T.r.house[i])}`:"";
+  const head=`<tspan x="0" dy="14" font-weight="700" fill="var(--fg)">${hh} Uhr${T.single?"":hs}</tspan>`;
+  const extra=T.single&&hs?[`<tspan x="0" dy="15" fill="var(--muted)">Haus ${fw(T.r.house[i])}</tspan>`]:[];
+  const lines=[head,...rows,...extra],bw=205,bh=14+lines.length*15+10,bx=cx>T.pl+T.iw/2?cx-bw-8:cx+8;
+  $("#htip").innerHTML=`<line x1="${cx}" x2="${cx}" y1="${T.pt}" y2="${T.pt+T.ih}" stroke="var(--fg)" stroke-dasharray="3" opacity=".6"/><rect x="${bx}" y="${T.pt+4}" width="${bw}" height="${bh}" rx="8" fill="var(--card)" stroke="var(--line)"/><text x="${bx+10}" y="${T.pt+6}" font-size="12">${lines.join("").replace(/x="0"/g,`x="${bx+10}"`)}</text>`;
+}
+function hogDayCard(){
+  const r=hogDay,devs=(cfg.hogs&&cfg.hogs.devices)||[];
+  if(!r||r.error)return `<div class="card"><div class="sub">${r&&r.error?esc(r.error):"Tagesverlauf lädt …"}</div></div>`;
+  const has=r.devices.some(d=>d.series.some(v=>v!=null));
+  const chips=`<div class="stabs" style="margin:6px 0">${[["","Alle Geräte (gestapelt)"],...devs.map(d=>[d.id,(d.icon||"")+" "+d.name])].map(([k,l])=>`<button type="button" class="${hogF.ddev===k?"primary":""}" data-hddev="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
+  let body;
+  if(!has)body=`<div class="sub" style="padding:14px 2px">Für diesen Tag gibt es keine Messwerte (die Stromfresser speichern 90 Tage Minutenwerte).</div>`;
+  else{
+    const sm=r.sum,k=(l,v,sub)=>`<div class="tile"><span>${l}</span><b>${v}</b><span>${sub||""}</span></div>`;
+    let tiles;
+    if(!hogF.ddev){
+      const t=sm.top;
+      tiles=k("Gemessene Geräte",dz(sm.measured_kwh,1)+" kWh",sm.share!=null?`= ${sm.share} % des Hauses`:"kein Hausverbrauch")+
+        k("Größter Verbraucher",t?esc(t.icon+" "+t.name):"–",t?`${dz(t.kwh,1)} kWh · ${dz(t.eur,2)} €`:"")+
+        k("Spitze Haus",sm.house_peak?fw(sm.house_peak.w)+" · "+sm.house_peak.at:"–","")+
+        k("Standby nachts",Math.round(sm.standby_w)+" W",`≙ ${Math.round(sm.standby_eur_year)} € / Jahr`);
+    }else{
+      const d=r.devices.find(x=>x.id===hogF.ddev)||{},dt=r.detail||{};
+      const cmp=d.avg7_kwh?Math.round((d.kwh/d.avg7_kwh-1)*100):null;
+      tiles=k("Verbrauch",dz(d.kwh,2)+" kWh",`${dz(d.eur,2)} €${cmp!=null?` · ${cmp>=0?"+":""}${cmp} % ggü. Ø 7 Tage`:""}`)+
+        k("Spitze",d.peak?fw(d.peak.w)+" · "+d.peak.at:"–","")+
+        k("Standby",d.standby_w==null?"–":Math.round(d.standby_w)+" W","Grundlast")+
+        k("Läuft",dt.continuous?"durchgehend":dt.on_h==null?"–":dz(dt.on_h,1)+" h",dt.continuous?"Dauerlast":dt.cycles!=null?dt.cycles+" Zyklen":"");
+    }
+    const leg=(window._hogTip?window._hogTip.layers:[]);
+    body=`${hogDayChart(r)}<div class="leg" id="hleg">${(window._hogTip?window._hogTip.layers:[]).map(L=>`<span><i style="background:${L.color}"></i>${esc(L.name)}</span>`).join("")}${hogF.ddev&&r.house?`<span><i style="background:#8b95a3"></i>Haus gesamt (rechte Skala)</span>`:""}${hogF.ddev&&r.detail&&r.detail.long&&r.detail.long.length?`<span><i style="background:#e0645c"></i>läuft länger als sonst</span>`:""}</div><div class="tiles" style="margin-top:10px">${tiles}</div>`;
+  }
+  return `<div class="card">${dateNav(r.date,r.first,r.today,"hog")}${chips}${body}</div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("#p-hogs [data-htab]");if(t){hogF.tab=t.dataset.htab;if(hogF.tab==="day")loadHogDay();else renderHogs();return;}
+  const c=e.target.closest("#p-hogs [data-hddev]");if(c){hogF.ddev=c.dataset.hddev;loadHogDay();return;}
+  const n=e.target.closest("#p-hogs [data-dnav]");
+  if(n){const dv=n.dataset.dnav.split(":")[1],today=new Date().toLocaleDateString("sv-SE");hogF.date=dv==="0"?today:shiftDate(hogF.date||today,+dv);loadHogDay();}});
+document.addEventListener("change",e=>{const p=e.target.closest&&e.target.closest("#p-hogs [data-dpick]");if(p&&p.value){hogF.date=p.value;loadHogDay();}});
+document.addEventListener("pointermove",e=>{if(e.target.id==="hhit")hogTip(e);});
+document.addEventListener("pointerdown",e=>{if(e.target.id==="hhit")hogTip(e);});
 const HOG_TOD={all:["Ganztägig",null,null],night:["Nacht 22–6",1320,360],day:["Tag 6–18",360,1080],eve:["Abend 18–22",1080,1320],custom:["Eigene …",null,null]};
 const hmm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
 const hogRange=()=>{if(hogF.tod==="all")return {};if(hogF.tod==="custom")return {from:hogF.from,to:hogF.to};const t=HOG_TOD[hogF.tod];return {from:t[1],to:t[2]};};
@@ -2475,6 +2881,7 @@ async function loadHogs(){
   if(!hogF.dev||(hogF.dev!=="_house"&&!devs.some(d=>d.id===hogF.dev)))hogF.dev=devs.length?devs[0].id:"_house";
   if(devs.length||hogData)await loadHogCurve();
   if(curPage==="hogs")renderHogs();
+  if(hogF.tab==="day"&&(!hogF.date||hogF.date===new Date().toLocaleDateString("sv-SE")))loadHogDay();
 }
 async function loadHogCurve(){
   const day=new Date(),iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -2530,12 +2937,14 @@ function renderHogs(){
       ${hogChart()}</div>`;
   }else body=`<div class="card"><div class="sub">Auswertung lädt …</div></div>`;
   const r=hogRange();
-  el.innerHTML=`<div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 6px">Stromfresser</h2>
+  const htabs=`<div class="stabs" style="margin-bottom:12px">${[["rank","Rangliste"],["day","Tagesverlauf"]].map(([k,l])=>`<button type="button" class="${hogF.tab===k?"primary":""}" data-htab="${k}">${l}</button>`).join("")}</div>`;
+  if(hogF.tab==="day"&&devs.length){body=hogDayCard();}
+  el.innerHTML=htabs+(hogF.tab==="day"&&devs.length?"":`<div class="card" style="margin-bottom:12px"><h2 style="margin:0 0 6px">Stromfresser</h2>
     <div class="sub" style="margin-bottom:10px">Wer verbraucht wie viel? Filtere nach Zeitraum, Tageszeit und Wochentagen – zum Beispiel „nachts, werktags“, um Standby-Verbraucher zu finden.</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center">${seg("hog_days",[[1,"Heute"],[7,"7 Tage"],[30,"30 Tage"],[90,"90 Tage"]],hogF.days)}
     <select id="hog_tod" aria-label="Tageszeit">${Object.entries(HOG_TOD).map(([k,v])=>`<option value="${k}"${k===hogF.tod?" selected":""}>${v[0]}</option>`).join("")}</select>
     ${hogF.tod==="custom"?`<span>von <input type="time" id="hog_from" value="${hmm(hogF.from)}"> bis <input type="time" id="hog_to" value="${hmm(hogF.to%1440)}"></span>`:""}
-    <span class="hogwd" id="hog_wd">${wdn.map((n,i)=>`<button type="button" data-v="${i}" aria-pressed="${hogF.wd.includes(i)}">${n}</button>`).join("")}</span></div></div>
+    <span class="hogwd" id="hog_wd">${wdn.map((n,i)=>`<button type="button" data-v="${i}" aria-pressed="${hogF.wd.includes(i)}">${n}</button>`).join("")}</span></div></div>`)+`
   ${body}
   <div class="card"><h2 style="margin:0 0 6px">Geräte</h2><div class="sub" style="margin-bottom:8px">Jede Messsteckdose braucht einen Leistungssensor (W). Änderungen werden mit „Speichern“ übernommen.</div>
   ${devs.map((x,i)=>`<div class="hogdev" data-hi="${i}"><input data-hf="icon" value="${esc(x.icon)}" aria-label="Symbol" style="width:44px;text-align:center"><input data-hf="name" value="${esc(x.name)}" aria-label="Name" placeholder="Name"><code>${esc(x.power)}</code>
@@ -2633,6 +3042,546 @@ async function openPhases(){
 }
 
 
+
+// ---- Funktionen (Module ein-/ausschalten) ----
+function renderModules(){
+  const el=$("#p-modules");if(!el||!cfg)return;
+  el.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Funktionen</h2>
+    <div class="sub">Wähle, was SOLASI zeigt (wird sofort gespeichert). Fluss, Verlauf, Speicher, Zähler und die Einstellungen sind immer da. Ausgeblendete Bereiche verschwinden aus Menü, Schnellwahl und Suche; deine Einstellungen und Daten bleiben erhalten. Stromfresser (Aufzeichnung) und Wärme pausieren dann auch im Hintergrund. Eine bereits laufende Überschuss-Steuerung oder Automatik schaltest du dort selbst aus.</div>
+    <div style="margin-top:8px">${MODS.map(([k,t,d])=>`<label class="mod"><span><b>${esc(t)}</b><small>${esc(d)}</small></span><input type="checkbox" data-mod="${k}"${modOn(k)?" checked":""}><i></i></label>`).join("")}</div></div>`;
+}
+async function saveModules(){
+  try{const r=await fetch("api/modules",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cfg.modules)});const j=await r.json();
+    if(!j.ok)throw new Error(j.error||"Fehler");
+    if(baseCfg)baseCfg.modules=Object.assign({},j.modules);updateSavebar();toast("Gespeichert ✓");
+  }catch(e){toast("Nicht gespeichert: "+(e.message||"keine Verbindung"));}
+}
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.mod||!cfg)return;
+  cfg.modules=Object.assign({},cfg.modules||{});cfg.modules[t.dataset.mod]=t.checked;
+  saveModules();
+  renderNav();syncQuick();if(t.dataset.mod==="heat"&&t.checked)toast("Wärme: Thermostate unter Wärme → Einrichten zuordnen");
+});
+
+// ---- Wärme ----
+let heatView=null,heatTimer=null,heatPend={},heatLocal=0,heatDisc=null;
+const HZ_MODES=[["auto","Auto"],["boost","Boost"],["off","Aus"]];
+const fmtT=v=>v==null?"–":(Math.round(v*10)/10).toFixed(1).replace(".",",");
+async function heatPost(url,body){
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
+    if(!j.ok){toast(j.error||"Heizung: Befehl fehlgeschlagen");return false;}
+    heatView=j;heatLocal=Date.now();return true;}catch(e){toast("Heizung: keine Verbindung");return false;}
+}
+function heatMode(id,mode){return heatPost("api/heat/room",{id,mode}).then(()=>{renderHeat();});}
+function heatScene(scene){return heatPost("api/heat/scene",{scene,until:scene==="auto"?null:hzUntilTs()}).then(ok=>{if(ok)toast("Heizung: Szene gesetzt");renderHeat();});}
+function heatStep(id,d){
+  const r=heatView&&heatView.rooms.find(x=>x.id===id);if(!r)return;
+  r.target=Math.max(5,Math.min(30,(r.target==null?(r.cur==null?20:r.cur):r.target)+.5*d));
+  renderHeat();clearTimeout(heatPend[id]);
+  heatPend[id]=setTimeout(()=>{delete heatPend[id];heatPost("api/heat/room",{id,temp:r.target}).then(()=>renderHeat());},700);
+}
+let heatFloor="",heatSel=null,heatTr=null,heatTrAt=0,heatRoomTr=null;
+async function loadHeat(){
+  if(Object.keys(heatPend).length||Date.now()-heatLocal<2500)return;
+  const ae=document.activeElement;if(ae&&(ae.id==="hz-until"||ae.id==="hz-until-dt"))return;
+  try{heatView=await (await fetch("api/heat")).json();}catch(e){return;}
+  if(curPage==="heat"||curPage==="hpump")renderHeat();
+  loadHeatExtra();
+}
+async function loadHeatExtra(force){
+  if(!force&&Date.now()-heatTrAt<60000)return;heatTrAt=Date.now();
+  try{heatTr=await (await fetch("api/heat/trace?hours=24")).json();}catch(e){}
+  if(heatSel){try{heatRoomTr=await (await fetch("api/heat/trace?hours=24&room="+encodeURIComponent(heatSel))).json();}catch(e){}}
+  if(heatSrc().length){await loadFuel();}
+  if(curPage==="heat")renderHeat();
+}
+async function openHeat(){
+  renderHeat();await loadHeat();loadHeatExtra(true);
+  clearInterval(heatTimer);heatTimer=setInterval(()=>{if((curPage==="heat"||curPage==="hpump")&&!document.hidden)loadHeat();else if(curPage!=="heat"&&curPage!=="hpump"){clearInterval(heatTimer);heatTimer=null;}},5000);
+}
+function heatHeadline(v){
+  if(!v||!v.rooms.length)return "Noch keine Räume eingerichtet";
+  return v.heating?`Heizung läuft – ${v.heating} von ${v.rooms.length} Räumen heizen`:`Alle ${v.rooms.length} Räume sind auf Temperatur`;
+}
+const hzHue=t=>Math.max(20,Math.min(215,215-((t==null?20:t)-16)/8*195));
+function hzRing(avg){
+  const lo=16,hi=26,f=avg==null?0:Math.max(0,Math.min(1,(avg-lo)/(hi-lo))),R=56,C=2*Math.PI*R,a=C*.75;
+  return `<div class="hz-ring" role="img" aria-label="Haus-Durchschnitt ${fmtT(avg)} Grad"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--chip)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${a} ${C}" transform="rotate(135 66 66)"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="var(--heat,#ef6a3c)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${a*f} ${C}" transform="rotate(135 66 66)"/></svg><div><b>${avg==null?"–":fmtT(avg)+"°"}</b><small>Haus-Ø</small></div></div>`;
+}
+function heatMain(){
+  const f=fuelView&&fuelView.sources&&fuelView.sources.find(s=>s.tank)||fuelView&&fuelView.sources&&fuelView.sources[0];
+  return f||null;
+}
+function heatKpis(){
+  const v=fuelView;if(!v||!v.sources||!v.sources.length)return "";
+  const k=(l,val,u,sub)=>`<div class="kpi"><span>${l}</span><b>${val==null?"–":val}${val==null||!u?"":`<em>${u}</em>`}</b><small>${sub||"&nbsp;"}</small></div>`;
+  return `<div class="kpis">`+v.sources.map(s=>{
+    const kwhT=s.use_today==null?null:s.use_today*s.kwh_per_unit,cost=s.use_today==null||!s.price?null:s.use_today*s.price;
+    let h=k(esc(s.name)+" heute",s.use_today==null?null:fmtN(s.use_today,s.use_today<100?1:0),s.unit,(kwhT==null?"":fmtN(kwhT)+" kWh")+(cost==null?"":" · "+fmtEur(cost)));
+    if(s.run_today_min!=null)h+=k("Laufzeit heute",hm(s.run_today_min).replace(" h",""),"h",s.starts_today!=null?`${s.starts_today} Starts${s.running?" · läuft gerade":""}`:(s.running?"läuft gerade":""));
+    if(s.tank&&s.level)h+=k("Tank",fmtN(s.level.amount),s.unit,(s.level.pct!=null?s.level.pct+" % · ":"")+(s.range_days!=null?`reicht ~${s.range_days} Tage`:"Reichweite folgt"));
+    return h;}).join("")+`</div>`;
+}
+function heatTodayChart(tr,h=170){
+  const pts=tr&&tr.points;if(!pts||pts.filter(p=>p.house!=null||p.outdoor!=null).length<2)return `<div class="sub">Der Verlauf füllt sich in den nächsten Stunden.</div>`;
+  const W=700,pl=34,pr=10,pt=8,pb=22,iw=W-pl-pr,ih=h-pt-pb,n=pts.length;
+  const vals=pts.flatMap(p=>[p.house,p.outdoor]).filter(x=>x!=null);let lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);if(hi-lo<4)hi=lo+4;
+  const st=niceStep(hi-lo);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=i=>pl+i/(n-1)*iw,Y=v=>pt+(1-(v-lo)/(hi-lo))*ih;let g="";
+  const tk=Math.max(1,Math.round((hi-lo)/st));for(let i=0;i<=tk;i++){const v=lo+(hi-lo)*i/tk;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="axis">${Math.round(v)}</text>`;}
+  let bands="";pts.forEach((p,i)=>{if(p.burner)bands+=`<rect x="${X(i)-iw/n/2}" y="${pt}" width="${iw/n+.5}" height="${ih}" fill="var(--sun,#f59e0b)" opacity=".22"/>`;});
+  const line=(key,col,w)=>{let d="",pen=false;pts.forEach((p,i)=>{if(p[key]==null){pen=false;return;}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(p[key]).toFixed(1);pen=true;});return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`:"";};
+  let xl="";for(let i=0;i<n;i+=Math.max(1,Math.round(n/6))){const d=new Date(pts[i].t*1000);xl+=`<text x="${X(i)}" y="${h-5}" text-anchor="middle" class="axis">${String(d.getHours()).padStart(2,"0")}:00</text>`;}
+  return `<div class="legend"><span class="lg"><i style="background:var(--heat,#ef6a3c)"></i>Haus-Ø</span><span class="lg"><i style="background:#3c8ee6"></i>Außen</span>${pts.some(p=>p.burner)?`<span class="lg"><i style="background:var(--sun,#f59e0b);opacity:.5"></i>Erzeuger läuft</span>`:""}<span class="sub">°C · letzte 24 Stunden</span></div><svg viewBox="0 0 ${W} ${h}" class="chart" role="img" aria-label="Verlauf der letzten 24 Stunden">${g}${bands}${line("outdoor","#3c8ee6",2)}${line("house","var(--heat,#ef6a3c)",2.6)}${xl}</svg>`;
+}
+function heatRoomChart(tr,h=150){
+  const pts=tr&&tr.points;if(!pts||pts.filter(p=>p.cur!=null).length<2)return `<div class="sub">Für diesen Raum gibt es noch keinen Verlauf – er füllt sich ab jetzt.</div>`;
+  const W=480,pl=30,pr=8,pt=8,pb=20,iw=W-pl-pr,ih=h-pt-pb,n=pts.length;
+  const vals=pts.flatMap(p=>[p.cur,p.target]).filter(x=>x!=null);let lo=Math.floor(Math.min(...vals)-.5),hi=Math.ceil(Math.max(...vals)+.5);if(hi-lo<3)hi=lo+3;
+  const X=i=>pl+i/(n-1)*iw,Y=v=>pt+(1-(v-lo)/(hi-lo))*ih;let g="";
+  for(let v=lo;v<=hi;v++)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end" class="axis">${v}</text>`;
+  let b="";pts.forEach((p,i)=>{if(p.heat)b+=`<rect x="${X(i)-iw/n/2}" y="${pt}" width="${iw/n+.5}" height="${ih}" fill="var(--heat,#ef6a3c)" opacity=".16"/>`;});
+  const line=(key,col,w,dash)=>{let d="",pen=false;pts.forEach((p,i)=>{if(p[key]==null){pen=false;return;}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(p[key]).toFixed(1);pen=true;});return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:""}/>`:"";};
+  let xl="";for(let i=0;i<n;i+=Math.max(1,Math.round(n/4))){const d=new Date(pts[i].t*1000);xl+=`<text x="${X(i)}" y="${h-4}" text-anchor="middle" class="axis">${String(d.getHours()).padStart(2,"0")}:00</text>`;}
+  return `<div class="legend"><span class="lg"><i style="background:var(--heat,#ef6a3c)"></i>Ist</span><span class="lg"><i style="background:#3c8ee6"></i>Soll</span><span class="lg"><i style="background:var(--heat,#ef6a3c);opacity:.35"></i>heizt</span></div><svg viewBox="0 0 ${W} ${h}" class="chart" role="img" aria-label="Raumverlauf">${g}${b}${line("target","#3c8ee6",1.8,"5 4")}${line("cur","var(--heat,#ef6a3c)",2.6)}${xl}</svg>`;
+}
+function roomSheet(v){
+  const r=v.rooms.find(x=>x.id===heatSel);if(!r)return "";
+  const state=!r.online?"nicht erreichbar":r.mode==="off"?"aus":r.heating?"heizt"+(r.valve!=null?` · Ventil ${r.valve} %`:""):"zufrieden";
+  const tags=[r.window?`<span class="tag warn">Fenster offen</span>`:"",r.mode==="boost"?`<span class="tag sun">Boost noch ${r.boost_left} min</span>`:"",r.preset&&r.preset!=="home"&&r.preset!=="none"?`<span class="tag">${esc(r.preset)}</span>`:""].join("");
+  let ins="";
+  if(r.warm_min){
+    const gap=r.target!=null&&r.cur!=null&&r.mode!=="off"?r.target-r.cur:0;
+    ins+=`<div class="hz-ins"><span>⏱</span><div><b>Aufheizzeit:</b> für +1 °C braucht ${esc(r.name)} etwa <b>${r.warm_min} Minuten</b>${gap>0.2?` – bis zum Soll noch ca. <b>${Math.round(gap*r.warm_min)} Minuten</b>`:""}.</div></div>`;
+  }else ins+=`<div class="hz-ins"><span>⏱</span><div><b>Aufheizzeit:</b> SOLASI misst, wie schnell der Raum warm wird. Nach ein paar Heizläufen steht sie hier.</div></div>`;
+  return `<div class="hz-bg" data-hz="close" role="dialog" aria-modal="true" aria-label="${esc(r.name)}"><div class="hz-sheet card">
+    <div class="hz-grab"></div><div class="hz-rh"><div><div class="hz-rn" style="font-size:20px">${esc(r.name)}</div><div class="sub">${esc(state)}${r.floor?" · "+esc(r.floor):""}</div></div><button type="button" class="ghost" data-hz="close" aria-label="Schließen">✕</button></div>
+    <div class="hz-temp"><b style="font-size:48px">${fmtT(r.cur)}</b><small>°C Ist${r.target!=null&&r.mode!=="off"?` · Soll ${fmtT(r.target)}`:""}</small></div>
+    <div class="hz-step"><button type="button" data-hz="step" data-d="-1" data-id="${esc(r.id)}" aria-label="Kälter">−</button><div><small>Soll</small>${r.mode==="off"?"aus":fmtT(r.target)+" °C"}</div><button type="button" data-hz="step" data-d="1" data-id="${esc(r.id)}" aria-label="Wärmer">+</button></div>
+    <div class="hz-seg" role="group" aria-label="Betrieb ${esc(r.name)}">${HZ_MODES.map(([k,l])=>`<button type="button" data-hz="mode" data-m="${k}" data-id="${esc(r.id)}" aria-pressed="${r.mode===k}">${k==="boost"?`Boost ${v.boost_min} min`:l}</button>`).join("")}</div>
+    <div class="hz-meta">${tags}</div>
+    <h3 style="margin:14px 0 4px">Letzte 24 Stunden</h3>${heatRoomChart(heatRoomTr)}${ins}</div></div>`;
+}
+function renderHeat(){
+  if(curPage==="hpump")return renderHeatPump();
+  const el=$("#p-heat");if(!el||curPage!=="heat")return;
+  const v=heatView;
+  if(!v){el.innerHTML=`<div class="card">Lade …</div>`;return;}
+  if(!v.rooms.length){el.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Heizung</h2><div class="sub">Ordne deine Thermostate (z. B. tado-Räume aus Home Assistant) zu. Danach kannst du sie hier ansehen und steuern.</div><div style="margin-top:10px"><button type="button" class="ghost" data-p="heatset">Räume einrichten</button></div></div>`;return;}
+  const on=v.rooms.filter(r=>r.online&&r.cur!=null),avg=on.length?on.reduce((a,r)=>a+r.cur,0)/on.length:null;
+  const tg=on.filter(r=>r.target!=null&&r.mode!=="off"),tavg=tg.length?tg.reduce((a,r)=>a+r.target,0)/tg.length:null;
+  const f=heatMain(),chips=[];
+  if(v.outdoor!=null)chips.push(`<span class="hz-chip c">Außen ${fmtT(v.outdoor)} °C</span>`);
+  if(f&&f.running!=null)chips.push(`<span class="hz-chip ${f.running?"h":""}">${f.running?"🔥 "+esc(f.name)+" läuft"+(f.power?` · ${fmtN(f.power)} W`:""):esc(f.name)+" aus"}</span>`);
+  if(f&&f.tank&&f.level)chips.push(`<span class="hz-chip ok">Tank ${f.level.pct!=null?f.level.pct+" %":fmtN(f.level.amount)+" "+f.unit}${f.range_days!=null?` · reicht ~${f.range_days} Tage`:""}</span>`);
+  if(v.pump&&v.pump.cop!=null)chips.push(`<span class="hz-chip h">Wärmepumpe ${Math.round(v.pump.heat)} W · COP ${String(v.pump.cop).replace(".",",")}</span>`);
+  const floors=[...new Set(v.rooms.map(r=>r.floor||""))].filter(x=>x);
+  const multi=floors.length>=1&&v.rooms.some(r=>!r.floor)?floors.concat([""]):floors;
+  if(multi.length>=2&&!multi.includes(heatFloor))heatFloor=multi[0];
+  const showRooms=multi.length>=2?v.rooms.filter(r=>(r.floor||"")===heatFloor):v.rooms;
+  const tabs=multi.length>=2?`<div class="hz-seg hz-floors" role="group" aria-label="Etage">${multi.map(x=>`<button type="button" data-hz="floor" data-f="${esc(x)}" aria-pressed="${heatFloor===x}">${esc(x||"Sonstige")}</button>`).join("")}</div>`:"";
+  const tiles=showRooms.map(r=>{
+    const off=r.mode==="off"||!r.online,sub=!r.online?"nicht erreichbar":r.mode==="off"?"aus":`Soll ${fmtT(r.target)}°`+(r.heating&&r.valve!=null?` · Ventil ${r.valve} %`:"");
+    const ic=[r.heating?"🔥":"",r.window?"🪟":"",r.mode==="boost"?"⏱":""].join("");
+    return `<button type="button" class="hz-tile${off?" off":""}${heatSel===r.id?" sel":""}" data-hz="open" data-id="${esc(r.id)}" style="${off?"":`background:hsl(${hzHue(r.cur).toFixed(0)} 78% 80%)`}" aria-label="${esc(r.name)} ${fmtT(r.cur)} Grad, ${esc(sub)}"><span class="hz-ic">${ic}</span><span class="n">${esc(r.name)}</span><span><span class="t">${fmtT(r.cur)}°</span><span class="s">${esc(sub)}</span></span></button>`;}).join("");
+  el.innerHTML=`<div class="card hz-hero">${hzRing(avg)}<div><div class="headline">${esc(heatHeadline(v))}</div><div class="sub">Haus-Ø <b>${fmtT(avg)} °C</b>${tavg!=null?` · Soll-Ø ${fmtT(tavg)} °C`:""}</div><div class="hz-chips">${chips.join("")}</div></div></div>
+    <div style="margin-top:14px">${houseCard(v)}</div>
+    <div class="card" style="margin-top:14px"><div class="hz-fh"><h3 style="margin:0">Raumkarte</h3>${tabs}</div><div class="hz-tiles">${tiles}</div>
+      <div class="hz-leg">kalt<i></i>warm &nbsp;·&nbsp; 🔥 heizt &nbsp;·&nbsp; 🪟 Fenster offen &nbsp;·&nbsp; ⏱ Boost &nbsp;·&nbsp; Antippen zum Einstellen</div></div>
+    <div style="margin-top:14px">${heatKpis()}</div>
+    <div class="card"><h3>Heute im Verlauf</h3>${heatTodayChart(heatTr)}</div>${heatSel?roomSheet(v):""}`;
+}
+function renderHeatPump(){
+  const el=$("#p-hpump");if(!el)return;const v=heatView,p=v&&v.pump;
+  if(!v){el.innerHTML=`<div class="card">Lade …</div>`;return;}
+  if(!p){el.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Wärmepumpe</h2><div class="sub">Noch keine Messwerte zugeordnet. Sobald die Wärmepumpe in Home Assistant eingebunden ist, ordnest du ihre Sensoren unter Wärme → Einrichten zu. Dann siehst du hier Leistung, COP und Temperaturen.</div><div style="margin-top:10px"><button type="button" class="ghost" data-p="heatset">Sensoren zuordnen</button></div></div>`;return;}
+  const k=(l,val,u,sub)=>`<div class="kpi"><span>${l}</span><b>${val==null?"–":val}${val==null?"":`<em>${u}</em>`}</b><small>${sub||"&nbsp;"}</small></div>`;
+  const w=x=>x==null?null:Math.round(x),t=x=>x==null?null:fmtT(x);
+  el.innerHTML=`<div class="hero"><div class="headline">${esc(p.name)}${p.power!=null?(p.power>50?` – läuft mit ${w(p.power)} W`:" – steht"):""}</div><div class="sub">${p.cop!=null?`Aus 1 kWh Strom werden gerade ${String(p.cop).replace(".",",")} kWh Wärme.`:"Der COP erscheint, wenn Strom- und Wärmeleistung gemessen werden und die Pumpe läuft."}</div></div>
+    <div class="kpis">${k("Stromaufnahme",w(p.power),"W")}${k("Wärmeleistung",w(p.heat),"W")}${k("COP",p.cop==null?null:String(p.cop).replace(".",","),"","Wärme ÷ Strom")}
+    ${k("Vorlauf",t(p.flow),"°C")}${k("Rücklauf",t(p.ret),"°C")}${k("Außen",t(p.outdoor),"°C")}${k("Warmwasser",t(p.dhw),"°C")}</div>
+    <div class="card"><div class="sub">Anzeige über deine Sensoren. Eine Steuerung (Solar-Vorrang: Wärmepumpe bei Überschuss anheben) kommt, sobald klar ist, wie sich deine Wärmepumpe ansteuern lässt.</div></div>`;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&heatSel&&curPage==="heat"){heatSel=null;renderHeat();}});
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-hz]");if(!b)return;
+  if(b.dataset.hz==="step")heatStep(b.dataset.id,+b.dataset.d);
+  else if(b.dataset.hz==="mode")heatMode(b.dataset.id,b.dataset.m);
+  else if(b.dataset.hz==="scene")heatScene(b.dataset.s);
+  else if(b.dataset.hz==="off")heatOffset(+b.dataset.d);
+  else if(b.dataset.hz==="floor"){heatFloor=b.dataset.f;renderHeat();}
+  else if(b.dataset.hz==="open"){heatSel=b.dataset.id;heatRoomTr=null;renderHeat();loadHeatExtra(true);}
+  else if(b.dataset.hz==="close"){if(e.target!==b&&b.classList.contains("hz-bg"))return;heatSel=null;renderHeat();}
+});
+
+// ---- Wärme einrichten ----
+function heatCfg(){
+  cfg.heat=Object.assign({rooms:[],boost_temp:24,boost_min:30,holiday_temp:15,night_drop:2,outdoor:"",sources:[],prices:[],price_src:[]},cfg.heat||{});
+  if(!Array.isArray(cfg.heat.sources))cfg.heat.sources=[];
+  if(!Array.isArray(cfg.heat.prices))cfg.heat.prices=[];
+  if(!Array.isArray(cfg.heat.price_src))cfg.heat.price_src=[];
+  cfg.heat.pump=Object.assign({name:"Wärmepumpe",power:"",heat:"",flow:"",ret:"",outdoor:"",dhw:""},cfg.heat.pump||{});
+  return cfg.heat;
+}
+async function openHeatSet(){
+  renderHeatSet();
+  try{heatDisc=(await (await fetch("api/heat/discover")).json()).climates||[];}catch(e){heatDisc=[];}
+  if(heatSrc().length){try{fuelView=await (await fetch("api/heat/fuel")).json();}catch(e){}}
+  if(curPage==="heatset")renderHeatSet();
+}
+function renderHeatSet(){
+  const el=$("#p-heatset");if(!el||!cfg)return;const h=heatCfg();
+  const sg=(heatDisc||[]).filter(c=>!h.rooms.some(r=>r.climate===c.entity));
+  el.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Räume</h2>
+    <div class="sub">Jeder Raum ist ein Thermostat (climate) aus Home Assistant, bei tado die Zone. Ventilstellung, Fensterkontakt und ein eigener Temperaturfühler sind optional.</div>
+    ${h.rooms.map((r,i)=>`<div class="hz-row">${field(`heat.rooms.${i}.name`,"Name","text")}${field(`heat.rooms.${i}.climate`,"Thermostat","text",{list:"climate",ph:"climate.…"})}
+      ${field(`heat.rooms.${i}.floor`,"Etage","text",{ph:"EG, OG …"})}${field(`heat.rooms.${i}.comfort`,"Komfort °C","num",{min:5,max:30,step:.5})}${field(`heat.rooms.${i}.eco`,"Abwesend °C","num",{min:5,max:30,step:.5})}
+      ${field(`heat.rooms.${i}.temp`,"Temperatur-Sensor","text",{list:"sensor",ph:"automatisch"})}${field(`heat.rooms.${i}.target`,"Ziel-Sensor","text",{list:"sensor",ph:"automatisch"})}
+      ${field(`heat.rooms.${i}.valve`,"Ventil-/Heizleistung-Sensor","text",{list:"sensor",ph:"automatisch"})}${field(`heat.rooms.${i}.window`,"Fenster-Sensor","text",{list:"all",ph:"automatisch"})}
+      <button type="button" class="ghost" data-hzrm="${i}" aria-label="Raum entfernen">✕</button></div>`).join("")||`<div class="sub" style="margin-top:8px">Noch keine Räume.</div>`}
+    <div class="hz-sugg">${sg.map(c=>`<button type="button" class="ghost" data-hzadd="${esc(c.entity)}" data-n="${esc(c.name)}">＋ ${esc(c.name)}${c.temp!=null?` (${fmtT(+c.temp)} °C)`:""}</button>`).join("")}<button type="button" class="ghost" data-hzadd="">＋ Leerer Raum</button></div></div>
+  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Boost &amp; Urlaub</h2>
+    ${field("heat.boost_temp","Boost-Temperatur °C","num",{min:15,max:30,step:.5})}${field("heat.boost_min","Boost-Dauer (Minuten)","num",{min:5,max:240})}${field("heat.holiday_temp","Urlaubs-Temperatur °C","num",{min:5,max:25,step:.5})}${field("heat.night_drop","Nacht: Absenkung unter Komfort (°C)","num",{min:0,max:8,step:.5})}</div>
+  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Außentemperatur</h2><div class="sub">Für Heizgradtage und die Verbrauchsschätzung. Ein Wetter-Dienst (weather.…) genügt; später kannst du auf einen eigenen Sensor umstellen.</div>
+    ${field("heat.outdoor","Außentemperatur","text",{list:"outdoor",ph:"weather.home oder sensor.…"})}</div>
+  ${srcCard()}${priceCard()}
+  <div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Wärmepumpe</h2><div class="sub">Optional: ordne die Sensoren deiner Wärmepumpe zu, wenn sie in Home Assistant eingebunden ist.</div>
+    ${field("heat.pump.name","Name","text")}${field("heat.pump.power","Stromaufnahme (W)","text",{list:"sensor"})}${field("heat.pump.heat","Wärmeleistung (W)","text",{list:"sensor"})}
+    ${field("heat.pump.flow","Vorlauf (°C)","text",{list:"sensor"})}${field("heat.pump.ret","Rücklauf (°C)","text",{list:"sensor"})}${field("heat.pump.outdoor","Außentemperatur (°C)","text",{list:"sensor"})}${field("heat.pump.dhw","Warmwasser (°C)","text",{list:"sensor"})}</div>`;
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-hzadd],[data-hzrm]");if(!a||!cfg)return;const h=heatCfg();
+  if(a.dataset.hzrm!=null){h.rooms.splice(+a.dataset.hzrm,1);markDirty();renderHeatSet();return;}
+  h.rooms.push({name:a.dataset.n||"Neuer Raum",climate:a.dataset.hzadd||"",temp:"",valve:"",window:"",floor:"",comfort:21,eco:17});markDirty();renderHeatSet();
+});
+
+// ---- Wärme 2.9: Haus-Modus, Erzeuger, Heizöl, Statistik ----
+let fuelView=null,fuelTimer=null,heatStats=null,heatStatsDays=30,heatStatsRoom="",hzUntil="",hzUntilDt="";
+const HSRC={oil:{n:"Heizöl",u:"l",kwh:9.96,rate:2.5,tank:1},gas:{n:"Gas",u:"m³",kwh:10,rate:2,tank:0},pellet:{n:"Pellets",u:"kg",kwh:4.8,rate:1.8,tank:1},
+  pump:{n:"Wärmepumpe",u:"kWh",kwh:1,rate:0,tank:0},district:{n:"Fernwärme",u:"kWh",kwh:1,rate:0,tank:0},electric:{n:"Strom-Heizung",u:"kWh",kwh:1,rate:0,tank:0}};
+const HS_COL=["#ef6a3c","#3c8ee6","#3aa981","#b068d9"];
+const heatSrc=()=>((cfg&&cfg.heat&&cfg.heat.sources)||[]);
+const hasTank=()=>heatSrc().some(s=>HSRC[s.type]&&HSRC[s.type].tank);
+const fuelLabel=()=>{const t=heatSrc().find(s=>HSRC[s.type]&&HSRC[s.type].tank);return t?HSRC[t.type].n:"Brennstoff"};
+const fmtN=(v,d=0)=>v==null?"–":Number(v).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtEur=v=>v==null?"–":Number(v).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const dm=d=>d?d.slice(8,10)+"."+d.slice(5,7)+".":"–";
+const dmY=d=>d?d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4):"–";
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const HZ_SCENES=[["auto","Automatik"],["comfort","Komfort"],["night","Nacht"],["away","Abwesend"],["holiday","Urlaub"]];
+const HZ_UNTIL=[["","Unbegrenzt"],["2","2 Stunden"],["4","4 Stunden"],["8","8 Stunden"],["24","1 Tag"],["72","3 Tage"],["168","1 Woche"],["336","2 Wochen"],["date","Bis Datum …"]];
+function hzUntilTs(){
+  if(hzUntil==="")return null;
+  if(hzUntil==="date"){const t=hzUntilDt?Date.parse(hzUntilDt)/1000:NaN;return isNaN(t)?null:t;}
+  return Math.round(Date.now()/1000+(+hzUntil)*3600);
+}
+function heatOffset(d){
+  if(!heatView||!heatView.house)return;
+  const h=heatView.house;h.offset=Math.max(-5,Math.min(5,Math.round(((h.offset||0)+.5*d)*2)/2));
+  renderHeat();clearTimeout(heatPend._off);
+  heatPend._off=setTimeout(()=>{delete heatPend._off;heatPost("api/heat/offset",{offset:h.offset}).then(()=>renderHeat());},700);
+}
+function houseCard(v){
+  const h=v.house||{mode:"auto",until:null,offset:0};
+  const lab=(HZ_SCENES.find(x=>x[0]===h.mode)||HZ_SCENES[0])[1];
+  const until=h.until?` · bis ${new Date(h.until*1000).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}, dann Automatik`:"";
+  const off=h.offset||0,offTxt=(off>0?"+":off<0?"−":"±")+fmtT(Math.abs(off))+" °C";
+  return `<div class="card hz-house"><h3>Haus</h3><div class="sub">${esc(lab)}${esc(until)}${off?` · alle Räume ${esc(offTxt)}`:""}</div>
+    <div class="hz-seg" role="group" aria-label="Haus-Modus">${HZ_SCENES.map(([k,l])=>`<button type="button" data-hz="scene" data-s="${k}" aria-pressed="${h.mode===k}">${l}</button>`).join("")}</div>
+    <div class="hz-until"><label>Dauer <select id="hz-until">${HZ_UNTIL.map(([k,l])=>`<option value="${k}"${hzUntil===k?" selected":""}>${l}</option>`).join("")}</select></label>
+      <input type="datetime-local" id="hz-until-dt" value="${esc(hzUntilDt)}"${hzUntil==="date"?"":" hidden"}><span>danach wieder Automatik</span></div>
+    <div class="hz-step hz-off"><button type="button" data-hz="off" data-d="-1" aria-label="Alle kälter">−</button><div><small>Alle Räume</small>${esc(offTxt)}</div><button type="button" data-hz="off" data-d="1" aria-label="Alle wärmer">+</button></div>
+    <div class="sub" style="margin-top:8px">Automatik: alle Räume folgen wieder ihrem Zeitplan (tado). Komfort und Abwesend setzen die je Raum eingestellte Temperatur, Nacht Komfort minus ${fmtT(v.night_drop==null?2:v.night_drop)} °C, Urlaub ${fmtT(v.holiday_temp)} °C. Der Regler verschiebt alle Räume gemeinsam; die einzelnen Sollwerte bleiben dabei erhalten, wenn du ihn zurückstellst.</div></div>`;
+}
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id==="hz-until"){hzUntil=t.value;renderHeat();}
+  else if(t.id==="hz-until-dt"){hzUntilDt=t.value;}
+});
+
+// ---- Brennstoff / Heizkessel ----
+async function loadFuel(){
+  try{fuelView=await (await fetch("api/heat/fuel")).json();}catch(e){return;}
+  if(curPage==="boiler")renderBoiler();if(curPage==="fuel")renderFuel();if(curPage==="status"&&lastStatus)renderStatus0(lastStatus);
+}
+function openFuel(){
+  if(curPage==="boiler")renderBoiler();else renderFuel();
+  loadFuel();
+  clearInterval(fuelTimer);fuelTimer=null;
+  if(curPage==="boiler")fuelTimer=setInterval(()=>{if(curPage==="boiler"&&!document.hidden)loadFuel();else if(curPage!=="boiler"){clearInterval(fuelTimer);fuelTimer=null;}},10000);
+}
+async function fuelPost(url,body){
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();
+    if(!j.ok){toast(j.error||"Das hat nicht geklappt");return false;}
+    fuelView=j;return true;}catch(e){toast("Keine Verbindung");return false;}
+}
+const METHOD_TXT=(s)=>({meter:"aus dem Zähler in Home Assistant",integral:"aus der Leistung über die Zeit",
+  runtime:s.levels_on?`aus Laufzeit × Durchsatz der Leistungsstufe (jetzt ${fmtN(s.level_rate,2)} ${s.unit}/h)${s.calib?" (an Lieferungen und Ablesungen angepasst)":" (Schätzwert, passt sich mit Lieferungen und Ablesungen an)"}`:`aus Laufzeit × ${fmtN(s.rate_used,1)} ${s.unit}/h${s.calib?" (an Lieferungen und Ablesungen kalibriert)":" (Schätzwert, kalibriert sich mit Lieferungen und Tank-Ablesungen)"}`,
+  gradtage:"geschätzt aus Lieferungen und Heizgradtagen",none:"keine Verbrauchsquelle eingerichtet"}[s.method]||"");
+const hm=min=>min==null?"–":Math.floor(min/60)+":"+String(min%60).padStart(2,"0")+" h";
+const noSrc=(what)=>`<div class="card"><h2 style="margin:0 0 6px">${what}</h2><div class="sub">Noch kein Wärmeerzeuger eingerichtet. Lege unter Wärme → Einrichten einen Erzeuger an (Öl, Gas, Wärmepumpe …) und sage SOLASI, woran es erkennt, dass er läuft.</div><div style="margin-top:10px"><button type="button" class="ghost" data-p="heatset">Erzeuger einrichten</button></div></div>`;
+function renderBoiler(){
+  const el=$("#p-boiler");if(!el)return;const v=fuelView;
+  if(!v){el.innerHTML=`<div class="card">Lade …</div>`;return;}
+  if(!v.sources.length){el.innerHTML=noSrc("Heizkessel");return;}
+  const k=(l,val,u,sub)=>`<div class="kpi"><span>${l}</span><b>${val==null||val==="–"?"–":val}${val==null||val==="–"||!u?"":`<em>${u}</em>`}</b><small>${sub||"&nbsp;"}</small></div>`;
+  el.innerHTML=v.sources.map(s=>{
+    const known=s.running!=null;
+    const head=known?(s.running?"läuft gerade":"aus"):"keine Laufzeit-Quelle";
+    const t=s.temps||{};
+    return `<div class="hero"><div class="headline">${esc(s.name)} – ${esc(head)}${s.running&&s.power?` (${fmtN(s.power)} W)`:""}</div>
+      <div class="sub">Verbrauch ${esc(METHOD_TXT(s))}. SOLASI zeigt und zählt nur; der Erzeuger wird nicht geschaltet.</div></div>
+      <div class="kpis">${k("Laufzeit heute",s.run_today_min==null?null:hm(s.run_today_min),"")}${k("Starts heute",s.starts_today==null?null:fmtN(s.starts_today),"")}
+      ${k("Verbrauch heute",s.use_today==null?null:fmtN(s.use_today,s.use_today<10?1:0),s.unit,s.use_today==null?"":fmtN(s.use_today*s.kwh_per_unit)+" kWh")}
+      ${k("Ø pro Tag",s.avg_daily==null?null:fmtN(s.avg_daily,1),s.unit,"letzte 14 Tage")}
+      ${k("Kessel",t.boiler==null?null:fmtT(t.boiler),"°C")}${k("Vorlauf",t.flow==null?null:fmtT(t.flow),"°C")}${k("Rücklauf",t.ret==null?null:fmtT(t.ret),"°C")}${k("Warmwasser",t.dhw==null?null:fmtT(t.dhw),"°C")}</div>
+      ${s.method==="runtime"||s.method==="integral"||s.running!=null?`<div class="card"><h3>Läuft-Erkennung prüfen</h3><div class="sub">${s.power!=null?`Aktuell ${fmtN(s.power)} W.`:""} Der Erzeuger gilt als „läuft“, wenn die Leistung über der eingestellten Schwelle liegt. Die Kurve zeigt die letzten 6 Stunden, damit du die Schwelle zwischen Bereitschaft und Betrieb setzen kannst.</div>
+        <div style="margin-top:10px"><button type="button" class="ghost" data-fl="power" data-sid="${esc(s.id)}">Kurve laden</button> <button type="button" class="ghost" data-p="heatset">Schwelle ändern</button></div><div id="fl-pow-${esc(s.id)}"></div></div>`:""}`;
+  }).join("");
+}
+function powerChart(sid,j){
+  const el=document.getElementById("fl-pow-"+sid);if(!el)return;
+  if(!j.points||!j.points.some(x=>x!=null)){el.innerHTML=`<div class="sub" style="margin-top:8px">${esc(j.error||"Keine Verlaufsdaten gefunden.")}</div>`;return;}
+  const d=j.points.map(x=>x==null?0:x);
+  el.innerHTML=lineChart([{name:"Leistung (W)",color:"var(--heat,#ef6a3c)",data:d},{name:`Schwelle ${fmtN(j.threshold)} W`,color:"var(--muted)",dash:"5 5",w:1.5,data:d.map(()=>j.threshold)}],{h:190,title:"letzte 6 Stunden"});
+}
+function renderFuel(){
+  const el=$("#p-fuel");if(!el)return;const v=fuelView;
+  if(!v){el.innerHTML=`<div class="card">Lade …</div>`;return;}
+  const tanks=v.sources.filter(s=>s.tank);
+  if(!tanks.length){el.innerHTML=noSrc(fuelLabel());return;}
+  el.innerHTML=tanks.map(s=>{
+    const L=s.level,cap=s.capacity,pct=L&&cap?Math.min(100,Math.round(100*L.amount/cap)):null;
+    const head=L?`${esc(s.name)}: ${fmtN(L.amount)} ${s.unit}${pct!=null?` (${pct} %)`:""}`:`${esc(s.name)}: Tankstand unbekannt`;
+    const sub=L?`${s.range_days!=null?`Reicht noch etwa ${fmtN(s.range_days)} Tage bei ${fmtN(s.avg_daily,1)} ${s.unit} pro Tag. `:""}Geschätzt seit ${L.kind==="reading"?"der Ablesung":"der Lieferung"} vom ${dm(L.at)} (${fmtN(L.ref)} ${s.unit} damals).`:"Trage unten den Tankstand ein oder eine Lieferung, dann rechnet SOLASI den Stand weiter.";
+    const tt=s.totals||{},y=tt.year||{},m=tt.month||{},p=tt.prev365;
+    const k=(l,val,u,sb)=>`<div class="kpi"><span>${l}</span><b>${val==null||val==="–"?"–":val}${val==null||val==="–"||!u?"":`<em>${u}</em>`}</b><small>${sb||"&nbsp;"}</small></div>`;
+    const prev=p&&p.use>0?`Vorjahr ${fmtN(p.use)} ${s.unit}`:"";
+    const bestel=cap?Math.round(cap*.15):null;
+    return `<div class="hero"><div class="headline">${head}</div><div class="sub">${sub}</div>
+      ${pct!=null?`<div class="fl-tank${pct<15?" low":""}" title="${pct} %"><i style="width:${pct}%"></i><b style="left:15%" title="Nachbestellen"></b></div><div class="sub">${bestel?`Strich: etwa ${fmtN(bestel)} ${s.unit} – Zeit zum Nachbestellen.`:""}</div>`:""}</div>
+      <div class="kpis">${k("Verbrauch heute",s.use_today==null?null:fmtN(s.use_today,s.use_today<10?1:0),s.unit,"")}${k("Ø pro Tag",s.avg_daily==null?null:fmtN(s.avg_daily,1),s.unit,"letzte 14 Tage")}
+      ${k("Dieser Monat",fmtN(m.use),s.unit,fmtEur(m.cost))}${k("Dieses Jahr",fmtN(y.use),s.unit,`${fmtN(y.kwh)} kWh · ${fmtEur(y.cost)}`)}
+      ${k("Preis",s.price?fmtN(s.price,3):null,"€/"+s.unit,"letzte Lieferung")}${k("Durchsatz",s.method==="runtime"?fmtN(s.rate_used,2):null,s.unit+"/h",s.calib?`kalibriert ${dm(s.calib.at)}`:s.method==="runtime"?"Schätzwert":prev)}</div>
+      <div class="card" style="margin-bottom:14px"><h3>Tankstand ablesen</h3><div class="sub">Lies die Anzeigen an den Tanks ab. SOLASI rechnet von dort aus weiter.</div>
+        <div class="fl-form">${(s.tanks.length?s.tanks:[{name:"Tankstand gesamt",capacity:null}]).map((t,i)=>`<label>${esc(t.name)} (${s.unit})<input type="number" inputmode="numeric" min="0" id="fl-rd-${esc(s.id)}-${i}" placeholder="${t.capacity?"max. "+fmtN(t.capacity):""}"></label>`).join("")}
+          <button type="button" class="primary" data-fl="reading" data-sid="${esc(s.id)}" data-n="${s.tanks.length||1}">Eintragen</button></div>
+        <div class="fl-list" style="margin-top:8px">${s.readings.slice(0,5).map(r=>`<div class="row"><span>${new Date(r.at*1000).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${fmtN(r.level)} ${s.unit}${r.tanks&&r.tanks.length>1?` (${r.tanks.map(x=>fmtN(x)).join(" + ")})`:""}</span><button type="button" class="ghost" data-fl="delread" data-sid="${esc(s.id)}" data-id="${esc(r.id)}">Löschen</button></div>`).join("")}</div></div>
+      <div class="card" style="margin-bottom:14px"><h3>Lieferung eintragen</h3><div class="sub">Bei jeder Lieferung mit vollem Tank lernt SOLASI den echten Durchsatz und verteilt den Verbrauch genauer.</div>
+        <div class="fl-form"><label>Datum<input type="date" id="fl-d-date-${esc(s.id)}" value="${todayStr()}"></label><label>Menge (${s.unit})<input type="number" inputmode="decimal" min="0" id="fl-d-amt-${esc(s.id)}"></label>
+          <label>Preis (€/${s.unit})<input type="number" inputmode="decimal" step="0.001" min="0" id="fl-d-price-${esc(s.id)}" value="${s.price?s.price:""}"></label>
+          <label class="ck"><input type="checkbox" id="fl-d-full-${esc(s.id)}" checked> Tank danach voll</label>
+          <label>Tankstand danach (${s.unit})<input type="number" inputmode="numeric" min="0" id="fl-d-lvl-${esc(s.id)}" placeholder="wenn nicht voll"></label>
+          <button type="button" class="primary" data-fl="delivery" data-sid="${esc(s.id)}">Eintragen</button></div>
+        <div class="fl-list" style="margin-top:8px">${s.deliveries.slice(0,8).map(d=>`<div class="row"><span>${dmY(d.date)} · ${fmtN(d.amount)} ${s.unit}${d.price?` · ${fmtN(d.price,3)} €/${s.unit} · ${fmtEur(d.amount*d.price)}`:""}${d.full?" · voll":""}</span><button type="button" class="ghost" data-fl="deldel" data-sid="${esc(s.id)}" data-id="${esc(d.id)}">Löschen</button></div>`).join("")||`<div class="sub">Noch keine Lieferung eingetragen.</div>`}</div></div>
+      <div class="card"><h3>Verbrauch der letzten 30 Tage</h3><div id="fl-chart-${esc(s.id)}" class="sub">Lade …</div><div class="sub" style="margin-top:6px">Verbrauch ${esc(METHOD_TXT(s))}.</div></div>`;
+  }).join("");
+  tanks.forEach(s=>fuelChart(s));
+}
+async function fuelChart(s){
+  try{const st=await (await fetch("api/heat/stats?days=30")).json();const x=st.sources.find(a=>a.id===s.id);const el=document.getElementById("fl-chart-"+s.id);if(!el||!x)return;
+    if(!x.use.some(a=>a!=null)){el.textContent="Noch keine Verbrauchsdaten. Sie entstehen, sobald SOLASI die Laufzeit zählt oder zwei Volltank-Lieferungen eingetragen sind.";return;}
+    el.innerHTML=barChart(st.days.map((d,i)=>({date:d,v:x.use[i]||0})),[{key:"v",name:s.name,color:"var(--heat,#ef6a3c)"}],{unit:s.unit});
+  }catch(e){}
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-fl]");if(!b)return;
+  const sid=b.dataset.sid,g=id=>document.getElementById(id);
+  if(b.dataset.fl==="power"){
+    b.disabled=true;try{powerChart(sid,await (await fetch("api/heat/power?source="+encodeURIComponent(sid)+"&hours=6")).json());}catch(x){powerChart(sid,{error:"Verlauf nicht lesbar"});}b.disabled=false;return;}
+  if(b.dataset.fl==="reading"){
+    const n=+b.dataset.n,vals=[];for(let i=0;i<n;i++){const x=g(`fl-rd-${sid}-${i}`);if(x&&x.value!=="")vals.push(+x.value);}
+    if(vals.length!==n){toast("Bitte alle Tanks eintragen");return;}
+    if(await fuelPost("api/heat/reading",{source:sid,tanks:vals})){toast("Tankstand gespeichert");renderFuel();}return;}
+  if(b.dataset.fl==="delivery"){
+    const full=g("fl-d-full-"+sid).checked;
+    if(await fuelPost("api/heat/delivery",{source:sid,date:g("fl-d-date-"+sid).value,amount:+g("fl-d-amt-"+sid).value,price:g("fl-d-price-"+sid).value===""?null:+g("fl-d-price-"+sid).value,full,level:full?null:g("fl-d-lvl-"+sid).value})){toast("Lieferung gespeichert");renderFuel();}return;}
+  if(b.dataset.fl==="deldel"||b.dataset.fl==="delread"){
+    if(!confirm("Eintrag wirklich löschen?"))return;
+    if(await fuelPost(b.dataset.fl==="deldel"?"api/heat/delivery/delete":"api/heat/reading/delete",{source:sid,id:b.dataset.id}))renderFuel();}
+});
+
+// ---- Wärme-Statistik ----
+function ffill(a){let last=null;const f=a.map(v=>{if(v!=null)last=v;return last;});const first=a.find(v=>v!=null);return f.map(v=>v==null?first:v);}
+function heatAgg(st){
+  if(st.days.length<=100)return {dates:st.days,lab:d=>dm(d),st};
+  const key=d=>d.slice(0,7),keys=[...new Set(st.days.map(key))],idx=k=>st.days.map((d,i)=>key(d)===k?i:-1).filter(i=>i>=0);
+  const sum=(arr,ix)=>{const v=ix.map(i=>arr[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0):null},avg=(arr,ix)=>{const v=ix.map(i=>arr[i]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const out={days:keys.map(k=>k+"-01"),outdoor:keys.map(k=>avg(st.outdoor,idx(k))),gt:keys.map(k=>sum(st.gt,idx(k))),
+    sources:st.sources.map(s=>({...s,use:keys.map(k=>sum(s.use,idx(k))),kwh:keys.map(k=>sum(s.kwh,idx(k))),cost:keys.map(k=>sum(s.cost,idx(k)))})),
+    rooms:st.rooms.map(r=>({...r,cur:keys.map(k=>avg(r.cur,idx(k))),target:keys.map(k=>avg(r.target,idx(k))),heat_min:keys.map(k=>sum(r.heat_min,idx(k)))}))};
+  return {dates:out.days,lab:d=>d.slice(5,7)+"/"+d.slice(2,4),st:out};
+}
+let heatYear=null,elecYear=null;
+async function openHeatStats(){
+  if(curPage!=="stats"||statsTab!=="heat")return;
+  renderHeatStats();
+  const get=async u=>{try{return await (await fetch(u)).json();}catch(e){return null;}};
+  const [a,b,c]=await Promise.all([get("api/heat/stats?days="+heatStatsDays),heatStatsDays===365?null:get("api/heat/stats?days=365"),get("api/stats?days=365")]);
+  heatStats=a;heatYear=heatStatsDays===365?a:b;elecYear=c&&c.days?c.days:null;
+  if(curPage==="stats"&&statsTab==="heat")renderHeatStats();
+}
+function curveSvg(c,kwhUnit){
+  const pts=(c&&c.points||[]).filter(p=>p[0]<22);if(pts.length<3)return "";
+  const W=420,H=260,pl=40,pr=12,pt=10,pb=30,iw=W-pl-pr,ih=H-pt-pb;
+  const tmin=Math.floor(Math.min(-4,...pts.map(p=>p[0]))/4)*4,tmax=Math.ceil(Math.max(20,...pts.map(p=>p[0]))/4)*4;
+  const kmax=Math.max(...pts.map(p=>p[1]),1)*1.1,st=niceStep(kmax),hi=Math.ceil(kmax/st)*st,tk=Math.max(1,Math.round(hi/st));
+  const X=t=>pl+(t-tmin)/(tmax-tmin)*iw,Y=k=>pt+(1-k/hi)*ih;let g="",xl="";
+  for(let i=0;i<=tk;i++){const v=hi*i/tk;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="axis">${Math.round(v)}</text>`;}
+  for(let t=tmin;t<=tmax;t+=4)xl+=`<text x="${X(t)}" y="${H-12}" text-anchor="middle" class="axis">${t}°</text>`;
+  const td=todayStr();
+  const dots=pts.map(p=>p[2]===td?"":`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.2" fill="var(--heat,#ef6a3c)" opacity=".55"><title>${dm(p[2])}: ${fmtN(p[1])} kWh bei ${fmtT(p[0])} °C</title></circle>`).join("");
+  const now=pts.find(p=>p[2]===td);
+  const mark=now?`<circle cx="${X(now[0])}" cy="${Y(now[1])}" r="6" fill="var(--accent,#f59e0b)" stroke="var(--fg)" stroke-width="1.5"/><text x="${X(now[0])+10}" y="${Y(now[1])-8}" class="axis" style="fill:var(--fg);font-weight:700">heute</text>`:"";
+  let ln="";
+  if(c.a!=null&&c.b<0){const t1=Math.min(15,-c.a/c.b);ln=`<line x1="${X(tmin)}" y1="${Y(Math.max(0,c.a+c.b*tmin))}" x2="${X(t1)}" y2="${Y(Math.max(0,c.a+c.b*t1))}" stroke="var(--fg)" stroke-width="2" stroke-dasharray="6 4"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Heizkennlinie">${g}${xl}${dots}${ln}${mark}<text x="${(pl+W)/2}" y="${H-1}" text-anchor="middle" class="axis">Außentemperatur Ø (°C) – ${esc(kwhUnit)} pro Tag</text></svg>`;
+}
+function hoursSvg(h){
+  if(!h||!h.rows.some(r=>r))return "";
+  const W=420,H=260,pl=40,pr=6,pt=6,pb=28,cw=(W-pl-pr)/24,n=h.rows.length,ch=(H-pt-pb)/n;let c="",l="";
+  h.rows.forEach((row,d)=>{for(let k=0;k<24;k++){const m=row?row[k]:null;
+    c+=m==null?`<rect x="${pl+k*cw+1}" y="${pt+d*ch+1}" width="${cw-2}" height="${ch-2}" rx="2" fill="var(--chip)" opacity=".5"/>`:`<rect x="${pl+k*cw+1}" y="${pt+d*ch+1}" width="${cw-2}" height="${ch-2}" rx="2" fill="var(--sun,#f59e0b)" opacity="${(.1+Math.min(1,m/30)*.9).toFixed(2)}"><title>${dm(h.dates[d])} ${String(k).padStart(2,"0")}:00 – ${Math.round(m)} min</title></rect>`;}});
+  for(let k=0;k<=24;k+=6)l+=`<text x="${pl+k*cw}" y="${H-12}" text-anchor="middle" class="axis">${k}</text>`;
+  for(let d=0;d<n;d+=3)l+=`<text x="${pl-6}" y="${pt+d*ch+ch*.75}" text-anchor="end" class="axis">${dm(h.dates[d])}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Laufzeit nach Uhrzeit">${c}${l}<text x="${(pl+W)/2}" y="${H-1}" text-anchor="middle" class="axis">Uhrzeit</text></svg>`;
+}
+function monthsSvg(){
+  const hy=heatYear;if(!hy||!hy.days||!hy.sources.length)return "";
+  const price=((cfg&&cfg.prices&&cfg.prices.import_ct)||35)/100,hc={},ec={};
+  hy.days.forEach((d,i)=>{const m=d.slice(0,7);hc[m]=(hc[m]||0)+hy.sources.reduce((a,s)=>a+(s.cost[i]||0),0);});
+  (elecYear||[]).forEach(d=>{const m=d.date.slice(0,7);ec[m]=(ec[m]||0)+(d.imp||0)*price;});
+  const now=new Date(),ms=[];for(let i=11;i>=0;i--){const x=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push(x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"));}
+  if(!ms.some(m=>hc[m]>0))return "";
+  const W=700,H=200,pl=44,pr=8,pt=8,pb=22,iw=W-pl-pr,ih=H-pt-pb,gw=iw/12,top=Math.max(1,...ms.map(m=>(hc[m]||0)+(ec[m]||0))),st=niceStep(top),hi=Math.ceil(top/st)*st,tk=Math.max(1,Math.round(hi/st));
+  const Y=v=>pt+(1-v/hi)*ih,MN=["Jan","Feb","Mrz","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];let g="",b="";
+  for(let i=0;i<=tk;i++){const v=hi*i/tk;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="axis">${Math.round(v)} €</text>`;}
+  ms.forEach((m,i)=>{const x=pl+i*gw+4,bw=gw-8,h1=hc[m]||0,e1=ec[m]||0;
+    b+=`<rect x="${x}" y="${Y(h1)}" width="${bw}" height="${h1/hi*ih}" rx="2" fill="var(--heat,#ef6a3c)"><title>${m}: Wärme ${fmtEur(h1)}</title></rect><rect x="${x}" y="${Y(h1+e1)}" width="${bw}" height="${e1/hi*ih}" rx="2" fill="var(--sun,#f59e0b)"><title>${m}: Strom ${fmtEur(e1)}</title></rect><text x="${x+bw/2}" y="${H-6}" text-anchor="middle" class="axis">${MN[+m.slice(5)-1]}</text>`;});
+  return `<div class="card"><h3>Alles zusammen: Strom + Wärme pro Monat</h3><div class="legend"><span class="lg"><i style="background:var(--sun,#f59e0b)"></i>Strom (Netzbezug × Bezugspreis)</span><span class="lg"><i style="background:var(--heat,#ef6a3c)"></i>Wärme</span></div><svg viewBox="0 0 ${W} ${H}" class="chart" role="img" aria-label="Kosten je Monat">${g}${b}</svg></div>`;
+}
+function renderHeatStats(){
+  const el=$("#p-stats");if(!el||curPage!=="stats"||statsTab!=="heat")return;const st=heatStats,T=statsTabs();
+  const seg=`<div class="hz-seg" role="group" aria-label="Zeitraum" style="max-width:420px;margin:0 0 14px">${[[14,"14 Tage"],[30,"30 Tage"],[90,"90 Tage"],[365,"1 Jahr"]].map(([d,l])=>`<button type="button" data-hs="${d}" aria-pressed="${heatStatsDays===d}">${l}</button>`).join("")}</div>`;
+  if(!st){el.innerHTML=`<div class="stack">${T}${seg}<div class="card">Lade …</div></div>`;return;}
+  if(st.off){el.innerHTML=`<div class="stack">${T}<div class="card">Das Modul Wärme ist ausgeschaltet.</div></div>`;return;}
+  const has=st.outdoor.some(x=>x!=null)||st.sources.some(s=>s.use.some(x=>x!=null))||st.rooms.some(r=>r.cur.some(x=>x!=null));
+  if(!has){el.innerHTML=`<div class="stack">${T}${seg}<div class="card"><h2 style="margin:0 0 6px">Noch keine Daten</h2><div class="sub">SOLASI zeichnet Raumtemperaturen, Heizzeiten, Außentemperatur und Verbrauch ab jetzt auf. Nach dem ersten Tag erscheinen hier die Verläufe. Die Außentemperatur wählst du unter Wärme → Einrichten.</div></div></div>`;return;}
+  const A=heatAgg(st),S=A.st,sources=S.sources;
+  const sumK=sources.reduce((a,s)=>a+(s.total.kwh||0),0),sumC=sources.reduce((a,s)=>a+(s.total.cost||0),0);
+  const prevK=sources.length&&sources.every(s=>s.total.prev_kwh!=null)?sources.reduce((a,s)=>a+s.total.prev_kwh,0):null;
+  const gt=S.gt.reduce((a,b)=>a+(b||0),0),eff=gt>0&&sumK>0?sumK/gt:null,effPrev=prevK&&st.gt_prev>0?prevK/st.gt_prev:null;
+  const dN=st.days.length,chg=prevK>0&&sumK>0?Math.round(100*(sumK-prevK)/prevK):null;
+  const k=(l,val,u,sub)=>`<div class="kpi"><span>${l}</span><b>${val}${u?`<em>${u}</em>`:""}</b><small>${sub||"&nbsp;"}</small></div>`;
+  const kpis=`<div class="kpis">${k("Energie",fmtN(sumK),"kWh",sources.map(s=>fmtN(s.total.use,s.total.use<100?1:0)+" "+esc(s.unit)).join(" · ")+(chg!=null?` · ${chg>0?"+":""}${chg} % zum Vorjahr`:""))}${k("Kosten",fmtN(sumC,0),"€",fmtEur(sumC/dN)+" pro Tag")}${k("Heizgradtage",fmtN(gt),"","Raum 20 °C / Grenze 15 °C")}${k("Effizienz",eff==null?"–":fmtN(eff,1),eff==null?"":"kWh/Gt",effPrev!=null?`Vorjahr ${fmtN(effPrev,1)}`:"je Heizgradtag, niedriger ist besser")}</div>`;
+  const bars=A.dates.map((d,i)=>{const o={date:d};sources.forEach(s=>o[s.id]=s.kwh[i]||0);return o;});
+  const cost=A.dates.map((d,i)=>{const o={date:d};o.c=sources.reduce((a,s)=>a+(s.cost[i]||0),0);return o;});
+  const lab=A.lab,rooms=S.rooms.filter(r=>r.cur.some(x=>x!=null));
+  if(!heatStatsRoom||!rooms.some(r=>r.id===heatStatsRoom))heatStatsRoom=rooms[0]?rooms[0].id:"";
+  const rr=rooms.find(r=>r.id===heatStatsRoom);
+  const c=st.curve,f0=heatSrc()[0],kwhU=f0&&HSRC[f0.type]?f0.kwh||HSRC[f0.type].kwh:null,uU=f0&&HSRC[f0.type]?HSRC[f0.type].u:"";
+  const at=t=>c&&c.a!=null?Math.max(0,c.a+c.b*t):null,asU=v=>kwhU&&uU!=="kWh"?` (≈ ${fmtN(v/kwhU,1)} ${uU})`:"";
+  const main=fuelView&&fuelView.sources&&fuelView.sources.find(s=>s.range_days!=null);
+  const curveIns=c&&c.a!=null&&c.b<0?`<div class="hz-ins"><span>🔮</span><div>Bei <b>0 °C</b> brauchst du etwa <b>${fmtN(at(0))} kWh</b> pro Tag${asU(at(0))}, bei <b>−5 °C</b> etwa <b>${fmtN(at(-5))} kWh</b>. Ab ca. <b>${fmtN(Math.min(15,-c.a/c.b))} °C</b> draußen braucht das Haus keine Heizung.${main?` Beim jetzigen Verbrauch reicht der Tank noch ~${main.range_days} Tage.`:""}${c.r2!=null&&c.r2<.5?" Die Streuung ist noch groß – mit mehr Tagen wird die Linie genauer.":""}</div></div>`:`<div class="hz-ins"><span>🔮</span><div>Die Heizkennlinie erscheint, sobald mindestens 7 Heiztage mit Außentemperatur und Verbrauch erfasst sind (bisher ${c?c.n:0}).</div></div>`;
+  const hsrc=sources.find(s=>s.hours),hh=hsrc?hsrc.hours:null;
+  let hIns="";
+  if(hh){const per=Array(24).fill(0),cnt=hh.rows.filter(r=>r).length||1;hh.rows.forEach(r=>{if(r)r.forEach((m,i)=>per[i]+=m);});
+    const top=per.map((m,i)=>[m,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).filter(x=>x[0]>0).map(x=>String(x[1]).padStart(2,"0")+" Uhr").join(", "),tot=per.reduce((a,b)=>a+b,0)/cnt;
+    hIns=`<div class="hz-ins"><span>📈</span><div>Im Schnitt läuft ${esc(hsrc.name)} <b>${hm(Math.round(tot))}</b> pro Tag${top?`, am meisten um <b>${top}</b>`:""}.</div></div>`;}
+  const rk=rooms.map(r=>({n:r.name,h:r.heat_min.reduce((x,y)=>x+(y||0),0)/60})).filter(x=>x.h>0).sort((a,b)=>b.h-a.h),rmax=rk.length?rk[0].h:1;
+  const mean=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
+  const tbl=rooms.map(r=>`<tr><td>${esc(r.name)}</td><td>${fmtT(mean(r.cur))} °C</td><td>${fmtT(mean(r.target))} °C</td><td>${fmtN(r.heat_min.reduce((x,y)=>x+(y||0),0)/60,1)} h</td></tr>`).join("");
+  const cs=curveSvg(c,"kWh"),hs=hoursSvg(hh);
+  el.innerHTML=`<div class="stack">${T}${seg}${kpis}
+    ${sources.length?`<div class="card"><h3>Energie je Erzeuger</h3>${barChart(bars,sources.map((s,i)=>({key:s.id,name:s.name,color:HS_COL[i%4]})),{unit:"kWh",lab})}</div>
+    <div class="card"><h3>Kosten</h3>${barChart(cost,[{key:"c",name:"Kosten",color:"var(--heat,#ef6a3c)"}],{unit:"€",lab})}</div>`:`<div class="card"><div class="sub">Noch kein Wärmeerzeuger eingerichtet – dann erscheinen hier Energie und Kosten.</div></div>`}
+    ${S.outdoor.some(x=>x!=null)?`<div class="card"><h3>Außentemperatur</h3>${lineChart([{name:"Außen (°C)",color:"#3c8ee6",data:ffill(S.outdoor)}],{h:180,title:`${dmY(st.days[0])} bis ${dmY(st.days[st.days.length-1])}`,zero:false})}</div>`:""}
+    ${sources.length?`<div class="hs-two"><div class="card"><h3>Heizkennlinie des Hauses</h3>${cs}${curveIns}</div>${hs?`<div class="card"><h3>Wann läuft ${esc(hsrc.name)}? (14 Tage × Uhrzeit)</h3>${hs}${hIns}</div>`:""}</div>`:""}
+    ${rk.length?`<div class="card hz-rank"><h3>Welche Räume heizen am meisten (Heizzeit)</h3>${rk.map(x=>`<div class="r"><span>${esc(x.n)}</span><span class="rb"><em style="width:${Math.round(100*x.h/rmax)}%"></em></span><b>${fmtN(x.h,x.h<10?1:0)} h</b></div>`).join("")}</div>`:""}
+    ${monthsSvg()}
+    ${rooms.length?`<div class="card"><h3>Räume</h3><table class="hs-tbl"><tr><th>Raum</th><th>Ø Ist</th><th>Ø Soll</th><th>Heizzeit</th></tr>${tbl}</table></div>
+    <div class="card"><h3>Verlauf</h3><div style="margin:0 0 8px"><select id="hs-room" style="font:inherit;max-width:260px">${rooms.map(r=>`<option value="${esc(r.id)}"${r.id===heatStatsRoom?" selected":""}>${esc(r.name)}</option>`).join("")}</select></div>
+      ${lineChart([{name:"Ist",color:"var(--heat,#ef6a3c)",data:ffill(rr.cur)},{name:"Soll",color:"#3c8ee6",dash:"5 4",w:1.6,data:ffill(rr.target)}],{h:200,title:"Tagesmittel °C",zero:false})}
+      ${barChart(A.dates.map((d,i)=>({date:d,m:(rr.heat_min[i]||0)/60})),[{key:"m",name:"Heizzeit",color:"var(--heat,#ef6a3c)"}],{h:150,unit:"h",lab})}</div>`:""}</div>`;
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-hs]");if(!b)return;
+  heatStatsDays=+b.dataset.hs;openHeatStats();
+});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="hs-room"){heatStatsRoom=e.target.value;renderHeatStats();}});
+
+// ---- Erzeuger einrichten ----
+function srcDefaults(type){
+  const T=HSRC[type];
+  return {name:T.n,type,run:{kind:"",entity:"",threshold:80},rate:T.rate,meter:{entity:"",factor:1},kwh:T.kwh,price:0,power_kw:0,levels:{entity:"",min:.85,max:2.7,steps:5},
+    tanks:T.tank?[{name:"Tank 1",capacity:1000}]:[],temps:{boiler:"",flow:"",ret:"",dhw:""}};
+}
+function srcForm(i,s){
+  const p=`heat.sources.${i}.`,T=HSRC[s.type]||HSRC.oil,run=s.run||{},kwhT=T.u==="kWh";
+  const kindOpt=[["","Nicht erfassen"],["power","Leistung (W) – z. B. Shelly an Brenner oder Steckdose"],["state","Status an/aus (Schalter oder binary_sensor)"],["hours","Betriebsstundenzähler (h)"]];
+  const rows=[`<div class="hz-sh"><b>${esc(s.name||T.n)}</b><button type="button" class="ghost" data-hsrm="${i}" aria-label="Erzeuger entfernen">✕</button></div>`,
+    field(p+"name","Name","text"),
+    field(p+"type","Art","select",{options:Object.entries(HSRC).map(([k,v])=>[k,v.n]),after:val=>{const d=srcDefaults(val);set(p+"rate",d.rate);set(p+"kwh",d.kwh);set(p+"tanks",d.tanks);renderHeatSet();renderNav();}}),
+    fs("Läuft er gerade?",
+      field(p+"run.kind","Quelle","select",{options:kindOpt,after:()=>renderHeatSet()})+
+      (run.kind?field(p+"run.entity",run.kind==="state"?"Entität (Schalter, binary_sensor …)":"Sensor","text",{list:run.kind==="state"?"all":"sensor",ph:"sensor.…"}):"")+
+      (run.kind==="power"?field(p+"run.threshold","Gilt als „läuft“ ab (W)","num",{min:0,max:5000,step:1,hint:"Liegt zwischen Bereitschaft (nur Regelung, Pumpe, Vorwärmer) und Brennerbetrieb. Auf der Seite Heizkessel zeigt eine Kurve, wo die Schwelle passt."}):"")+
+      (!kwhT?field(p+"rate",`Durchsatz (${T.u} pro Stunde)`,"num",{min:0,max:50,step:.1,hint:"Bei Öl: Düsengröße oder Typenschild (Feuerungsleistung ÷ 10 ≈ l/h). Der Wert wird mit Lieferungen und Tank-Ablesungen automatisch nachgezogen."}):"")+
+      (!kwhT?`<div class="hz-pw">${field(p+"power_kw","Feuerungsleistung (kW, optional)","num",{min:0,max:5000,step:.1,hint:"Typenschild: z. B. 22–27 kW beim Ölkessel. Der Knopf rechnet daraus den Durchsatz."})}<button type="button" class="ghost" data-hspw="${i}">Durchsatz aus Leistung berechnen</button></div>`:"")+
+      (s.type==="pellet"&&(run.kind==="power"||run.kind==="state")?`<div class="hz-lv"><b>Leistungsstufen</b><div class="sub">Pelletöfen verbrauchen je Stufe unterschiedlich viel. Nenne die Entität, die die aktuelle Stufe (1 bis ${s.levels&&s.levels.steps||5}) liefert; SOLASI rechnet linear zwischen Minimum und Maximum. Ohne Entität zählt der Durchsatz oben.</div>`+
+        field(p+"levels.entity","Stufe (Entität)","text",{list:"all",ph:"number.… / sensor.… / select.…"})+
+        field(p+"levels.min",`Stufe 1 (${T.u}/h)`,"num",{min:0,max:50,step:.05})+field(p+"levels.max","Höchste Stufe ("+T.u+"/h)","num",{min:0,max:50,step:.05})+field(p+"levels.steps","Anzahl Stufen","num",{min:2,max:12,step:1})+`</div>`:""),{closed:!run.kind&&!!i}),
+    fs("Zähler (optional, hat Vorrang)",
+      field(p+"meter.entity","Zähler-Entität","text",{list:"sensor",ph:"sensor.… (m³, kWh oder Liter, steigend)"})+
+      field(p+"meter.factor","Faktor zur Einheit "+T.u,"num",{min:.0001,max:10000,step:"any",adv:true}),{closed:true}),
+    fs("Energie und Kosten",
+      field(p+"kwh",`Energie je ${T.u} (kWh)`,"num",{min:.01,max:50,step:.01,hint:T.u==="l"?"Heizöl EL: etwa 9,96 kWh je Liter.":T.u==="m³"?"Gas: Brennwert laut Abrechnung, etwa 10–11 kWh je m³.":""})+
+      `<div class="sub" style="margin-top:6px">Preis: siehe <b>Brennstoffpreise</b> weiter unten.</div>`,{closed:true})];
+  if(T.tank)rows.push(fs("Tanks",(s.tanks||[]).map((t,j)=>`<div class="hz-row">${field(p+`tanks.${j}.name`,"Name","text")}${field(p+`tanks.${j}.capacity`,"Inhalt (l)","num",{min:50,max:50000,step:50})}<button type="button" class="ghost" data-hstrm="${i}.${j}" aria-label="Tank entfernen">✕</button></div>`).join("")+
+    ((s.tanks||[]).length<4?`<button type="button" class="ghost" data-hstadd="${i}" style="margin-top:8px">＋ Tank</button>`:""),{closed:true}));
+  rows.push(fs("Temperaturen anzeigen (optional)",field(p+"temps.boiler","Kessel","text",{list:"sensor"})+field(p+"temps.flow","Vorlauf","text",{list:"sensor"})+field(p+"temps.ret","Rücklauf","text",{list:"sensor"})+field(p+"temps.dhw","Warmwasser","text",{list:"sensor"}),{closed:true}));
+  return `<div class="hs-src">${rows.join("")}</div>`;
+}
+
+const HP_DEF={oil:1.0,gas:0.12,pellet:0.35,pump:0.3,district:0.12,electric:0.3};
+function priceCard(){
+  const h=heatCfg(),types=[...new Set(h.sources.map(s=>s.type))];
+  if(!types.length)return `<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Brennstoffpreise</h2><div class="sub">Lege oben einen Erzeuger an, dann kannst du hier die Preise führen.</div></div>`;
+  const info=f=>((fuelView&&fuelView.prices)||[]).find(x=>x.fuel===f);
+  return `<div class="card" id="hp-card" style="margin-top:12px"><h2 style="margin:0 0 6px">Brennstoffpreise</h2>
+    <div class="sub">Eine Liste für alles, was du verheizt. Jeder Eintrag gilt <b>ab seinem Datum</b>, damit alte Monate zum damaligen Preis gerechnet werden. Der jeweils jüngste Preis gewinnt – ob aus einer Lieferung, der Liste oder der Live-Quelle.</div>
+    ${types.map(f=>{
+      const T=HSRC[f],pi=info(f),ix=h.prices.map((p,i)=>[p,i]).filter(x=>x[0].fuel===f),si=h.price_src.findIndex(x=>x.fuel===f);
+      return `<div class="hz-sh" style="margin-top:14px"><b>${esc(T.n)}</b><span class="sub">${pi&&pi.now?`gilt jetzt ${fmtN(pi.now,3)} €/${esc(T.u)} · ${esc(pi.origin)}${pi.since?" seit "+dm(pi.since):""}`:"noch kein Preis"}</span></div>
+      ${ix.map(([p,i])=>`<div class="hz-row">${field(`heat.prices.${i}.price`,`Preis (€ je ${T.u})`,"num",{min:0,max:100,step:.001})}${field(`heat.prices.${i}.from`,"gültig ab","date")}<button type="button" class="ghost" data-hprm="${i}" aria-label="Preis entfernen">✕</button></div>`).join("")}
+      <div class="hz-sugg"><button type="button" class="ghost" data-hpadd="${f}">＋ Preis ab Datum</button>${si<0?`<button type="button" class="ghost" data-hpsadd="${f}">＋ Live-Preis aus Home Assistant</button>`:""}</div>
+      ${si>=0?`<div class="hz-row">${field(`heat.price_src.${si}.entity`,"Preis-Entität (Portal, REST-Sensor …)","text",{list:"sensor",ph:"sensor.…"})}${field(`heat.price_src.${si}.factor`,"Faktor zu € je "+T.u,"num",{min:.0001,max:10000,step:"any",hint:"Liefert das Portal z. B. € je 100 l, ist der Faktor 0,01."})}<button type="button" class="ghost" data-hpsrm="${si}" aria-label="Live-Preis entfernen">✕</button></div>${pi&&pi.live!=null?`<div class="sub">Aktueller Live-Wert: ${fmtN(pi.live,3)} €/${esc(T.u)}. SOLASI merkt sich ihn je Tag.</div>`:""}`:""}`;}).join("")}</div>`;
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-hpadd],[data-hprm],[data-hpsadd],[data-hpsrm],[data-hspw]");if(!a||!cfg)return;const h=heatCfg();
+  if(a.dataset.hpadd){const pi=((fuelView&&fuelView.prices)||[]).find(x=>x.fuel===a.dataset.hpadd);h.prices.push({fuel:a.dataset.hpadd,price:pi&&pi.now||HP_DEF[a.dataset.hpadd]||1,from:todayStr()});}
+  else if(a.dataset.hprm!=null)h.prices.splice(+a.dataset.hprm,1);
+  else if(a.dataset.hpsadd)h.price_src.push({fuel:a.dataset.hpsadd,entity:"",factor:1});
+  else if(a.dataset.hpsrm!=null)h.price_src.splice(+a.dataset.hpsrm,1);
+  else if(a.dataset.hspw!=null){const s=h.sources[+a.dataset.hspw];if(s&&s.power_kw>0&&s.kwh>0){s.rate=Math.round(s.power_kw/s.kwh*100)/100;toast(`Durchsatz: ${fmtN(s.rate,2)} ${HSRC[s.type].u}/h`);}else{toast("Erst Feuerungsleistung eintragen");return;}}
+  markDirty();renderHeatSet();
+});
+function srcCard(){
+  const h=heatCfg();
+  return `<div class="card" style="margin-top:12px"><h2 style="margin:0 0 6px">Wärmeerzeuger</h2>
+    <div class="sub">Öl, Gas, Wärmepumpe oder mehrere zugleich. SOLASI zählt den Verbrauch aus der besten Quelle: Zähler, Leistung, Laufzeit oder – ganz ohne Technik – aus deinen Lieferungen und dem Wetter. Der Erzeuger wird nur beobachtet, nie geschaltet.</div>
+    ${h.sources.map((s,i)=>srcForm(i,s)).join("")}
+    <div class="hz-sugg">${h.sources.length<4?Object.entries(HSRC).map(([k,v])=>`<button type="button" class="ghost" data-hsadd="${k}">＋ ${v.n}</button>`).join(""):`<span class="sub">Höchstens 4 Erzeuger.</span>`}</div></div>`;
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-hsadd],[data-hsrm],[data-hstadd],[data-hstrm]");if(!a||!cfg)return;const h=heatCfg();
+  if(a.dataset.hsadd){h.sources.push(srcDefaults(a.dataset.hsadd));}
+  else if(a.dataset.hsrm!=null){h.sources.splice(+a.dataset.hsrm,1);}
+  else if(a.dataset.hstadd!=null){const s=h.sources[+a.dataset.hstadd];s.tanks.push({name:"Tank "+(s.tanks.length+1),capacity:1000});}
+  else if(a.dataset.hstrm!=null){const [i,j]=a.dataset.hstrm.split(".").map(Number);h.sources[i].tanks.splice(j,1);}
+  markDirty();renderHeatSet();renderNav();
+});
+
 // ---- Laden aus dem Netz ----
 const chgF={target:80,power_w:0,units:[],order:"",hours:12,nodis:true,hold:"none",holdAt:"08:00",init:false};
 let chgEst=null,chgTimer=null,chgBusy="";
@@ -2687,14 +3636,18 @@ function renderLocks(){
     ${us.map(u=>{const l=lk[u.name];return `<div class="phfeed"><div><b>${esc(u.name)}</b><div>${l?`🔒 gesperrt${l.until?" bis "+esc(fmt(l.until)):" bis zur Freigabe"}`:"gibt normal ab"}</div></div>
       ${l?`<button type="button" class="ghost" data-lk="${esc(u.name)}" data-on="0">Freigeben</button>`:`<span><input type="time" data-lkt="${esc(u.name)}" aria-label="Sperren bis Uhrzeit (leer = bis zur Freigabe)" style="width:100px"> <button type="button" class="primary" data-lk="${esc(u.name)}" data-on="1">Sperren</button></span>`}</div>`;}).join("")||`<div class="sub">Keine Speicher eingerichtet.</div>`}`;
 }
+function chgEstHtml(){
+  const e=chgEst;
+  if(!e)return "Noch keine Speicherdaten.";
+  if(e.kwh<=0)return "Alle gewählten Speicher sind schon über dem Ziel.";
+  return `Fehlen etwa <b>${e.kwh} kWh</b>`+(e.hours!=null?`, bei ${e.power_w} W dauert das ungefähr <b>${e.hours<1?Math.round(e.hours*60)+" Minuten":e.hours.toFixed(1).replace(".",",")+" Stunden"}</b>`:"")+`.`;
+}
 function chgEstimate(){
   clearTimeout(chgTimer);chgTimer=setTimeout(async()=>{
-    const el=$("#chg_est");if(!el)return;
+    const el=$("#chg_est")||$("#st_est");if(!el)return;
     try{const j=await (await fetch("api/charge/estimate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(chgBody())})).json();chgEst=j.estimate;}catch(e){chgEst=null;}
-    const e=chgEst,el2=$("#chg_est");if(!el2)return;
-    if(!e){el2.textContent="Noch keine Speicherdaten.";return;}
-    if(e.kwh<=0){el2.textContent="Alle gewählten Speicher sind schon über dem Ziel.";return;}
-    el2.innerHTML=`Fehlen etwa <b>${e.kwh} kWh</b>`+(e.hours!=null?`, bei ${e.power_w} W dauert das ungefähr <b>${e.hours<1?Math.round(e.hours*60)+" Minuten":e.hours.toFixed(1).replace(".",",")+" Stunden"}</b>`:"")+`.`;
+    const el2=$("#chg_est")||$("#st_est");if(!el2)return;
+    el2.innerHTML=chgEstHtml();
   },250);
 }
 document.addEventListener("change",e=>{
@@ -2727,6 +3680,200 @@ document.addEventListener("click",async e=>{
     if(lastStatus&&lastStatus.charge){lastStatus.charge.active=false;lastStatus.charge.job=null;}renderChargeLive();if(lastStatus)renderBadges(lastStatus);}
 });
 function openCharge(){renderCharge();}
+
+// ---------- 2.7: Steuern ----------
+const STEER_DUR=[["1","1 h"],["4","4 h"],["tomorrow","bis morgen früh"],["free","bis Freigabe"]];
+let steerBusyUntil=0,steerDur=null,steerLim={};
+const steerBusy=()=>{steerBusyUntil=Date.now()+2500};
+const hhmm=t=>new Date(t*1000).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const opMode=s=>!s.enabled?"off":s.dry_run?"test":"live";
+async function setOp(m){
+  if(!cfg)return;
+  if(m==="live"&&!confirm("Regelung im LIVE-Betrieb starten? Die Speicher werden dann tatsächlich gesteuert."))return;
+  if(m==="off")set("enabled",false);else{set("enabled",true);set("dry_run",m==="test");}
+  await save();renderForms();
+  if(lastStatus){lastStatus.enabled=cfg.enabled;lastStatus.dry_run=cfg.dry_run;renderBadges(lastStatus);renderStatus(lastStatus);}
+}
+async function lockUnit(name,on,dur){
+  const b={unit:name,on};
+  if(on){if(dur==="1"||dur==="4")b.hours=+dur;else if(dur==="tomorrow")b.until="07:00";}
+  try{const j=await (await fetch("api/locks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).json();
+    if(j.ok){lastStatus=Object.assign({},lastStatus||{},{locks:j.locks});steerDur=null;renderBadges(lastStatus);renderLocks();if(curPage==="steer")renderSteer(lastStatus,true);toast(on?`${name}: Entladen gesperrt`:`${name}: freigegeben`);}
+    else toast(j.error||"Fehlgeschlagen");}catch(x){toast("Keine Verbindung");}
+}
+async function gridCharge(names){
+  const body=Object.assign(chgBody(),{units:names||[]});
+  try{const j=await (await fetch("api/charge/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})).json();
+    if(!j.ok){toast(j.error||"Konnte nicht starten");return;}
+    lastStatus=Object.assign({},lastStatus||{},{charge:j});renderBadges(lastStatus);if(curPage==="steer")renderSteer(lastStatus,true);toast("Netz-Laden gestartet");
+  }catch(x){toast("Keine Verbindung");}
+}
+async function stopGridCharge(){
+  try{await fetch("api/charge/stop",{method:"POST"});}catch(x){}
+  if(lastStatus&&lastStatus.charge){lastStatus.charge.active=false;lastStatus.charge.job=null;}
+  if(lastStatus){renderBadges(lastStatus);if(curPage==="steer")renderSteer(lastStatus,true);}toast("Netz-Laden beendet");
+}
+async function togglePause(name){
+  const i=cfg.units.findIndex(u=>u.name===name);if(i<0)return;
+  set(`units.${i}.state`,cfg.units[i].state==="maint"?"active":"maint");
+  await save();renderForms();if(lastStatus&&curPage==="steer")renderSteer(lastStatus,true);
+}
+function applyLimit(ci,key,v){
+  const c=cfg.units[ci];if(!c)return;v=+v;
+  if(key==="min_soc"){const mx=c.max_soc??cfg.soc.max;v=Math.min(v,mx-1);}
+  if(key==="max_soc"){const mn=c.min_soc??cfg.soc.min;v=Math.max(v,mn+1);}
+  set(`units.${ci}.${key}`,v);
+  later("steersave",async()=>{await save();if(curPage==="steer"&&lastStatus)renderSteer(lastStatus,true);},700);
+}
+function steerSlider(ci,key,label,val,min,max,step,unit){
+  return `<label class="srow"><span>${label}</span><b>${val} ${unit}</b><input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-sl="${key}" data-ci="${ci}" data-unit="${unit}" aria-label="${label}"></label>`;
+}
+function steerUnit(u,s){
+  const ci=cfg.units.findIndex(c=>c.name===u.name),c=cfg.units[ci]||{};
+  const lk=(s.locks||{})[u.name],ch=s.charge&&s.charge.active&&s.charge.job;
+  const chOn=ch&&(!(ch.units||[]).length||ch.units.includes(u.name));
+  const soc=u.soc<0?null:u.soc,paused=c.state==="maint"||u.paused;
+  const mn=c.min_soc??cfg.soc.min,mx=c.max_soc??cfg.soc.max,md=c.max_dis||0,mc=c.max_chg||0;
+  const dirTxt=d=>({discharge:"gibt ab",charge:"lädt",idle:"ruht",standby:"ruht"})[String(d||"").toLowerCase()]||"";
+  const open=steerLim[u.name]?" open":"";
+  return `<div class="card su" data-su="${esc(u.name)}"><div class="suh"><div class="bat">${battery(soc)}</div>
+    <div><b>${esc(u.name)}</b><div class="sub">${soc==null?"":soc+" %"+(u.kwh!=null?` · ${u.kwh.toLocaleString("de-DE",{maximumFractionDigits:1})} kWh`:"")+" · "}${u.real} W ${esc(dirTxt(u.dir))}</div></div>
+    <span class="suw">${paused?'<span class="tag warn">Pause</span>':lk?'<span class="tag warn">gesperrt</span>':chOn?'<span class="tag ok">lädt aus Netz</span>':u.available?'<span class="tag ok">bereit</span>':'<span class="tag warn">nicht verfügbar</span>'}</span></div>
+    <div class="sq" role="group" aria-label="Schnellaktionen ${esc(u.name)}">
+      <button type="button" class="qk${lk?" on":""}" data-sk="lock" data-u="${esc(u.name)}" aria-pressed="${!!lk}">🔒 ${lk?"Freigeben":"Entladen sperren"}</button>
+      <button type="button" class="qk${chOn?" on":""}" data-sk="grid" data-u="${esc(u.name)}" aria-pressed="${!!chOn}">🔌 ${chOn?"Laden beenden":"Aus Netz laden"}</button>
+      <button type="button" class="qk${paused?" on":""}" data-sk="pause" data-u="${esc(u.name)}" aria-pressed="${!!paused}">⏸ ${paused?"Fortsetzen":"Pause"}</button></div>
+    ${steerDur===u.name&&!lk?`<div class="sdur"><span class="sub">Sperren für:</span>${STEER_DUR.map(([d,l])=>`<button type="button" class="chipb" data-dur="${d}" data-u="${esc(u.name)}">${l}</button>`).join("")}</div>`:""}
+    ${lk?`<div class="sub" style="margin-top:6px">🔒 ${lk.until?"bis "+esc(hhmm(lk.until)):"bis zur Freigabe"} – nur was die Module liefern, geht ins Haus.</div>`:""}
+    <details class="slim" data-slim="${esc(u.name)}"${open}><summary>Grenzen</summary>
+      ${ci>=0?steerSlider(ci,"min_soc","Entladegrenze (Mindest-Ladestand)",Math.round(mn),0,100,1,"%")+steerSlider(ci,"max_soc","Ladegrenze (Höchst-Ladestand)",Math.round(mx),0,100,1,"%")+
+        steerSlider(ci,"max_dis","Max. Entladeleistung",md,0,Math.max(3600,md),10,"W")+(c.max_chg!=null?steerSlider(ci,"max_chg","Max. Ladeleistung",mc,0,Math.max(3600,mc),10,"W"):""):'<div class="sub">Speicher nicht in der Konfiguration.</div>'}
+      <div class="sub" style="margin-top:6px">Wird sofort gespeichert. Alle weiteren Werte unter <a href="#" data-p="units">Einrichtung → Speicher</a>.</div></details></div>`;
+}
+function steerEingriffe(s){
+  const chips=[],lk=s.locks||{};
+  Object.keys(lk).forEach(n=>chips.push(`<span class="chip lock">🔒 ${esc(n)} ${lk[n].until?"bis "+esc(hhmm(lk[n].until)):"bis Freigabe"}<button type="button" data-unlock="${esc(n)}" aria-label="${esc(n)} freigeben">✕</button></span>`));
+  const ch=s.charge&&s.charge.active&&s.charge.job;
+  if(ch)chips.push(`<span class="chip chg">🔌 Laden bis ${ch.target} %<button type="button" data-stopchg="1" aria-label="Netz-Laden beenden">✕</button></span>`);
+  const fz=s.phases&&s.phases.fuse;
+  if(fz&&fz.warn)chips.push(`<a class="chip warn" href="#" data-p="phases">⚠ Phase ${esc(fz.phase)} bei ${fz.pct} % der Sicherung</a>`);
+  (s.units||[]).filter(u=>u.paused).forEach(u=>chips.push(`<span class="chip">⏸ ${esc(u.name)} pausiert</span>`));
+  if(s.blocked_w)chips.push(`<span class="chip">Entladung gesperrt für ${s.blocked_w} W</span>`);
+  return `<div class="card"><h2>Laufende Eingriffe</h2>${chips.length?`<div class="chips">${chips.join("")}</div>`:'<div class="sub">Keine – SOLASI regelt automatisch.</div>'}</div>`;
+}
+function steerCharge(s){
+  const ch=s.charge&&s.charge.active&&s.charge.job;
+  if(ch){const e=s.charge.estimate||{};
+    return `<div class="card"><h2>Netz-Laden <a data-p="charge">Mehr</a></h2><div><b>Laden bis ${ch.target} %</b></div>
+      <div class="sub">${e.kwh!=null?`Noch etwa ${e.kwh} kWh${e.hours!=null?` – ungefähr ${e.hours<1?Math.round(e.hours*60)+" Minuten":e.hours.toFixed(1).replace(".",",")+" Stunden"}`:""}.`:"Läuft …"}</div>
+      <div style="margin-top:10px"><button type="button" class="ghost" data-stopchg="1">Beenden</button></div></div>`;}
+  return `<div class="card"><h2>Netz-Laden <a data-p="charge">Mehr</a></h2>
+    <label class="srow"><span>Ziel</span><b>${chgF.target} %</b><input type="range" min="10" max="100" step="5" value="${chgF.target}" data-chgtarget="1" aria-label="Ziel-Ladestand"></label>
+    <div class="sub" id="st_est">${chgEst?chgEstHtml():"–"}</div>
+    <div style="margin-top:10px"><button type="button" class="primary" data-sk="gridall">🔌 Alle laden</button></div></div>`;
+}
+function renderSteer(s,force){
+  const el=$("#p-steer");if(!el||!cfg)return;
+  if(!force&&Date.now()<steerBusyUntil)return;
+  if(!s||!s.units){patchEl(el,bannersHtml(s||{})+`<div class="card">Noch keine Daten. Bitte Zähler und Speicher einrichten.</div>`);return;}
+  const [hl,sub]=headline(s),m=opMode(s),stopped=s.safety&&s.safety.state==="stopped";
+  const seg=[["off","Aus"],["test","Test"],["live","Live"]].map(([k,l])=>`<button type="button" data-op="${k}" aria-pressed="${m===k}" class="${m===k?"a":""}">${l}</button>`).join("");
+  const html=`<div class="st-banners">${bannersHtml(s)}</div>
+    <div class="card st-bar"><div><b>Betrieb</b><div class="sub">${m==="off"?"SOLASI beobachtet nur":m==="test"?"SOLASI rechnet, sendet aber nichts":"SOLASI steuert die Speicher"}</div></div>
+      <span class="seg2" role="group" aria-label="Betriebszustand">${seg}</span>
+      <button type="button" class="kill${stopped?" resume":""}" onclick="killOrResume()">${stopped?"▶ Fortsetzen":"⛔ Not-Aus"}</button></div>
+    ${isClassic()?"":modesHtml(s)}
+    ${heroHtml(s,hl,sub)}
+    <div class="cols st-cols"><div class="stack">${(s.units||[]).map(u=>steerUnit(u,s)).join("")}</div>
+      <div class="stack">${steerEingriffe(s)}${steerCharge(s)}</div></div>`;
+  if(patchEl(el,html)&&Date.now()-(renderSteer.t||0)>10000){renderSteer.t=Date.now();chgEstimate();}
+}
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t.closest||!t.closest("#p-steer"))return;
+  steerBusy();
+  if(t.dataset.sl){const b=t.parentElement.querySelector("b");if(b)b.textContent=t.value+" "+t.dataset.unit;}
+  if(t.dataset.chgtarget){const b=t.parentElement.querySelector("b");if(b)b.textContent=t.value+" %";chgF.target=+t.value;chgEstimate();}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t.closest||!t.closest("#p-steer"))return;
+  if(t.dataset.sl){applyLimit(+t.dataset.ci,t.dataset.sl,t.value);steerBusy();}
+});
+document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#p-steer input[type=range]"))steerBusy();});
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.slim)steerLim[d.dataset.slim]=d.open;},true);
+document.addEventListener("click",e=>{
+  const t=e.target;if(!t.closest)return;
+  const op=t.closest("[data-op]");if(op&&op.closest("#p-steer")){setOp(op.dataset.op);return;}
+  const sk=t.closest("[data-sk]");
+  if(sk){const n=sk.dataset.u,lk=((lastStatus||{}).locks||{})[n];
+    if(sk.dataset.sk==="lock"){if(lk)lockUnit(n,false);else{steerDur=steerDur===n?null:n;renderSteer(lastStatus,true);}}
+    else if(sk.dataset.sk==="grid"){const ch=lastStatus&&lastStatus.charge&&lastStatus.charge.active;if(ch)stopGridCharge();else gridCharge([n]);}
+    else if(sk.dataset.sk==="pause")togglePause(n);
+    else if(sk.dataset.sk==="gridall")gridCharge([]);
+    return;}
+  const du=t.closest("[data-dur]");if(du){lockUnit(du.dataset.u,true,du.dataset.dur);return;}
+  const ul=t.closest("[data-unlock]");if(ul){lockUnit(ul.dataset.unlock,false);return;}
+  if(t.closest("[data-stopchg]")){stopGridCharge();return;}
+});
+
+// ---------- 2.7: Kommandopalette (Strg/Cmd+K) ----------
+const SET_IDX=[["Max. Ladeleistung","leistung laden watt speicher","units"],["Max. Entladeleistung","leistung entladen watt speicher","units"],
+  ["Mindest-Ladestand (Entladegrenze)","soc grenze minimum akku","units"],["Höchst-Ladestand (Ladegrenze)","soc grenze maximum voll akku","units"],
+  ["Kapazität des Speichers","kwh größe speicher","units"],["Entitäten des Speichers","verbindung sensor entität number select","units"],
+  ["Netzzähler","zähler grid shelly bitshake netzleistung","units"],["Abregelung bei vollem Speicher","curtail strict","units"],
+  ["Hauptsicherung & Phasen","sicherung ampere phase l1 l2 l3","phases"],["Zähler & Wasser / Leck","wasser leck zähler gas strom","meters"],
+  ["Solar zuerst / Aufteilung","solar vorrang aufteilung split sequenziell ladestand funktionen","control"],["Eco-Modus & Grundlast","eco nacht grundlast","control"],
+  ["Umladen zwischen Speichern","cross charge umladen","control"],["Sicherheit & Failsafe","failsafe notaus sicherheit","extras"],
+  ["Meldungen & Wochenbericht","benachrichtigung bericht notify push","extras"],["Startseite & Darstellung","design dunkel hell dichte startseite classic","look"],
+  ["Ziele & Verhalten (Regler)","reserve genauigkeit schonen modus","goals"],["Überschuss-Steuerung","verbraucher wallbox überschuss","surplus"]];
+let palSel=0,palList=[];
+function palItems(){
+  const s=lastStatus||{},it=[],us=((cfg&&cfg.units)||[]).filter(u=>u.name&&u.state!=="off"),lk=s.locks||{};
+  const A=(t,k,fn,ico,pop)=>it.push({t,k:k||"",fn,ico,pop,act:1});
+  us.forEach(u=>{
+    if(lk[u.name])A(`Entladen freigeben: ${u.name}`,"sperre entsperren freigeben",()=>lockUnit(u.name,false),"🔓",1);
+    else STEER_DUR.forEach(([d,l])=>A(`Entladen sperren: ${u.name} · ${l}`,"sperre sperren halten lock",()=>lockUnit(u.name,true,d),"🔒",d==="4"));
+    A(u.state==="maint"?`Pause beenden: ${u.name}`:`Pause: ${u.name}`,"pause wartung",()=>togglePause(u.name),"⏸");
+    if(modOn("charge"))A(`Aus dem Netz laden: ${u.name}`,"netz laden aufladen",()=>gridCharge([u.name]),"🔌");
+  });
+  if(modOn("charge"))A("Aus dem Netz laden: alle Speicher","netz laden aufladen",()=>gridCharge([]),"🔌",1);
+  if(s.charge&&s.charge.active)A("Netz-Laden beenden","netz laden stoppen",stopGridCharge,"🛑",1);
+  ((goalsData&&goalsData.modes)||[]).forEach(m=>A(`Modus: ${m.name}`,"modus "+(m.text||""),()=>activateMode(m.id),m.icon||"🎯",1));
+  [["off","Aus (nur beobachten)"],["test","Test (rechnen, nichts senden)"],["live","Live (steuern)"]].forEach(([k,l])=>A(`Betrieb: ${l}`,"betrieb regelung testmodus live aus",()=>setOp(k),k==="live"?"🟢":k==="test"?"🧪":"⏸",1));
+  const stopped=s.safety&&s.safety.state==="stopped";
+  A(stopped?"SOLASI fortsetzen":"Not-Aus: SOLASI stoppen","stop kill notaus halt",killOrResume,"⛔",1);
+  if(modOn("heat")&&heatView){A("Heizung: Abwesend (alle Räume absenken)","heizung wärme abwesend absenken",()=>heatScene("away"),"🏃");A("Heizung: Komfort (alle Räume)","heizung wärme komfort",()=>heatScene("comfort"),"🛋️");A("Heizung: Automatik (Zeitplan)","heizung wärme automatik zeitplan",()=>heatScene("auto"),"🔥",1);A("Heizung: Nacht (alle Räume)","heizung wärme nacht absenken",()=>heatScene("night"),"🌙");
+    (heatView.rooms||[]).forEach(r=>A(`Heizung: Boost ${r.name}`,"heizung wärme boost "+r.name,()=>heatMode(r.id,"boost"),"♨️"));}
+  GROUPS.forEach(g=>g[2].forEach(([id,l])=>{if(id==="tile"||!pageOn(id)||!document.getElementById("p-"+id))return;it.push({t:`Gehe zu: ${g[1]===l?l:g[1]+" → "+l}`,k:"seite öffnen "+(TITLES[id]||""),fn:()=>showPage(id),ico:"➜",pop:id==="status"});}));
+  SET_IDX.forEach(([t,k,pg])=>it.push({t:`Einstellung: ${t}`,k,fn:()=>showPage(pg),ico:"⚙️"}));
+  return it;
+}
+function palFilter(q){
+  const all=palItems(),tk=q.toLowerCase().split(/\s+/).filter(Boolean);
+  if(!tk.length)return all.filter(x=>x.pop).slice(0,14);
+  return all.map(x=>{const h=(x.t+" "+x.k).toLowerCase(),tt=x.t.toLowerCase();let sc=0;
+    for(const w of tk){const i=h.indexOf(w);if(i<0)return null;sc+=(tt.indexOf(w)>=0?tt.indexOf(w):100+i);}
+    return {x,sc:sc+(x.act?0:5)};}).filter(Boolean).sort((a,b)=>a.sc-b.sc).slice(0,30).map(o=>o.x);
+}
+function palRender(){
+  const q=$("#palq").value;palList=palFilter(q);if(palSel>=palList.length)palSel=0;
+  $("#pall").innerHTML=palList.length?palList.map((x,i)=>`<button type="button" role="option" class="pali${i===palSel?" sel":""}" data-pi="${i}" aria-selected="${i===palSel}"><span class="pic">${x.ico}</span><span>${esc(x.t)}</span></button>`).join(""):`<div class="sub" style="padding:14px">Nichts gefunden.</div>`;
+  const se=$("#pall .sel");if(se&&se.scrollIntoView)se.scrollIntoView({block:"nearest"});
+}
+function openPal(){if(!cfg)return;const p=$("#pal");p.hidden=false;$("#palq").value="";palSel=0;palRender();$("#palq").focus();}
+function closePal(){$("#pal").hidden=true;}
+function palRun(i){const x=palList[i];if(!x)return;closePal();x.fn();}
+$("#palbtn").addEventListener("click",openPal);
+$("#palq").addEventListener("input",()=>{palSel=0;palRender();});
+$("#pall").addEventListener("click",e=>{const b=e.target.closest("[data-pi]");if(b)palRun(+b.dataset.pi);});
+$("#pal").addEventListener("click",e=>{if(e.target.id==="pal")closePal();});
+document.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#pal").hidden?openPal():closePal();return;}
+  if($("#pal").hidden)return;
+  if(e.key==="Escape"){e.preventDefault();closePal();}
+  else if(e.key==="ArrowDown"){e.preventDefault();palSel=Math.min(palSel+1,palList.length-1);palRender();}
+  else if(e.key==="ArrowUp"){e.preventDefault();palSel=Math.max(palSel-1,0);palRender();}
+  else if(e.key==="Enter"){e.preventDefault();palRun(palSel);}
+});
 
 
 // ---- Update (lokal einspielen) ----

@@ -20,12 +20,13 @@ You make all settings in the SOLASI interface (sidebar in Home Assistant); you d
 7. [Safety and emergency stop](#safety-and-emergency-stop)
 8. [Notifications](#notifications)
 9. [Evaluation: Statistics and Replay](#evaluation-statistics-and-replay)
-10. [Self-test and energy balance](#self-test-and-energy-balance)
-11. [Dashboard card](#dashboard-card)
-12. [Fixed entities and Energy dashboard (MQTT)](#permanent-entities-and-energy-dashboard-mqtt)
-13. [Backing up your settings](#backing-up-the-settings)
-14. [FAQ and troubleshooting](#faq-and-troubleshooting)
-15. [Privacy and liability](#privacy-and-liability)
+10. [Heating](#heating), [Choosing features](#choosing-features)
+11. [Self-test and energy balance](#self-test-and-energy-balance)
+12. [Dashboard card](#dashboard-card)
+13. [Fixed entities and Energy dashboard (MQTT)](#permanent-entities-and-energy-dashboard-mqtt)
+14. [Backing up your settings](#backing-up-the-settings)
+15. [FAQ and troubleshooting](#faq-and-troubleshooting)
+16. [Privacy and liability](#privacy-and-liability)
 
 ## Prerequisites
 
@@ -62,11 +63,17 @@ The sidebar is on the left; on a phone there is a bar at the bottom (the rest is
 
 | Area | Content |
 |---|---|
-| **Betrieb** (Operation) | *Übersicht* (Overview: key figures, meter, energy flow, storage, surplus, log), *Speicher* (Storage), *Überschuss* (Surplus), *Zähler* (Meter) |
-| **Auswertung** (Evaluation) | *Statistik* (Statistics) and *Replay* |
-| **System** | *Selbsttest* (Self-test), *Protokoll* (Log), *Dashboard-Karte* (Dashboard card), *Entitäten (MQTT)* (Entities (MQTT)) |
-| **Einrichtung** (Setup) | Set up meter and storage, also as a wizard on first start |
-| **Einstellungen** (Settings) | *Regelung* (Control), *Sicherheit & Meldungen* (Safety & Notifications), *Darstellung* (Appearance) |
+| **Steuern** (Control) | The control centre: operation *Aus / Test / Live* (off / test / live), modes, energy flow, per storage quick actions (*Lock discharge*, *Charge from grid*, *Pause*) and expandable *Grenzen* (limits), grid charging and "running interventions". Sub-page *Netz-Laden & Sperre* with all options |
+| **Fluss** (Flow) | Key figures, meters, energy flow, trend, storages, surplus, log (the former overview, blocks can be rearranged) |
+| **Verlauf** (History) | *Statistik* (incl. daily curve and water) and *Was-wäre-wenn* (what-if / replay) |
+| **Geräte** (Devices) | *Stromfresser* (power hogs) |
+| **Automatik** | Schedules and if-then rules |
+| **Einrichtung** (Setup) | Overview, storage, meters, phases, surplus, goals, control, safety & notifications, appearance, wizard, accounts |
+| **System** | Health (self-test), log, dashboard card, entities (MQTT), update (expert mode) |
+
+**Search and commands (Ctrl+K / Cmd+K):** Opens a search for actions and settings. "sperren 4" locks a storage's discharge for 4 hours, "live" switches the operation, "sicherung" jumps to the main fuse. Select with ↑ ↓, Enter runs, Esc closes. The search icon in the header opens it too (also on a phone).
+
+**Setting up a storage:** *Wichtige Einstellungen* (key settings: name, minimum and maximum state of charge, power limits, capacity) are on top. Below, *Verbindung & Entitäten*, *Messwerte*, *Grenzen im Speicher* and *Umladen & Abregelung* are collapsible sections with a status ("alles erkannt" = all recognised, "n entities unknown"). A section opens by itself when something is missing. The classic view (*Darstellung*) brings the old menus back.
 
 The header shows connection and mode (**Live**, **Testmodus** (test mode), **Beobachten** (Observing) or **Gestoppt** (Stopped)) and contains the switches **Regelung** (Control) and **Testmodus** as well as the **Not-Aus** (emergency stop), which asks for confirmation before triggering.
 A notice bar appears when something needs attention. Under *Einstellungen → Darstellung* (Settings → Appearance) you choose the start page and density; both apply only to the respective device.
@@ -148,12 +155,14 @@ Each function can be switched on and off individually.
 | **Strenge Nulleinspeisung bei vollem Speicher** (Strict zero feed-in when storage is full) | A full storage is set to "Entladen" (discharge) so that the solar power is throttled instead of going into the grid. Whether the storage implements this depends on its firmware. The self-test observes it |
 | **Externe Steuerung automatisch einschalten** (Switch on external control automatically) | As soon as SOLASI controls live, it sets the storage's operating mode to external control (`third_party_control` for Anker): at start, after "Fortsetzen" (Resume), and when the mode is changed from outside. The Not-Aus is used to hand it back |
 | **PV direkt ins Haus geben, auch bei leerem Speicher** (Pass PV directly to the house, even when the storage is empty) | If the state of charge is below the minimum, the storage may still deliver as much as its modules are currently producing. The battery is not discharged in the process. Needs the PV sensor |
+| **Solar zuerst** (Solar first) | If a storage currently has enough sun for the house demand, it covers it with its modules and gives nothing from its battery, which keeps charging. Only the rest is drawn from the batteries by the chosen split (e.g. "by state of charge"). Needs the PV sensor per storage. On by default |
 | **Failsafe** | If the meter fails, the storages go to 0 W. If power is still flowing although 0 W is intended, 0 W is sent again |
 
 ### Limits and battery
 - **Gesamtlimit Entladung / Laden** (Total limit discharge / charge)**:** The default is a cautious 800 W for output. Adjust it to your system and the requirements of your grid operator.
 - **Nicht entladen unter / Nicht laden über** (Do not discharge below / Do not charge above)**:** State-of-charge limits (default 15 % and 99 %). A hysteresis prevents switching back and forth at the limit.
 - **Eco-Modus ab mittlerem Ladestand** (Eco mode from average state of charge) (default 35 %) and **Eco-Entladeleistung** (Eco discharge power) (150 W) determine when and how strongly Eco brakes.
+- **Empty units:** At the discharge limit a unit counts as "empty, solar only" and passes only its current solar power to the house (peak of the last 60 seconds or provably delivered output). Only "Wiedereinstieg" (restart) points above the limit (default 5) does it discharge from the battery again. The overview then shows "Nur Solar" (solar only).
 - **Learning the base load:** With "Eco-Leistung aus gelernter Grundlast" (Eco power from learned base load), SOLASI measures your house's consumption at night and adjusts the Eco power itself (median of the last seven nights plus a margin).
   This requires sensors for charging and discharging or a house consumption sensor. The learned value is shown in the settings and as `sensor.solasi_base_load`.
 
@@ -211,12 +220,58 @@ An alert is only sent once the fault has lasted a configurable time, the same al
 
 ## Evaluation: Statistics and Replay
 
+**Tagesverlauf** (daily curve): The *Tagesverlauf* tab of the statistics shows each day in 5-minute steps: solar (yellow), house (grey), from storage (teal), grid import (red) and storage charging (blue). Browse with ◀ ▶ or pick a date; mouse or tap shows the time, power values and state of charge. Recording starts with version 2.5.0 (400 days), earlier days are missing.
+
+**Gaps in the daily curve:** If 5-minute slots are missing (e.g. after a restart), SOLASI fills them from Home Assistant's history, after start and hourly afterwards. This requires that the sensors for grid, storage and solar are recorded by the HA recorder. Filled values are a bit coarser; own recordings take priority. What HA does not have either is hatched.
+
+**Stromfresser daily curve** (power hogs): The *Tagesverlauf* tab of the power hogs shows all devices of a day stacked, plus the unmeasured rest. The chips switch to a single device (with the house as a thin line). If a cycling device runs unusually long in one go, the period is marked red. The minute values of the last 90 days are available.
+
+**Wasser & Zähler** (water & meters): The tab shows the hourly consumption of a meter from Home Assistant's long-term statistics, plus daily total, 7-day average and night base load. With *Zähler → Leck-Überwachung* (Meters → leak monitoring) SOLASI reports a suspicion if more than the threshold (litres per hour) flows in every hour between 00:00 and 05:00. This works for meters in m³ or litres.
+
 **Statistik** (Statistics): For each day you see consumption, solar yield, grid import, feed-in and storage throughput, plus **Autarkie** (self-sufficiency), **Eigenverbrauch** (self-consumption) and amounts based on your prices (*Sicherheit & Meldungen → Preise*, Safety & Alerts → Prices).
 The values are approximations. To calculate household consumption, SOLASI needs sensors for charging and discharging (or a household consumption sensor).
 
 **Replay:** *Auswertung → Replay* (Evaluation → Replay) runs real historical data from the last few hours (up to 72) through the control logic. You can change individual settings and see grid import, feed-in, state of charge, Eco time and
 switching operations compared with the measured values and with your current settings. The prerequisites are a grid sensor and, for each storage, state of charge, charge and discharge power and PV power, as well as an active recorder.
 The replay is an **approximation**. The "Modell-Check" (model check) shows how far the simulation with your settings deviates from what was measured. With the assumption "Firmware drosselt PV bei vollem Speicher" (firmware throttles PV when the storage is full) you can play through both possibilities.
+
+## Heating
+
+**Heating** controls radiator thermostats, e.g. the tado rooms from Home Assistant. First switch **Heating** on under *Setup → Functions*, then create the rooms under *Heating → Setup*: thermostats (`climate` entities) are offered as suggestions. SOLASI finds the device's own sensors (temperature, target, heating %, window, connection, e.g. with tado CE) by itself; you can override them per room in the setup. Plus comfort and away temperature per room.
+
+- **Rooms:** current and target temperature, "heating", valve position, open-window hint. **−/+** changes the target in 0.5° steps (sent shortly after your last tap). **Auto** hands the room back to the manufacturer's schedule, **Boost** heats to the boost temperature for the configured time and then returns to Auto, **Off** turns the thermostat off.
+- **House** (top of *Rooms*): *Auto, Comfort, Night, Away, Holiday* for all rooms, optionally with a **duration** – then back to Auto. Night is comfort minus the configured drop. The **house dial ±°C** shifts all rooms together; set it back and the targets return to what they were (rooms that are off or boosting are untouched). Note: tado treats a temperature change as a manual override until the next schedule change.
+- **Heat pump:** assign the sensors under *Setup*; SOLASI shows output, COP (heat ÷ power) and temperatures. It cannot be controlled yet.
+- Schedules stay with the manufacturer (tado); SOLASI does not change them.
+
+### Heat sources, heating oil and statistics
+
+Under *Heating → Setup → Heat sources* you define what you heat with: **oil, gas, pellets, heat pump, district heating or electric** – several are fine. The source is only **observed**, SOLASI never switches it. Consumption comes from the best source you provide:
+
+1. **Meter** (takes priority): a rising entity in m³, kWh or litres, e.g. a gas meter.
+2. **Power** for kWh sources (heat pump, electric): power is integrated over time into kWh.
+3. **Run time × throughput** (oil, gas, pellets): *is it running?* from a **power** reading (running above a threshold in W, e.g. a Shelly on the burner or its socket), a **state** (on/off) or an **hours counter**. Throughput per hour is on the burner's type plate (oil roughly firing rate ÷ 10 in l/h) and is corrected automatically with every full-tank delivery.
+4. **Deliveries and weather only:** if you enter deliveries with "tank full afterwards", SOLASI knows the consumption between two fills and spreads it over the days by heating degree days (room 20 °C, heating limit 15 °C). Choose a weather entity or sensor under *Outdoor temperature* for this.
+
+**Threshold for "running":** a socket often also feeds the controller, pump and oil pre-heater. The threshold must therefore sit between standby and burner operation. On the *Boiler* page, **Load curve** shows the power of the last 6 hours with the threshold. The Shelly should only measure: "after power loss: on" and no remote switching.
+
+**Heating oil (tank page):** *Read tank* (one field per tank, the sum counts) and *Add delivery*. From these SOLASI keeps calculating the level, estimates the **range** (level ÷ average of the last 14 days) and shows consumption, kWh and cost for month and year. The price comes from the last delivery. A limit switch (overfill protection) does not report a level and is not used.
+
+**Heating statistics** (under *History → Statistics → "Heating" tab*): energy (kWh) and cost per source, per day for 14 to 90 days, per month for one year, with comparison to last year once data exists. **Efficiency** is consumption per heating degree day – if it falls, insulation or the system has improved. The **heating curve** plots every day as a point (outdoor temperature against kWh); SOLASI fits a line and tells what the house needs at 0 °C or −5 °C. It appears after seven heating days with outdoor temperature and consumption. The **heat map** shows from run time at which hours the generator runs (it fills from the update on). Also a ranking of rooms by heating time, electricity + heating per month (grid import × import price), and per room average actual, average target, heating time and curve. Recording runs while the Heating module is on; rooms and outdoor temperature every 30 seconds, saved every few minutes.
+
+**Fuel prices:** under *Setup → Fuel prices* you keep a "price from date" list per fuel. Pellets are in € per kg (0.33 € per kg = 330 € per t). For every day SOLASI uses the **most recent** price up to then – from an entered delivery, the list or the live source. As a live source (e.g. a price portal) enter a Home Assistant entity, such as a REST sensor, and a factor to the unit (if the portal gives € per 100 l, use 0.01). SOLASI stores the value once a day; if the source fails the last price stays valid.
+
+**Throughput:** on a generator you can enter the **firing power** (type plate, kW); *Compute throughput from power* divides it by the energy per unit (oil 22 kW ÷ 9.96 ≈ 2.2 l/h). After that the value calibrates itself: from the two most recent known tank levels (full-tank delivery, delivery with level afterwards, or reading) and the run time in between. This needs at least 8 hours of run time and 80 % recorded days.
+
+**Pellet stove with power levels:** for a "Pellets" generator with status or power as the source, the block *Power levels* appears. Enter the entity of the current level (a number, also "P3"), the consumption at level 1 and at the highest level (MCZ: about 0.85 and 2.7 kg/h) and the number of levels. In between consumption rises linearly; a correction factor closes the gap to your readings. Without an entity the fixed throughput applies.
+
+**Room map and room sheet:** tiles are coloured by actual temperature. Enter a **floor** per room under *Setup* (e.g. EG, OG) to get a floor switch. Tapping a tile opens the room sheet with target, Auto/Boost/Off and the 24-hour curve. SOLASI measures the **warm-up time** on every heating run (at least 10 minutes and 0.3 °C rise); after three runs it is shown. The 24-hour curve is stored in 15-minute steps and fills after the update.
+
+**Overview:** with a generator set up, the overview also shows the tiles *Heating* (power, running/off, kWh today) and, for oil/pellets, *Heating oil* (litres today, tank level, range).
+
+## Choosing features
+
+Under *Setup → Functions* you switch areas on or off: Control, grid charging, power hogs, phases, surplus, automation, what-if, heating. Hidden areas disappear from the menu, quick bar and search. Settings and data are kept. Power-hog recording and heating pause in the background; a running surplus control or automation you switch off there yourself.
 
 ## Self-Test and Energy Balance
 
@@ -345,7 +400,7 @@ Reload the page (`Ctrl + Shift + R`, on a Mac `Cmd + Shift + R`).
 Settings, statistics and learned values are stored in the add-on's data folder and are part of the Home Assistant backups.
 
 **I found a bug or have an idea.**
-Get in touch at [github.com/DEIN-NAME/solasi/issues](https://github.com/DEIN-NAME/solasi/issues/new/choose). Please attach the self-test and the log, but no credentials.
+Get in touch at [github.com/Codegulasch/solasi/issues](https://github.com/Codegulasch/solasi/issues/new/choose). Please attach the self-test and the log, but no credentials.
 
 ## Privacy and Liability
 

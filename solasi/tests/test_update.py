@@ -221,4 +221,7 @@ async def test_api_upload_rollback_and_direct_blocked(tmp_path, monkeypatch):
     # direkter Port: kein Einspielen
     async with TestClient(TestServer(appmain.build_app(ctrl, store, ha, direct=True))) as c:
         r = await c.post("/api/update/upload", data=make_zip("9.9.9"))
-        assert r.status in (401, 403)
+        assert r.status in (401, 403), await r.text()
+        r = await c.post("/api/update/rollback", json={"to": "image"})
+        assert r.status in (401, 403), await r.text()
+        assert not os.path.isdir(upd.CUR)               # nichts wurde eingespielt

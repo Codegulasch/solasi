@@ -142,3 +142,32 @@ async def test_api_hogs_end_to_end(tmp_path, monkeypatch):
         cfg["hogs"] = {"devices": [cfg["hogs"]["devices"][1]]}
         await c.post("/api/config", json=cfg)
         assert ctrl.hogs.curve("plug", None, 10) == []
+
+
+def _fridge(m, long_run=False):
+    cyc = m % 40 < 15                          # 15 Minuten an, 25 aus
+    if long_run and 600 <= m < 780:            # 3 Stunden am Stück
+        return 100
+    return 100 if cyc else 30
+
+
+def test_day_overview_stack_rest_and_detail(tmp_path):
+    h = mk(tmp_path)
+    t0 = today0() - timedelta(days=2)
+    for dd in range(0, 3):
+        d0 = t0 + timedelta(days=dd)
+        lr = dd == 2
+        feed(h, d0, 1440, {"k": lambda m, lr=lr: _fridge(m, lr), "s": lambda m: 70, H.HOUSE: lambda m: 400}, step=30)
+    day = (t0 + timedelta(days=2)).strftime("%Y-%m-%d")
+    devs = [{"id": "k", "name": "Kühlschrank", "icon": "🧊"}, {"id": "s", "name": "Server", "icon": "🖥️"}]
+    r = h.day_overview(devs, day, dev="k", price_ct=30)
+    assert len(r["devices"][0]["series"]) == 288 and r["house"][0] == 400
+    assert r["rest"][0] == 400 - 100 - 70 or r["rest"][0] == 400 - 30 - 70      # Rest = Haus − Geräte
+    assert round(r["sum"]["house_kwh"], 1) == 9.6 and r["sum"]["top"]["id"] == "k" or r["sum"]["top"]["id"] == "s"
+    assert r["devices"][1]["standby_w"] == 70 and r["devices"][0]["avg7_kwh"] is not None
+    det = r["detail"]
+    assert det["cycles"] is not None and det["on_h"] > 3 and not det["continuous"]
+    assert len(det["long"]) == 1 and det["long"][0]["from"] == "10:00" and det["long"][0]["min"] >= 180
+    r2 = h.day_overview(devs, day, dev="s")
+    assert r2["detail"]["continuous"] and r2["detail"]["cycles"] is None and r2["detail"]["long"] == []
+    assert h.day_overview(devs, (t0 - timedelta(days=30)).strftime("%Y-%m-%d"))["sum"]["measured_kwh"] == 0

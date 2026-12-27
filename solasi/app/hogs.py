@@ -214,3 +214,122 @@ class Hogs:
     def info(self):
         r = self.db.execute("SELECT MIN(ts), COUNT(*) FROM minute").fetchone()
         return {"since": r[0], "minutes": r[1]}
+
+
+# ---------- Tagesverlauf (alle Geräte) ----------
+STEP = 300
+
+
+def _on_runs(minutes, thr, gap=2):
+    """minutes: {Minute des Tages: Watt} -> Läufe [(von, bis)] (Minuten), in denen das Gerät über `thr` liegt (Lücken bis `gap` Minuten werden überbrückt)."""
+    runs, start, last = [], None, None
+    for m in sorted(minutes):
+        if minutes[m] > thr:
+            if start is None:
+                start = m
+            elif m - last > gap + 1:
+                runs.append((start, last))
+                start = m
+            last = m
+    if start is not None:
+        runs.append((start, last))
+    return runs
+
+
+def _hm(m):
+    return f"{m // 60:02d}:{m % 60:02d}"
+
+
+def day_overview(self, devices, day, dev=None, price_ct=35.0, now=None):
+    """Alle Geräte und das Haus für einen Tag in 5-Minuten-Mittelwerten, dazu Kennzahlen.
+    dev: Gerät, für das zusätzlich Zyklen und „läuft ungewöhnlich lange“ bestimmt werden."""
+    self._flush_if_due()
+    d0 = datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=_tz())
+    t0 = int(d0.timestamp())
+    t1 = int((d0 + timedelta(days=1)).timestamp())
+    n = 288
+    acc = {}
+    for ts, dv, w in self.db.execute("SELECT ts, dev, w FROM minute WHERE ts>=? AND ts<?", (t0, t1)).fetchall():
+        a = acc.setdefault(dv, {"s": [0.0] * n, "c": [0] * n, "m": {}})
+        i = min((ts - t0) // STEP, n - 1)
+        a["s"][i] += w
+        a["c"][i] += 1
+        a["m"][(ts - t0) // 60] = w
+    prev = {}
+    for dv, dd, tot, cnt in self.db.execute("SELECT dev, day, SUM(w), COUNT(*) FROM minute WHERE ts>=? AND ts<? GROUP BY dev, day",
+                                            (t0 - 7 * 86400, t0)).fetchall():
+        if cnt >= 360:
+            prev.setdefault(dv, []).append(tot / 60000.0)
+
+    def series(a):
+        return [None if not a or not a["c"][i] else round(a["s"][i] / a["c"][i]) for i in range(n)]
+
+    out, tot_kwh = [], 0.0
+    for d in devices:
+        a = acc.get(d["id"])
+        mins = list((a or {"m": {}})["m"].values())
+        kwh = sum(mins) / 60000.0
+        tot_kwh += kwh
+        sv = sorted(mins)
+        pk = max(((w, m) for m, w in (a["m"].items() if a else [])), default=None)
+        p = prev.get(d["id"]) or []
+        out.append({"id": d["id"], "name": d["name"], "icon": d.get("icon", DEFAULT_ICON), "series": series(a),
+                    "kwh": round(kwh, 3), "eur": round(kwh * price_ct / 100.0, 2),
+                    "avg7_kwh": round(sum(p) / len(p), 3) if p else None,
+                    "standby_w": round(sv[int(len(sv) * 0.1)], 1) if sv else None,
+                    "peak": None if pk is None or pk[0] <= 0 else {"w": round(pk[0]), "at": _hm(pk[1])}})
+    house_a = acc.get(HOUSE)
+    house = series(house_a) if house_a else None
+    rest = None
+    if house:
+        rest = []
+        for i in range(n):
+            if house[i] is None:
+                rest.append(None)
+                continue
+            known = sum((o["series"][i] or 0) for o in out)
+            rest.append(max(house[i] - known, 0))
+    house_kwh = sum(house_a["m"].values()) / 60000.0 if house_a else None
+    hp = max(((w, m) for m, w in house_a["m"].items()), default=None) if house_a else None
+    top = max(out, key=lambda o: o["kwh"], default=None)
+    res = {"date": day, "step": STEP, "devices": out, "house": house, "rest": rest,
+           "sum": {"measured_kwh": round(tot_kwh, 3), "house_kwh": None if house_kwh is None else round(house_kwh, 3),
+                   "share": round(tot_kwh / house_kwh * 100) if house_kwh else None,
+                   "top": None if not top or top["kwh"] <= 0 else {"id": top["id"], "name": top["name"], "icon": top["icon"], "kwh": top["kwh"], "eur": top["eur"]},
+                   "house_peak": None if not hp or hp[0] <= 0 else {"w": round(hp[0]), "at": _hm(hp[1])},
+                   "standby_w": round(sum((o["standby_w"] or 0) for o in out), 1),
+                   "standby_eur_year": round(sum((o["standby_w"] or 0) for o in out) * 8.76 * price_ct / 100.0, 1)}}
+    if dev:
+        res["detail"] = _detail(self, dev, acc.get(dev), t0)
+    return res
+
+
+def _detail(self, dev, a, t0):
+    """Zyklen, Laufzeit und ungewöhnlich lange Läufe eines Geräts."""
+    mins = (a or {}).get("m") or {}
+    if len(mins) < 60:
+        return {"cycles": None, "on_h": None, "long": [], "continuous": False}
+    vals = sorted(mins.values())
+    base = vals[int(len(vals) * 0.1)]
+    hi = vals[int(len(vals) * 0.95)]
+    thr = base + max(8.0, 0.3 * (hi - base))
+    runs = _on_runs(mins, thr)
+    on_min = sum(b - a_ + 1 for a_, b in runs)
+    continuous = (hi - base) < 8 or on_min > 0.9 * len(mins) or (len(runs) <= 1 and on_min > 0.6 * len(mins))
+    # Vergleichsläufe der letzten 7 Tage
+    lens = []
+    for dd in range(1, 8):
+        lo = t0 - dd * 86400
+        rows = self.db.execute("SELECT ts, w FROM minute WHERE dev=? AND ts>=? AND ts<?", (dev, lo, lo + 86400)).fetchall()
+        if len(rows) >= 360:
+            lens += [b - a_ + 1 for a_, b in _on_runs({(ts - lo) // 60: w for ts, w in rows}, thr)]
+    lens.sort()
+    limit = None
+    if len(lens) >= 5:
+        limit = max(45, 2 * lens[int(len(lens) * 0.95)])
+    long = [{"from": _hm(a_), "to": _hm(b + 1), "min": b - a_ + 1} for a_, b in runs
+            if limit and b - a_ + 1 > limit and not continuous]
+    return {"cycles": None if continuous else len(runs), "on_h": round(on_min / 60.0, 1), "continuous": continuous, "long": long}
+
+
+Hogs.day_overview = day_overview

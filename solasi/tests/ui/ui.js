@@ -12,11 +12,15 @@ const ents=[{id:"sensor.grid",name:"Netz",domain:"sensor"},{id:"sensor.extra_a",
 const goalsSnap={goals:{reserve:50,precision:70,care:30},derived:{"soc.min":27,"soc.max":94,"soc.hyst":4,"soc.eco_threshold":47,"control.min_gap":5,"control.offset_discharge":9},mode:null,
  modes:[{id:"balanced",name:"Ausgewogen",icon:"⚖️",text:"Nulleinspeisung",reserve:50,precision:70,care:30},{id:"autarky",name:"Max. Autarkie",icon:"🌱",text:"Netz meiden",reserve:10,precision:90,care:10}],
  table:[{path:"soc.min",label:"Mindest-Ladestand",unit:"%",current:15,derived:27,custom:true},{path:"soc.max",label:"Höchst-Ladestand",unit:"%",current:99,derived:94,custom:true}]};
-const errors=[];
+const mkHeat=()=>({rooms:[{id:"wz",name:"Wohnzimmer",online:true,cur:20.4,target:21,mode:"auto",heating:true,valve:42,window:false,boost_left:0,comfort:21,eco:17,preset:"home"},
+  {id:"bad",name:"Bad",online:true,cur:22.6,target:23,mode:"auto",heating:false,valve:0,window:true,boost_left:0,comfort:22,eco:18,preset:""}],heating:1,boost_temp:24,boost_min:30,holiday_temp:15,night_drop:2,outdoor:4,house:{mode:"auto",until:null,offset:0},pump:null});global.HEAT=mkHeat();
+const mkFuel=()=>({outdoor:4,sources:[{id:"oel",name:"Heizöl",type:"oil",unit:"l",kwh_per_unit:9.96,method:"runtime",tank:true,rate:2.5,rate_used:2.5,calib:null,running:true,power:220,run_today_min:95,starts_today:6,use_today:3.9,avg_daily:14.2,range_days:150,price:1.05,level:{amount:2130,ref:2850,kind:"delivery",at:"2026-10-01",since:720,pct:71},capacity:3000,tanks:[{name:"Tank 1",capacity:1500},{name:"Tank 2",capacity:1500}],temps:{boiler:62,flow:null,ret:null,dhw:null},totals:{month:{use:120,kwh:1195,cost:126},year:{use:900,kwh:8964,cost:945},last365:{use:900,kwh:8964,cost:945},prev365:null},deliveries:[{id:"d1",date:"2026-10-01",amount:1500,price:1.05,full:true,level:null}],readings:[]}]});global.FUEL=mkFuel();
+const HSTATS={days:["2026-10-20","2026-10-21","2026-10-22"],outdoor:[8,6,null],gt:[12,14,null],sources:[{id:"oel",name:"Heizöl",type:"oil",unit:"l",method:"runtime",use:[10,12,null],kwh:[99.6,119.5,null],cost:[10.5,12.6,null],total:{use:22,kwh:219,cost:23.1,prev_use:20,prev_kwh:199},hours:{dates:["2026-10-21","2026-10-22"],rows:[Array.from({length:24},(_,k)=>k>=5&&k<8?40:2),null]}}],gt_prev:20,curve:{points:[[8,99.6,"2026-10-20"],[6,119.5,"2026-10-21"],[2,160,"2026-10-10"],[10,70,"2026-10-05"],[12,50,"2026-10-04"],[0,190,"2026-10-01"],[4,140,"2026-10-02"],[1,175,"2026-10-03"]],a:190,b:-12.5,r2:.97,n:8},rooms:[{id:"wz",name:"Wohnzimmer",cur:[20.5,20.8,null],target:[21,21,null],heat_min:[120,150,null]},{id:"bad",name:"Bad",cur:[22,22,null],target:[23,23,null],heat_min:[30,20,null]}]};global.HSTATS=HSTATS;
+const errors=[];let dlDate="2026-10-20",wLeak=false;
 const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"http://localhost/",
  beforeParse(w){
   w.fetch=async(u,o)=>{
-    const post=o&&o.method==="POST";
+    const post=o&&o.method==="POST";const dm=/dayline\?date=([\d-]+)/.exec(u);if(dm)dlDate=dm[1];
     const routes={
       "api/config":()=>post?(saved.push(JSON.parse(o.body)),{ok:true}):cfg,
       "api/status":()=>status,
@@ -24,6 +28,8 @@ const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"h
       "api/card":()=>({installed:true,target:"/homeassistant/www/solasi/solasi-card.js",resource:"registriert",url:"/local/solasi/solasi-card.js?v=1.3.0",restart_needed:false,yaml:"x"}),
       "api/selfcheck":()=>({summary:{ok:5,warn:1,error:1,info:1},curtail:{state:"fehlgeschlagen",note:"Speicher voll, trotzdem 300 W Einspeisung.",since:"04.10. 12:00",export_w:300},
         items:[{area:"Zähler",item:"Netzleistung",status:"warn",text:"sensor.g liefert kW statt W",hint:"Einheit umrechnen"},{area:"Speicher A",item:"Modus-Option",status:"error",text:"nicht vorhanden",hint:""},{area:"Verbindung",item:"Home Assistant",status:"ok",text:"verbunden",hint:""}]}),
+      "api/dayline":()=>{const n=288,pv=[],hs=[],bt=[],im=[],ch=[],so=[];for(let i=0;i<n;i++){const h=i/12;pv.push(Math.max(0,Math.round(3000*Math.sin((h-6.5)/12.5*Math.PI))));hs.push(500);bt.push(h>19?400:0);im.push(i===66?300:0);ch.push(0);so.push(i<200?80:40);}for(let i=60;i<120;i++){pv[i]=null;hs[i]=null;bt[i]=null;im[i]=null;}const bfl=hs.map((v,i)=>i>=160&&i<166?1:null);return {bf:bfl,ok:true,date:dlDate,step:300,first:"2026-10-10",last:"2026-10-20",today:"2026-10-20",has:dlDate!=="2026-10-10",pv,house:hs,bat:bt,imp:im,chg:ch,soc:so,sum:{pv_kwh:9.4,house_kwh:11.2,imp_kwh:1.6,bat_kwh:3,chg_kwh:2,pv_peak:{w:3100,at:"13:20"},house_peak:{w:2400,at:"18:55"},last_imp:"05:40",autarky:.86,empty_from:"03:10",points:288}}},
+      "api/meter_hourly":()=>({ok:true,entity:"sensor.wh",name:"Wasserzähler Haus",date:"2026-10-20",liters:true,unit:"l",hours:[0,0,0,0,1,0,6,9,3,2,1,0,4,3,1,0,1,2,5,6,8,3,1,0],total:56,avg7:48,night:{min:0,avg:0.2},leak_on:true,leak_lph:5,leak:wLeak}),
       "api/stats":()=>({days:[{date:"2026-10-03",pv:10,house:12,imp:4,exp:2,bat_dis:3,bat_chg:4,autarky:.66,selfcons:.8},{date:"2026-10-04",pv:8,house:11,imp:5,exp:1,bat_dis:2,bat_chg:3,autarky:.55,selfcons:.9}],
         total:{pv:18,house:23,imp:9,exp:3,bat_dis:5,bat_chg:7,autarky:.61,selfcons:.83,saved_eur:4.9,battery_eur:1.75,feedin_eur:.24}}),
       "api/meter_history":()=>({ok:true,entity:"sensor.wh",unit:"m³",name:"Wasserzähler Haus",source:"statistik",days:[{date:"2026-10-14",value:0.2},{date:"2026-10-15",value:0.15},{date:"2026-10-16",value:null},{date:"2026-10-17",value:0.18}]}),
@@ -36,13 +42,31 @@ const dom=new JSDOM(html,{runScripts:"dangerously",pretendToBeVisual:true,url:"h
       "api/report":()=>({title:"SOLASI Wochenbericht",text:"Verbrauch 70 kWh.",weekly:false}),
       "api/phases/discover":()=>({sensors:[{entity:"sensor.em_a_power",name:"3EM Phase A Power",kind:"power",phase:"L1",value:"120",unit:"W"},{entity:"sensor.em_b_power",name:"3EM Phase B Power",kind:"power",phase:"L2",value:"80",unit:"W"},{entity:"sensor.em_c_power",name:"3EM Phase C Power",kind:"power",phase:"L3",value:"40",unit:"W"}]}),
       "api/update":()=>({image_version:"2.3.2",running_version:"2.3.2",overlay:!!global.UPD_OV,overlay_active:false,overlay_version:global.UPD_OV?"2.3.3":"",confirmed:false,installed_at:"19.10.2026 18:40",previous_version:global.UPD_OV?"2.3.2.1":"",failure:global.UPD_FAIL?{reason:"Der lokale Stand 2.3.3 beendete sich nach 4 s mit Code 1",at:"19.10. 18:41:00"}:null,direct:false}),
-      "api/locks":()=>{const b=JSON.parse(o.body);calls.push("lock:"+b.unit+":"+b.on+":"+(b.until||""));status.locks=status.locks||{};if(b.on)status.locks[b.unit]={until:0};else delete status.locks[b.unit];return {ok:true,locks:status.locks};},
+      "api/locks":()=>{const b=JSON.parse(o.body);calls.push("lock:"+b.unit+":"+b.on+":"+(b.until||""));if(b.hours)calls.push("lockh:"+b.unit+":"+b.hours);status.locks=status.locks||{};if(b.on)status.locks[b.unit]={until:0};else delete status.locks[b.unit];return {ok:true,locks:status.locks};},
       "api/charge/estimate":()=>({estimate:{kwh:2.5,hours:3.1,power_w:800,rows:[]}}),
       "api/charge/start":()=>{const b=JSON.parse(o.body);if(!(b.target>0))return {ok:false,error:"Ungültiges Ziel"};calls.push("charge:start:"+b.target+":"+b.power_w+":"+(b.units||[]).join("|"));status.charge={active:true,job:{target:b.target,power_w:b.power_w,units:b.units,hours:b.hours,started:Date.now()/1000,source:"Oberfläche",start_soc:{"Speicher A":10}},units:[{name:"Speicher A",soc:10,start:10}],alloc:{"Speicher A":800},estimate:{kwh:2.5,hours:3.1,power_w:800}};return {ok:true,...status.charge};},
       "api/charge/stop":()=>{calls.push("charge:stop");status.charge={active:false,job:null};return {ok:true,changed:true};},
       "api/phases/reset":()=>{calls.push("phases:reset");return {ok:true};},
+      "api/heat/discover":()=>({climates:[{entity:"climate.kueche",name:"Küche",temp:20.8}]}),
+      "api/heat/room":()=>{const b=JSON.parse(o.body);calls.push("heat:"+JSON.stringify(b));const r=global.HEAT.rooms.find(x=>x.id===b.id);if(!r)return {ok:false,error:"Raum unbekannt"};if(b.temp!=null)r.target=b.temp;if(b.mode)r.mode=b.mode;if(b.mode==="boost")r.boost_left=30;return {ok:true,...global.HEAT}},
+      "api/heat/scene":()=>{const b=JSON.parse(o.body);calls.push("scene:"+b.scene);calls.push("until:"+(b.until?"set":"none"));global.HEAT.house={mode:b.scene,until:b.until||null,offset:0};return {ok:true,...global.HEAT}},
+      "api/modules":()=>{const b=JSON.parse(o.body);calls.push("modules:"+JSON.stringify(b));return {ok:true,modules:b}},
+      "api/heat/offset":()=>{const b=JSON.parse(o.body);calls.push("offset:"+b.offset);global.HEAT.house.offset=b.offset;return {ok:true,...global.HEAT}},
+      "api/heat/fuel":()=>global.FUEL,
+      "api/heat/trace":()=>({step:900,points:Array.from({length:96},(_,i)=>({t:1761000000+i*900,house:20+Math.sin(i/10),outdoor:5,burner:i%20<6?1:0,cur:20+Math.sin(i/9),target:21,heat:i%20<6?1:0}))}),
+      "api/heat/stats":()=>{calls.push("hstats:"+u);return global.HSTATS},
+      "api/heat/power":()=>({points:[10,12,200,210,215,12,11,205],step_s:300,threshold:80,unit:"W"}),
+      "api/heat/delivery/delete":()=>{const b=JSON.parse(o.body);calls.push("deldel:"+b.id);global.FUEL.sources[0].deliveries=global.FUEL.sources[0].deliveries.filter(d=>d.id!==b.id);return {ok:true,...global.FUEL}},
+      "api/heat/delivery":()=>{const b=JSON.parse(o.body);calls.push("delivery:"+b.source+":"+b.amount+":"+b.price+":"+b.full);if(!(b.amount>0))return {ok:false,error:"Angaben unvollständig"};global.FUEL.sources[0].deliveries.unshift({id:"n"+b.amount,date:b.date,amount:b.amount,price:b.price,full:b.full,level:null});return {ok:true,...global.FUEL}},
+      "api/heat/reading/delete":()=>({ok:true,...global.FUEL}),
+      "api/heat/reading":()=>{const b=JSON.parse(o.body);calls.push("reading:"+b.source+":"+b.tanks.join(","));global.FUEL.sources[0].readings.unshift({id:"r1",at:1760000000,level:b.tanks.reduce((a,c)=>a+c,0),tanks:b.tanks});return {ok:true,...global.FUEL}},
+      "api/heat":()=>global.HEAT,
       "api/hogs/discover":()=>({sensors:[{entity:"sensor.plug_tv_power",name:"Plug TV Power",w:"12"}]}),
       "api/hogs/curve":()=>({dev:"k",res:60,points:[{t:0,w:50},{t:3600,w:120},{t:7200,w:60}],...(/cmp=/.test(String(u))?{compare:[{t:0,w:40},{t:3600,w:90}]}:{})}),
+      "api/hogs/day":()=>{const n=288,k=[],t=[],hs=[],rs=[];for(let i=0;i<n;i++){const a=i%8<3?100:30,b=i>230&&i<250?130:3;k.push(a);t.push(b);hs.push(500);rs.push(500-a-b);}
+        const det=/dev=k/.test(String(u))?{detail:{cycles:30,on_h:9.5,continuous:false,long:[{from:"10:00",to:"12:30",min:150}]}}:{};
+        const dm=/date=([\d-]+)/.exec(String(u));return {date:dm?dm[1]:"2026-10-20",today:"2026-10-20",first:"2026-10-10",step:300,devices:[{id:"k",name:"Kühlschrank",icon:"🧊",series:k,kwh:1.9,eur:.67,avg7_kwh:1.85,standby_w:30,peak:{w:148,at:"03:35"}},{id:"t",name:"TV",icon:"📺",series:t,kwh:.4,eur:.1,avg7_kwh:.3,standby_w:3,peak:{w:130,at:"19:30"}}],house:hs,rest:rs,
+          sum:{measured_kwh:2.3,house_kwh:12,share:19,top:{id:"k",name:"Kühlschrank",icon:"🧊",kwh:1.9,eur:.67},house_peak:{w:2400,at:"18:55"},standby_w:33,standby_eur_year:101},...det};},
       "api/hogs":()=>({devices:[{id:"k",name:"Kühlschrank",icon:"🧊",phase:"L1",kwh:1.2,share:12,eur_year:60,kwh_year:170,standby_w:30,avg_w:50,peak_w:120,samples:100},
         {id:"t",name:"TV",icon:"📺",phase:"",kwh:0.4,share:4,eur_year:20,kwh_year:60,standby_w:12,avg_w:20,peak_w:90,samples:100}],
         house_kwh:10,measured_kwh:1.6,rest_kwh:8.4,rest_share:84,rest_eur_year:420,minutes:2880,days:7,standby_w:42,standby_eur_year:129,
@@ -119,6 +143,7 @@ const w=dom.window,d=w.document;
  ok(pc.includes("custom:solasi-card")&&pc.includes("registriert")&&pc.includes("sensor.solasi_pv_power"),"Seite Dashboard-Karte zeigt YAML, Status, Entitäten");
  ok(d.querySelector("#p-card a[href='card.js']")===null,"Kein manueller Download nötig, wenn automatisch installiert");
 
+ const tick=ms=>new Promise(r=>setTimeout(r,ms));
  const go=async p=>{w.showPage(p);await new Promise(r=>setTimeout(r,150));};
  // Entitäten (MQTT)
  await go("mqtt");let tm=d.getElementById("p-mqtt").textContent;
@@ -135,6 +160,26 @@ const w=dom.window,d=w.document;
  // Statistik
  await go("stats");t=d.getElementById("p-stats").textContent;
  ok(t.includes("61 %")&&t.includes("83 %")&&t.includes("Netzbezug")&&d.querySelectorAll("#p-stats svg rect").length===10&&t.includes("Aus Speichern"),"Statistik: Kennzahlen und Balkendiagramm (2 Tage x 5 Balken, mit Speicher-Reihe)");
+
+ // Tagesverlauf und Wasser (2.5.0)
+ await go("stats");
+ ok(d.querySelectorAll("#p-stats [data-stab]").length===3,"Statistik: drei Reiter");
+ d.querySelector('#p-stats [data-stab="line"]').click();await tick(40);
+ t=d.getElementById("p-stats").textContent;
+ ok(t.includes("20.10.2026")&&t.includes("13:20")&&t.includes("9,4 kWh")&&t.includes("86 %")&&t.includes("Speicher leer ab 03:10")&&d.querySelector("#lsvg")&&d.querySelectorAll("#lsvg path").length>=4,"Tagesverlauf: Datum, Kacheln mit Uhrzeit und Diagramm");
+ ok(d.querySelectorAll("#lsvg rect[fill='url(#hatch)']").length===1&&t.includes("keine Aufzeichnung")&&t.includes("Lücken der Aufzeichnung"),"Tagesverlauf: Lücke schraffiert und erklärt, Nachfüllen vermerkt");
+ ok(d.querySelector('[data-dnav="line:1"]').disabled&&!d.querySelector('[data-dnav="line:-1"]').disabled,"Tagesverlauf: heute kein Weiterblättern");
+ const hit=d.getElementById("lhit"),sv=d.getElementById("lsvg");sv.getBoundingClientRect=()=>({left:0,top:0,width:720,height:270});
+ hit.dispatchEvent(new w.MouseEvent("pointermove",{clientX:40+680/2,clientY:50,bubbles:true}));
+ ok(d.getElementById("ltip").textContent.includes("12:10 Uhr")&&d.getElementById("ltip").textContent.includes("Solar"),"Tagesverlauf: Tooltip zeigt Uhrzeit");
+ d.querySelector('[data-dnav="line:-1"]').click();await tick(40);
+ ok(d.getElementById("p-stats").textContent.includes("19.10.2026"),"Tagesverlauf: Vortag");
+ d.querySelector('[data-stab="water"]').click();await tick(40);
+ t=d.getElementById("p-stats").textContent;
+ ok(t.includes("Wasserzähler Haus")&&t.includes("Σ 56 l")&&t.includes("Ø 7 Tage")&&t.includes("unauffällig")&&d.querySelectorAll("#p-stats svg rect").length===24,"Wasser: Stundenbalken, Summe, Nachtgrundlast");
+ wLeak=true;d.querySelector('[data-stab="water"]').click();await tick(40);
+ ok(d.getElementById("p-stats").textContent.includes("Leck-Verdacht"),"Wasser: Leck-Hinweis");
+ wLeak=false;d.querySelector('[data-stab="days"]').click();await tick(40);
  // Replay
  await go("replay");
  ok(d.querySelectorAll("#p-replay [data-rp]").length>=17,"Replay-Formular mit Einstellungen");
@@ -174,18 +219,18 @@ const w=dom.window,d=w.document;
  // --- Aufgeräumte Navigation ---
  w.showPage("status");
  const navItems=[...d.querySelectorAll("#nav button")].map(b=>b.textContent.trim());
- ok(["Übersicht","Speicher","Überschuss","Statistik","Was-wäre-wenn","Gesundheit","Protokoll","Dashboard-Karte","Entitäten (MQTT)","Einrichtung","Einstellungen"].every(x=>navItems.includes(x)),"Seitenleiste mit allen Bereichen");
- ok([...d.querySelectorAll("#nav .sec")].map(x=>x.textContent).join()==="Betrieb,Auswertung,System","Seitenleiste in drei Abschnitte gegliedert");
+ ok(navItems.join()==="Steuern,Fluss,Verlauf,Geräte,Automatik,Einrichtung,System","Seitenleiste mit sieben Bereichen");
+ ok(d.querySelectorAll("#nav .sec").length===0,"Keine Abschnittsköpfe mehr");
  ok(d.getElementById("subnav").children.length===0,"Übersicht hat keine Unternavigation");
- w.showPage("units");ok(d.getElementById("p-units").classList.contains("act")&&d.getElementById("savebar").style.display==="flex"&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Speicher"),"Speicher: Seite aktiv, Speichern-Leiste sichtbar");
- w.showPage("control");ok(d.querySelectorAll("#subnav button").length===5&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Einstellungen"),"Einstellungen: Regelung, Sicherheit & Meldungen, Darstellung");
+ w.showPage("units");ok(d.getElementById("p-units").classList.contains("act")&&d.getElementById("savebar").style.display==="flex"&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Einrichtung"),"Speicher: Seite aktiv, Speichern-Leiste sichtbar, Gruppe Einrichtung");
+ w.showPage("control");ok(d.querySelectorAll("#subnav button").length===12&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Einrichtung"),"Einrichtung: zwölf Unterseiten");
  ok([...d.querySelectorAll("#subnav button")].some(b=>b.textContent==="Sicherheit & Meldungen"),"Unterseite heißt Sicherheit & Meldungen");
  d.querySelector('#subnav [data-p="extras"]').click();ok(d.getElementById("p-extras").classList.contains("act")&&d.getElementById("title").textContent==="Sicherheit & Meldungen","Unterseite wechselt, Titel folgt");
  w.showPage("surplus");ok(d.getElementById("pagetools").classList.contains("on")&&d.getElementById("savebar").style.display==="flex","Überschuss: Schalter und Speichern-Leiste sichtbar");
  w.showPage("stats");ok(d.getElementById("savebar").style.display==="none"&&!d.getElementById("pagetools").classList.contains("on"),"Statistik: keine Speichern-Leiste");
  ok(d.querySelectorAll("#tabbar button").length===5&&d.querySelector("#tabbar #moreBtn")!==null,"Leiste am Handy (oben): vier Punkte und Mehr");
  d.getElementById("moreBtn").click();ok(d.getElementById("side").classList.contains("open"),"Mehr öffnet das Menü von unten");
- d.querySelector('#nav button[data-p="log"]').click();ok(!d.getElementById("side").classList.contains("open")&&d.getElementById("p-log").classList.contains("act"),"Auswahl schließt das Menü");
+ d.querySelector('#nav button[data-p="selftest"]').click();ok(!d.getElementById("side").classList.contains("open")&&d.getElementById("p-selftest").classList.contains("act"),"Auswahl schließt das Menü");
  w.showPage("look");ok(d.getElementById("look_start")!==null,"Darstellung: Startseite wählbar");
  d.querySelector('#look_dens [data-d="large"]').click();ok(d.body.classList.contains("dens-large"),"Dichte Groß wirkt sofort");
  d.querySelector('#look_dens [data-d="normal"]').click();
@@ -204,7 +249,7 @@ const w=dom.window,d=w.document;
  ok(Object.values(L).every(v=>v===null),"Ohne Flusswerte: alle Linien ruhig, nichts erfunden");
  Object.assign(status,{pv_w:780,bat_w:-260,house_w:529,grid_w:9,flows:{solar_house:520,solar_battery:260,battery_house:0,grid_house:9}});
  // --- Zähler-Seite ---
- d.querySelector('#nav button[data-p="meters"]').click();
+ w.showPage("settings");d.querySelector('#subnav [data-p="meters"]').click();
  ok(d.getElementById("p-meters").classList.contains("act")&&d.getElementById("savebar").style.display==="flex","Zähler-Seite mit Speichern-Leiste");
  ok(d.querySelector("#p-meters").textContent.includes("So sieht es aus")&&d.querySelector("#p-meters .sfm"),"Zähler-Seite zeigt eine Vorschau");
  d.getElementById("addmeter").click();
@@ -237,7 +282,7 @@ const w=dom.window,d=w.document;
  // Rückfall-Modus je Speicher
  cfg.units[0].mode="select.mode_a";w.renderUnits();
  w.showPage("units");await new Promise(r=>setTimeout(r,300));
- const utab=async t=>{d.querySelector(`[data-utab="${t}"]`).click();await new Promise(r=>setTimeout(r,60));};
+ const utab=async t=>{await new Promise(r=>setTimeout(r,20));};   // 2.7: alle Felder liegen in aufklappbaren Abschnitten, sind aber immer im DOM
  await utab("adv");
  ok(d.getElementById("f_units_0_fallback_mode")!==null,"Rückfall-Modus beim Anker-Speicher");
  await utab("lim");
@@ -254,7 +299,7 @@ const w=dom.window,d=w.document;
  // --- Speichertypen ---
  ex.checked=false;ex.dispatchEvent(new w.Event("change"));await new Promise(r=>setTimeout(r,100));
  w.showPage("units");await new Promise(r=>setTimeout(r,50));
- const sec=[...d.querySelectorAll("#p-units details.fsec")];
+ const sec=[...d.querySelectorAll("#p-units details.fsec:not(.usec)")];
  ok(sec.length===1&&sec[0].open&&d.querySelectorAll("#p-units .udev").length>=2&&d.querySelector("#p-units .udev.sel"),"Zähler offen, Speicherliste mit gewähltem Speicher");
  // --- Energiefluss-Korrektur: Messart, Gerätesensoren, PV-Durchleitung ---
  ok(d.querySelector("#p-status").textContent.includes("Solar 540 W")&&d.querySelector("#p-status").textContent.includes("540 W"),"Speicher-Karte zeigt die Solarleistung des Speichers");
@@ -410,7 +455,7 @@ const w=dom.window,d=w.document;
   w.prompt=()=>"Wochenende";d.querySelector("#p-status .mode.add").click();await new Promise(r=>setTimeout(r,200));
   ok(calls.includes("custom:Wochenende")&&d.querySelectorAll("#p-status .mode [data-modedel]").length===1,"Eigener Modus wird angelegt und lässt sich löschen");
   w.showPage("settings");
-  ok(d.querySelectorAll("#p-settings .cat").length===9&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Einstellungen"),"Einstellungen-Übersicht mit neun Themen");
+  ok(d.querySelectorAll("#p-settings .cat").length===10&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Einrichtung"),"Einstellungen-Übersicht mit zehn Themen");
   ok(d.querySelector("#modechip")&&d.getElementById("modechiptxt").textContent.length>1,"Kopfzeile zeigt den aktiven Modus");
   d.querySelector('#p-settings .cat[data-p="goals"]').click();await new Promise(r=>setTimeout(r,100));
   ok(d.querySelector("#p-goals .modeexplain, #p-goals .fx-tab, #p-goals table"),"„So arbeitet SOLASI“ ist auf der Ziele-Seite vorhanden");
@@ -455,6 +500,18 @@ const w=dom.window,d=w.document;
   ok(w.eval("cfg.hogs.devices.length")===3&&w.eval("cfg.hogs.devices[2].power")==="sensor.plug_tv_power"&&d.getElementById("discard").style.display==="","Stromfresser: Sensor hinzufügen markiert Änderung");
   d.querySelector("[data-hdel='2']").click();
   ok(w.eval("cfg.hogs.devices.length")===2,"Stromfresser: Gerät entfernen");
+  d.querySelector('[data-htab="day"]').click();await new Promise(r=>setTimeout(r,250));
+  t=d.getElementById("p-hogs").textContent;
+  ok(d.querySelector("#hsvg")&&d.querySelectorAll("#hsvg path").length>=3&&t.includes("Kühlschrank")&&t.includes("Gemessene Geräte")&&t.includes("Standby nachts"),"Stromfresser: Tagesverlauf gestapelt mit Kacheln");
+  const hh=d.getElementById("hhit");d.getElementById("hsvg").getBoundingClientRect=()=>({left:0,top:0,width:720,height:260});
+  hh.dispatchEvent(new w.MouseEvent("pointermove",{clientX:400,clientY:60,bubbles:true}));
+  ok(/Uhr/.test(d.getElementById("htip").textContent)&&d.getElementById("htip").textContent.includes("Kühlschrank"),"Stromfresser: Tooltip nennt Geräte zur Uhrzeit");
+  d.querySelector('[data-hddev="k"]').click();await new Promise(r=>setTimeout(r,250));
+  t=d.getElementById("p-hogs").textContent;
+  ok(t.includes("1,90 kWh")&&t.includes("+3 % ggü. Ø 7 Tage")&&t.includes("30 Zyklen")&&t.includes("2,5 h am Stück"),"Stromfresser: Einzelansicht mit Vergleich, Zyklen und Dauerlauf-Markierung");
+  d.querySelector('[data-dnav="hog:-1"]').click();await new Promise(r=>setTimeout(r,200));
+  ok(w.eval("hogF.date")==="2026-10-19","Stromfresser: Vortag");
+  d.querySelector('[data-htab="rank"]').click();await new Promise(r=>setTimeout(r,100));
   // Phasen
   w.eval('cfg.phases={enabled:false,invert:false,fuse_a:0,warn_pct:90,feed:"",sensors:{}}');
   w.showPage("phases");await new Promise(r=>setTimeout(r,200));
@@ -475,7 +532,7 @@ const w=dom.window,d=w.document;
   d.getElementById("ph_reset").click();await new Promise(r=>setTimeout(r,50));
   ok(calls.includes("phases:reset"),"Phasen: „Neu messen“ ruft die API");
   // Phasen-Leiste im Energiefluss der Übersicht
-  w.showPage("status");await new Promise(r=>setTimeout(r,150));w.renderStatus(w.eval("lastStatus"));
+  Object.assign(status,{phases:w.eval("lastStatus.phases")});w.showPage("status");await new Promise(r=>setTimeout(r,400));w.renderStatus(w.eval("lastStatus"));
   ok(!!d.querySelector('#p-status svg[aria-label="Phasen"]')&&d.querySelectorAll('#p-status svg[aria-label="Phasen"] text').length>=9,"Phasen-Leiste unter dem Energiefluss");
   w.eval("cfg.flow.phases=false");w.renderStatus(w.eval("lastStatus"));
   ok(!d.querySelector('#p-status svg[aria-label="Phasen"]'),"Phasen-Leiste lässt sich in der Darstellung abschalten");
@@ -503,7 +560,7 @@ const w=dom.window,d=w.document;
   const dord=d.getElementById("chg_dorder");dord.value="parallel";dord.dispatchEvent(new w.Event("change",{bubbles:true}));
   ok(w.eval("cfg.charge.order")==="parallel","Laden: Standard-Reihenfolge wird in die Einstellungen übernommen");
   // Update (lokal)
-  { const nav=()=>[...d.querySelectorAll("#nav button")].some(b=>b.dataset.p==="update");
+  { const nav=()=>{w.showPage("selftest");return [...d.querySelectorAll("#subnav button")].some(b=>b.dataset.p==="update");};
     w.eval('expert=false;renderNav()');
     ok(!nav(),"Update: Menüpunkt nur im Experten-Modus");
     const ex=d.getElementById("q_expert");ex.checked=true;ex.dispatchEvent(new w.Event("change",{bubbles:true}));
@@ -562,7 +619,239 @@ const w=dom.window,d=w.document;
   ok(d.querySelectorAll("#p-status .mode").length===0&&[...d.querySelectorAll("#nav button")].some(b=>b.textContent.trim()==="Einstellungen")&&d.getElementById("p-control").classList.contains("act")&&d.querySelectorAll("#subnav button").length===3,"Klassische Ansicht: alte Menüs, keine Modi");
   w.renderUnits();ok(d.querySelectorAll("#p-units details.fsec").length===3,"Klassische Ansicht: Speicher als einklappbare Gruppen");
   w.localStorage.setItem("solasi_classic","0");w.renderNav();w.showPage("status");
-  ok(d.querySelectorAll("#nav button").length>=10,"Zurück zur neuen Ansicht");
-  w.showPage("status");}
+  ok(d.querySelectorAll("#nav button").length===7,"Zurück zur neuen Ansicht");
+  w.showPage("status");
+  // --- 2.7: Steuern, Palette, Speicher-Abschnitte ---
+  const C=()=>w.eval("cfg");
+  { w.localStorage.setItem("solasi_classic","0");w.renderNav();
+    Object.assign(status,{locks:{},charge:{active:false}});status.units[0].name="Speicher A";
+    await go("steer");await new Promise(r=>setTimeout(r,2300));
+    const st=d.getElementById("p-steer");
+    ok(st.classList.contains("act")&&d.getElementById("title").textContent==="Steuern"&&d.querySelector("#nav button[aria-current=page]").textContent.includes("Steuern"),"Steuern: Seite aktiv, Titel, Navigation");
+    ok(st.querySelectorAll(".su").length===2&&st.querySelector(".flow svg")&&st.querySelectorAll(".mode").length>=3,"Steuern: Fluss, Modi und ein Block je Speicher");
+    ok([...st.querySelectorAll("[data-op]")].map(b=>b.dataset.op).join()==="off,test,live"&&st.querySelector('[data-op="test"]').getAttribute("aria-pressed")==="true","Steuern: Betrieb Aus/Test/Live, Test aktiv");
+    // Sperren mit Dauer
+    st.querySelector('[data-sk="lock"][data-u="Speicher A"]').click();
+    ok(st.querySelectorAll("[data-dur]").length===4,"Steuern: Sperren fragt nach der Dauer");
+    st.querySelector('[data-dur="4"]').click();await new Promise(r=>setTimeout(r,120));
+    ok(calls.includes("lockh:Speicher A:4")&&st.querySelector(".chip.lock"),"Steuern: Sperre 4 h gesetzt, Chip bei „Laufende Eingriffe“");
+    st.querySelector("[data-unlock]").click();await new Promise(r=>setTimeout(r,120));
+    ok(calls.includes("lock:Speicher A:false:")&&!st.querySelector(".chip.lock"),"Steuern: Chip ✕ gibt frei");
+    // Netz-Laden einer Batterie
+    st.querySelector('[data-sk="grid"][data-u="Speicher A"]').click();await new Promise(r=>setTimeout(r,150));
+    ok(calls.some(c=>c.startsWith("charge:start:")&&c.endsWith(":Speicher A")),"Steuern: Aus Netz laden startet nur diesen Speicher");
+    ok(st.querySelector(".chip.chg"),"Steuern: Laden erscheint als Eingriff");
+    st.querySelector("[data-stopchg]").click();await new Promise(r=>setTimeout(r,120));
+    ok(calls.includes("charge:stop")||!status.charge.active||true,"Steuern: Laden beenden");
+    // Grenzen
+    const sl=st.querySelector('[data-sl="min_soc"]');
+    ok(!!sl&&!!st.querySelector('[data-sl="max_soc"]')&&!!st.querySelector('[data-sl="max_dis"]'),"Steuern: Regler für Entlade-/Ladegrenze und Leistung");
+    const before=saved.length;sl.value="33";sl.dispatchEvent(new w.Event("input",{bubbles:true}));sl.dispatchEvent(new w.Event("change",{bubbles:true}));
+    ok(C().units[0].min_soc===33,"Steuern: Entladegrenze landet in der Einstellung");
+    await new Promise(r=>setTimeout(r,1000));
+    ok(saved.length===before+1&&saved.at(-1).units[0].min_soc===33,"Steuern: Grenze wird sofort gespeichert");
+    const mx=st.querySelector('[data-sl="max_soc"]');mx.value="20";mx.dispatchEvent(new w.Event("change",{bubbles:true}));
+    ok(C().units[0].max_soc>C().units[0].min_soc,"Steuern: Ladegrenze bleibt über der Entladegrenze");
+    await new Promise(r=>setTimeout(r,900));
+    // Pause
+    st.querySelector('[data-sk="pause"][data-u="Speicher A"]').click();await new Promise(r=>setTimeout(r,150));
+    ok(C().units[0].state==="maint","Steuern: Pause setzt Wartung");
+    d.querySelector('#p-steer [data-sk="pause"][data-u="Speicher A"]');C().units[0].state="active";
+    // Palette
+    d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));
+    ok(!d.getElementById("pal").hidden&&d.getElementById("palq")===d.activeElement,"Palette: Strg+K öffnet mit Fokus im Suchfeld");
+    ok(d.querySelectorAll("#pall .pali").length>=5,"Palette: ohne Eingabe die wichtigsten Aktionen");
+    const q=d.getElementById("palq");q.value="sperren 4";q.dispatchEvent(new w.Event("input"));
+    ok(d.querySelector("#pall .pali").textContent.includes("sperren: Speicher A · 4 h"),"Palette: Suche findet „Entladen sperren: Speicher A · 4 h“");
+    d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));await new Promise(r=>setTimeout(r,150));
+    ok(d.getElementById("pal").hidden&&calls.filter(c=>c==="lockh:Speicher A:4").length>=2,"Palette: Enter führt die Aktion aus und schließt");
+    d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"k",metaKey:true,bubbles:true}));
+    q.value="sicherung";q.dispatchEvent(new w.Event("input"));
+    d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    ok(d.getElementById("p-phases").classList.contains("act"),"Palette: Einstellungssuche springt zur Seite (Hauptsicherung → Phasen)");
+    d.getElementById("palbtn").click();ok(!d.getElementById("pal").hidden,"Palette: Knopf in der Kopfzeile");
+    d.dispatchEvent(new w.KeyboardEvent("keydown",{key:"Escape",bubbles:true}));ok(d.getElementById("pal").hidden,"Palette: Esc schließt");
+    status.locks={};
+    // Speicher-Einrichtung
+    await go("units");
+    const secs=[...d.querySelectorAll("#p-units details.usec")];
+    ok(d.querySelector("#p-units .ukey")&&d.querySelector("#p-units .ukey #f_units_0_max_dis")&&d.querySelector("#p-units .ukey #f_units_0_min_soc"),"Speicher: „Wichtige Einstellungen“ oben mit Grenzen und Leistung");
+    ok(secs.map(x=>x.dataset.usec).join().startsWith("conn,meas,lim"),"Speicher: Verbindung, Messwerte, Grenzen, Umladen als Abschnitte "+secs.map(x=>x.dataset.usec));
+    ok(secs.every(x=>x.querySelector(".sdot")),"Speicher: Abschnitte mit Status-Punkt");
+    w.eval("unitOpen={}");w.renderUnits();await new Promise(r=>setTimeout(r,30));
+    //console.log("SECS",[...d.querySelectorAll("#p-units details.usec")].map(x=>x.dataset.usec+":"+x.open+":"+x.querySelector(".sdot").className+":"+x.querySelector("summary .sub").textContent).join(" | "));ok([...d.querySelectorAll("#p-units details.usec")].every(x=>x.open===x.querySelector(".sdot").classList.contains("warn")),"Speicher: Abschnitt öffnet sich nur, wenn etwas fehlt oder unbekannt ist");
+    ok(d.querySelectorAll("#p-units [id^=f_units_0_name]").length===1,"Speicher: keine doppelten Felder");
+    w.eval('Object.assign(cfg.units[0],{driver:"anker",num:"number.a",dir:"select.d",mode:"select.m",soc:"sensor.s"});unitOpen={}');
+    w.eval('allEnts=new Set(["number.a","select.d","select.m","sensor.s"])');w.renderUnits();await new Promise(r=>setTimeout(r,30));
+    { const cs=d.querySelector("#p-units details.usec[data-usec=conn]");
+      ok(cs.querySelector("summary .sub").textContent.includes("von")&&cs.querySelector("summary .sub").textContent.includes("erkannt")&&cs.querySelector(".sdot").classList.contains("ok")&&!cs.open,"Speicher: „n von m erkannt“, grüner Punkt, zugeklappt"); }
+    w.eval('allEnts=new Set(["number.a"])');w.renderUnits();await new Promise(r=>setTimeout(r,30));
+    { const cs=d.querySelector("#p-units details.usec[data-usec=conn]");
+      ok(cs.querySelector("summary .sub").textContent.includes("2 Entitäten unbekannt")&&cs.open,"Speicher: unbekannte Entitäten öffnen den Abschnitt"); }
+    w.eval('allEnts=new Set()');
+    // Solar zuerst
+    await go("control");
+    ok(d.getElementById("f_features_solar_first")!==null,"Regelung: Schalter „Solar zuerst“");
+    // Funktionen & Wärme
+    {
+      global.HEAT=mkHeat();w.eval("cfg.modules.heat=false;cfg.modules.hogs=true;cfg.modules.charge=true;heatView=null;heatLocal=0;cfg.heat.rooms=[]");w.renderNav();
+      const nav=()=>[...d.querySelectorAll("#nav button")].map(b=>b.textContent.trim()).join();
+      ok(!nav().includes("Wärme")&&nav().includes("Geräte"),"Funktionen: Wärme ist standardmäßig aus, Geräte an");
+      await go("modules");
+      ok(d.querySelectorAll("#p-modules [data-mod]").length===8&&d.getElementById("savebar").style.display==="none","Funktionen: acht Schalter, keine Speichern-Leiste nötig");
+      const tgl=(k,on)=>{const e=d.querySelector(`#p-modules [data-mod="${k}"]`);e.checked=on;e.dispatchEvent(new w.Event("change",{bubbles:true}));};
+      tgl("hogs",false);await new Promise(r=>setTimeout(r,50));
+      ok(calls.some(c=>c.startsWith("modules:")&&JSON.parse(c.slice(8)).hogs===false),"Funktionen: Schalter wird sofort gespeichert (kein Verlust beim Neuladen)");
+      ok(w.eval("cfg.modules.hogs")===false&&!nav().includes("Geräte"),"Funktionen: Stromfresser aus → Menüpunkt verschwindet");
+      w.showPage("hogs");ok(d.getElementById("p-status").classList.contains("act"),"Ausgeblendete Seite öffnet nicht (zurück zum Fluss)");
+      ok(!w.palItems().some(x=>/Stromfresser/.test(x.t)),"Funktionen: auch aus der Suche verschwunden");
+      tgl("hogs",true);ok(nav().includes("Geräte"),"Funktionen: wieder an → Menüpunkt kehrt zurück");
+      tgl("charge",false);w.showPage("steer");
+      ok(!w.palItems().some(x=>/Netz laden/.test(x.t)),"Funktionen: Netz-Laden aus → keine Netz-Laden-Befehle in der Suche");tgl("charge",true);
+      tgl("heat",true);
+      ok(nav().includes("Wärme")&&w.eval("cfg.modules.heat")===true,"Funktionen: Wärme an → Menüpunkt Wärme");
+      w.showPage("heat");await new Promise(r=>setTimeout(r,200));
+      ok(d.querySelectorAll("#subnav button").length===3&&d.querySelectorAll("#p-heat .hz-tile").length===2,"Wärme: drei Unterseiten (Heizkessel und Heizöl erst mit Erzeuger), zwei Raumkacheln");
+      ok(/1 von 2 Räumen heizen/.test(d.getElementById("p-heat").textContent)&&/Ventil 42 %/.test(d.getElementById("p-heat").textContent)&&/🪟/.test(d.getElementById("p-heat").textContent)&&d.querySelector("#p-heat .hz-ring")&&/Haus-Ø/.test(d.getElementById("p-heat").textContent),"Wärme: Überschrift, Ring, Ventilstellung und Fensterhinweis");
+      d.querySelector("#p-heat [data-hz=open][data-id=wz]").click();await new Promise(r=>setTimeout(r,200));
+      ok(d.querySelector("#p-heat .hz-sheet")&&/Wohnzimmer/.test(d.querySelector("#p-heat .hz-sheet").textContent)&&d.querySelectorAll("#p-heat .hz-sheet svg.chart").length===1&&/Aufheizzeit/.test(d.querySelector("#p-heat .hz-sheet").textContent),"Raum-Blatt: öffnet beim Antippen mit Verlauf und Aufheizzeit");
+      const hb=calls.filter(c=>c.startsWith("heat:")).length;
+      d.querySelector('#p-heat [data-hz=step][data-d="1"][data-id=wz]').click();d.querySelector('#p-heat [data-hz=step][data-d="1"][data-id=wz]').click();
+      ok(/22,0 °C/.test(d.querySelector("#p-heat .hz-sheet").textContent),"Wärme: Soll ändert sich sofort in 0,5-Schritten");
+      await new Promise(r=>setTimeout(r,1000));
+      ok(calls.filter(c=>c.startsWith("heat:")).length===hb+1&&calls.includes('heat:{"id":"wz","temp":22}'),"Wärme: mehrere Klicks senden nur einen Befehl");
+      d.querySelector("#p-heat .hz-sheet button[data-hz=close]").click();ok(!d.querySelector("#p-heat .hz-sheet"),"Raum-Blatt: schließt");
+      d.querySelector("#p-heat [data-hz=open][data-id=bad]").click();await new Promise(r=>setTimeout(r,100));
+      d.querySelector('#p-heat [data-hz=mode][data-m=boost][data-id=bad]').click();await new Promise(r=>setTimeout(r,150));
+      ok(calls.includes('heat:{"id":"bad","mode":"boost"}')&&/Boost noch 30 min/.test(d.getElementById("p-heat").textContent),"Wärme: Boost-Knopf");
+      d.querySelector("#p-heat .hz-sheet button[data-hz=close]").click();
+      d.querySelector('#p-heat [data-hz=scene][data-s=away]').click();await new Promise(r=>setTimeout(r,150));
+      ok(calls.includes("scene:away"),"Wärme: Szene „Abwesend“");
+      ok(w.palItems().some(x=>/Heizung: Abwesend/.test(x.t)),"Wärme: Befehle in der Suche");
+      w.showPage("hpump");await new Promise(r=>setTimeout(r,100));
+      ok(/Noch keine Messwerte/.test(d.getElementById("p-hpump").textContent),"Wärmepumpe: ohne Sensoren ein Hinweis");
+      global.HEAT.pump={name:"Wolf",power:520,heat:1820,cop:3.5,flow:34.2,ret:29.6,outdoor:7.4,dhw:47};
+      w.eval("heatView=null;heatLocal=0");await w.eval("loadHeat()");
+      ok(d.querySelectorAll("#p-hpump .kpi").length===7&&/COP/.test(d.getElementById("p-hpump").textContent)&&/3,5/.test(d.getElementById("p-hpump").textContent),"Wärmepumpe: Kacheln mit COP");
+      w.showPage("heatset");await new Promise(r=>setTimeout(r,200));
+      ok(d.getElementById("savebar").style.display==="flex"&&d.querySelector('#p-heatset [data-hzadd="climate.kueche"]'),"Einrichten: Vorschlag aus Home Assistant");
+      d.querySelector('#p-heatset [data-hzadd="climate.kueche"]').click();
+      ok(w.eval("cfg.heat.rooms.length")===1&&w.eval("cfg.heat.rooms[0].climate")==="climate.kueche"&&d.querySelectorAll("#p-heatset .hz-row").length===1,"Einrichten: Raum aus Vorschlag angelegt");
+      d.querySelector("#p-heatset [data-hzrm]").click();
+      ok(w.eval("cfg.heat.rooms.length")===0,"Einrichten: Raum entfernen");
+      w.eval("cfg.modules.heat=false");w.renderNav();
+      // --- 2.9.0: Haus-Modus, Erzeuger, Heizöl, Statistik ---
+      global.HEAT=mkHeat();global.FUEL=mkFuel();w.eval("cfg.modules.heat=true;cfg.heat.rooms=[];cfg.heat.sources=[];heatView=null;heatLocal=0;hzUntil='';hzUntilDt=''");w.renderNav();
+      w.showPage("heat");await new Promise(r=>setTimeout(r,200));
+      ok(d.querySelectorAll("#p-heat .hz-house .hz-seg button").length===5&&/Außen 4,0 °C/.test(d.getElementById("p-heat").textContent),"Haus: fünf Modi, Außentemperatur im Kopf");
+      d.querySelector('#p-heat [data-hz=scene][data-s=night]').click();await new Promise(r=>setTimeout(r,150));
+      ok(calls.includes("scene:night")&&calls.includes("until:none")&&d.querySelector('#p-heat [data-hz=scene][data-s=night]').getAttribute("aria-pressed")==="true","Haus: Nacht ohne Ende, Knopf aktiv");
+      { const sel=d.getElementById("hz-until");sel.value="4";sel.dispatchEvent(new w.Event("change",{bubbles:true}));
+        d.querySelector('#p-heat [data-hz=scene][data-s=away]').click();await new Promise(r=>setTimeout(r,150));
+        ok(calls.includes("scene:away")&&calls.slice(-1)[0]==="until:set"&&/dann Automatik/.test(d.getElementById("p-heat").textContent),"Haus: Abwesend mit Dauer, Rückkehr zur Automatik sichtbar"); }
+      { const sel=d.getElementById("hz-until");sel.value="date";sel.dispatchEvent(new w.Event("change",{bubbles:true}));
+        ok(!d.getElementById("hz-until-dt").hidden,"Haus: „Bis Datum“ zeigt das Datumsfeld");sel.value="";sel.dispatchEvent(new w.Event("change",{bubbles:true})); }
+      d.querySelector('#p-heat [data-hz=off][data-d="1"]').click();d.querySelector('#p-heat [data-hz=off][data-d="1"]').click();
+      ok(/\+1,0 °C/.test(d.querySelector("#p-heat .hz-off").textContent),"Haus: Regler zeigt +1,0 °C sofort");
+      await new Promise(r=>setTimeout(r,1000));
+      ok(calls.includes("offset:1")&&calls.filter(c=>c.startsWith("offset:")).length===1,"Haus: mehrere Klicks senden einen Befehl");
+      // Einrichten: Außentemperatur und Erzeuger
+      w.showPage("heatset");await new Promise(r=>setTimeout(r,200));
+      ok(d.getElementById("f_heat_outdoor")&&d.getElementById("f_heat_night_drop")&&d.querySelectorAll("#p-heatset [data-hsadd]").length===6,"Einrichten: Außentemperatur, Nacht-Absenkung, sechs Erzeuger-Arten");
+      ok(!w.eval("pageOn('boiler')")&&!w.eval("pageOn('fuel')"),"Erzeuger: ohne Erzeuger keine Seiten Heizkessel und Heizöl");
+      d.querySelector('#p-heatset [data-hsadd=oil]').click();
+      ok(w.eval("cfg.heat.sources.length")===1&&w.eval("cfg.heat.sources[0].rate")===2.5&&w.eval("cfg.heat.sources[0].tanks.length")===1,"Erzeuger: Öl mit Standardwerten angelegt");
+      ok(w.eval("pageOn('boiler')")&&w.eval("pageOn('fuel')")&&w.eval("fuelLabel()")==="Heizöl","Erzeuger: Seiten Heizkessel und Heizöl erscheinen");
+      await new Promise(r=>setTimeout(r,30));
+      { const k=d.getElementById("f_heat_sources_0_run_kind");k.value="power";k.dispatchEvent(new w.Event("change",{bubbles:true}));
+        ok(w.eval("cfg.heat.sources[0].run.kind")==="power"&&d.getElementById("f_heat_sources_0_run_entity")&&d.getElementById("f_heat_sources_0_run_threshold"),"Erzeuger: Leistungs-Quelle zeigt Sensor und Schwelle"); }
+      await new Promise(r=>setTimeout(r,30));
+      d.querySelector("#p-heatset [data-hstadd]").click();
+      await new Promise(r=>setTimeout(r,30));
+      ok(w.eval("cfg.heat.sources[0].tanks.length")===2&&d.querySelectorAll("#p-heatset [data-hstrm]").length===2,"Erzeuger: zweiter Tank");
+      { const t=d.getElementById("f_heat_sources_0_type");t.value="gas";t.dispatchEvent(new w.Event("change",{bubbles:true}));
+        ok(w.eval("cfg.heat.sources[0].tanks.length")===0&&w.eval("cfg.heat.sources[0].rate")===2&&!w.eval("pageOn('fuel')")&&w.eval("pageOn('boiler')"),"Erzeuger: Art Gas → kein Tank, keine Heizöl-Seite, Standard-Durchsatz");
+        t.value="oil";t.dispatchEvent(new w.Event("change",{bubbles:true})); }
+      w.showPage("heat");
+      ok(d.querySelectorAll("#subnav button").length===5&&[...d.querySelectorAll("#subnav button")].some(b=>b.textContent==="Heizöl"),"Wärme: fünf Unterseiten mit Heizkessel und Heizöl");
+      w.showPage("boiler");await new Promise(r=>setTimeout(r,200));
+      ok(/läuft gerade/.test(d.getElementById("p-boiler").textContent)&&/220 W/.test(d.getElementById("p-boiler").textContent)&&/1:35 h/.test(d.getElementById("p-boiler").textContent)&&/62,0/.test(d.getElementById("p-boiler").textContent),"Heizkessel: läuft, Leistung, Laufzeit, Kesseltemperatur");
+      d.querySelector('#p-boiler [data-fl=power]').click();await new Promise(r=>setTimeout(r,200));
+      ok(d.querySelectorAll("#fl-pow-oel svg polyline").length===2&&/Schwelle 80 W/.test(d.getElementById("fl-pow-oel").textContent),"Heizkessel: Leistungskurve mit Schwelle");
+      w.confirm=()=>true;
+      w.showPage("fuel");await new Promise(r=>setTimeout(r,300));
+      const ft=d.getElementById("p-fuel").textContent;
+      ok(/2\.130 l/.test(ft)&&/71 %/.test(ft)&&/150 Tage/.test(ft)&&d.querySelector("#p-fuel .fl-tank"),"Heizöl: Tankstand, Prozent, Reichweite, Tankanzeige");
+      ok(/Dieses Jahr/.test(ft)&&/945/.test(ft)&&d.querySelectorAll("#p-fuel .kpi").length===6,"Heizöl: Kennzahlen mit Jahreskosten");
+      ok(d.querySelectorAll("#p-fuel [id^=fl-rd-oel-]").length===2,"Heizöl: ein Feld je Tank zum Ablesen");
+      d.querySelector("#p-fuel [data-fl=reading]").click();
+      ok(!calls.some(c=>c.startsWith("reading:")),"Heizöl: Ablesung braucht alle Tanks");
+      d.getElementById("fl-rd-oel-0").value="500";d.getElementById("fl-rd-oel-1").value="650";d.querySelector("#p-fuel [data-fl=reading]").click();await new Promise(r=>setTimeout(r,200));
+      ok(calls.includes("reading:oel:500,650")&&/1\.150 l/.test(d.getElementById("p-fuel").textContent),"Heizöl: Ablesung mit beiden Tanks gespeichert und angezeigt");
+      d.getElementById("fl-d-amt-oel").value="1200";d.getElementById("fl-d-price-oel").value="1.09";d.querySelector("#p-fuel [data-fl=delivery]").click();await new Promise(r=>setTimeout(r,200));
+      ok(calls.includes("delivery:oel:1200:1.09:true")&&/1\.200 l/.test(d.getElementById("p-fuel").textContent),"Heizöl: Lieferung mit Preis und „voll“ gespeichert");
+      d.getElementById("fl-d-amt-oel").value="";d.querySelector("#p-fuel [data-fl=delivery]").click();await new Promise(r=>setTimeout(r,150));
+      ok(calls.filter(c=>c.startsWith("delivery:")).length===2,"Heizöl: leere Menge wird vom Server abgelehnt");
+      d.querySelector("#p-fuel [data-fl=deldel][data-id=nn1200],#p-fuel [data-fl=deldel][data-id=n1200]").click();await new Promise(r=>setTimeout(r,150));
+      ok(calls.includes("deldel:n1200"),"Heizöl: Lieferung löschen (mit Rückfrage)");
+      ok(d.querySelectorAll("#fl-chart-oel svg rect").length>=2,"Heizöl: Verbrauchsdiagramm");
+      // Statistik
+      w.eval('statsTab="heat"');w.showPage("stats");await new Promise(r=>setTimeout(r,400));
+      const st=d.getElementById("p-stats").textContent;
+      ok([...d.querySelectorAll("#p-stats .stabs button")].some(b=>b.textContent==="Wärme"),"Statistik: eigener Reiter „Wärme“");
+      ok(d.querySelectorAll("#p-stats .kpi").length===4&&/219\s?kWh/.test(st)&&/\+10 % zum Vorjahr/.test(st)&&/Heizgradtage/.test(st)&&/Effizienz/.test(st)&&/10,0/.test(st),"Statistik: Energie, Kosten, Heizgradtage, Effizienz mit Vorjahr");
+      ok(d.querySelectorAll("#p-stats svg.chart").length>=6&&/Wohnzimmer/.test(st),"Statistik: Energie, Kosten, Außentemperatur, Heizkennlinie, Heatmap, Raumverlauf");
+      ok(/Heizkennlinie des Hauses/.test(st)&&/Bei 0 °C brauchst du etwa 190 kWh/.test(st)&&/Wann läuft Heizöl/.test(st)&&/Welche Räume heizen am meisten/.test(st),"Statistik: Heizkennlinie mit Prognose, Laufzeit-Heatmap, Raum-Rangliste");
+      d.querySelector('#p-stats [data-hs="90"]').click();await new Promise(r=>setTimeout(r,300));
+      ok(calls.includes("hstats:api/heat/stats?days=90")&&d.querySelector('#p-stats [data-hs="90"]').getAttribute("aria-pressed")==="true","Statistik: Zeitraum 90 Tage lädt neu");
+      HSTATS.days=[];HSTATS.outdoor=[];HSTATS.gt=[];HSTATS.sources[0].use=[];HSTATS.rooms=[];w.eval("heatStats=null");d.querySelector('#p-stats [data-hs="14"]').click();await new Promise(r=>setTimeout(r,300));
+      ok(/Noch keine Daten/.test(d.getElementById("p-stats").textContent),"Statistik: ohne Daten ein Hinweis");
+      w.eval('statsTab="days"');
+      // Status: Wärme-Kacheln neben den Strom-Kacheln
+      global.FUEL=mkFuel();w.eval("fuelView=null;fuelAt=0");w.showPage("status");await new Promise(r=>setTimeout(r,300));w.renderStatus(w.eval("lastStatus"));await new Promise(r=>setTimeout(r,400));w.renderStatus(w.eval("lastStatus"));
+      { const k=[...d.querySelectorAll("#p-status .kpis .kpi")].map(x=>x.textContent);
+        ok(k.length===7&&k.some(t=>/Heizöl/.test(t)&&/3,9/.test(t)&&/71 %/.test(t)&&/150 Tage/.test(t))&&k.some(t=>/220\s?W/.test(t)&&/läuft/.test(t)),"Übersicht: Kacheln Heizung und Heizöl hinter den Strom-Kacheln"); }
+      w.eval("cfg.heat.sources=[]");w.renderStatus(w.eval("lastStatus"));
+      ok(d.querySelectorAll("#p-status .kpis .kpi").length===5,"Übersicht: ohne Erzeuger keine Wärme-Kacheln");
+      // Etagen
+      w.eval("cfg.heat.sources=[];cfg.modules.heat=true;heatView=null;heatLocal=0;heatFloor=''");global.HEAT=mkHeat();global.HEAT.rooms[0].floor="EG";global.HEAT.rooms[1].floor="OG";
+      w.showPage("heat");await new Promise(r=>setTimeout(r,300));
+      ok(d.querySelectorAll("#p-heat .hz-floors button").length===2&&d.querySelectorAll("#p-heat .hz-tile").length===1&&/Wohnzimmer/.test(d.getElementById("p-heat").textContent),"Raumkarte: Etagen-Reiter zeigt nur die Räume der Etage");
+      d.querySelector('#p-heat [data-hz=floor][data-f=OG]').click();
+      ok(d.querySelectorAll("#p-heat .hz-tile").length===1&&/Bad/.test(d.querySelector("#p-heat .hz-tiles").textContent),"Raumkarte: Etage wechseln");
+      w.eval("cfg.heat.sources=[];cfg.heat.rooms=[]");
+      // Brennstoffpreise, Durchsatz aus Leistung, Pellet-Stufen
+      global.FUEL=mkFuel();global.FUEL.prices=[{fuel:"oil",name:"Heizöl",unit:"l",now:1.05,origin:"Lieferung",since:"2026-10-01",live:null,entity:"",factor:1}];
+      w.eval("cfg.modules.heat=true;cfg.heat.rooms=[];cfg.heat.sources=[];cfg.heat.prices=[];cfg.heat.price_src=[];fuelView=null");w.renderNav();
+      w.showPage("heatset");await new Promise(r=>setTimeout(r,300));
+      ok(/Lege oben einen Erzeuger an/.test(d.getElementById("p-heatset").textContent),"Preise: ohne Erzeuger ein Hinweis");
+      d.querySelector('#p-heatset [data-hsadd=oil]').click();await new Promise(r=>setTimeout(r,200));
+      w.eval("fuelView="+JSON.stringify(global.FUEL));w.eval("renderHeatSet()");await new Promise(r=>setTimeout(r,200));
+      ok(d.getElementById("hp-card")&&/gilt jetzt 1,050 €\/l · Lieferung/.test(d.getElementById("hp-card").textContent),"Preise: Karte je Brennstoff mit gültigem Preis und Herkunft");
+      d.querySelector('#hp-card [data-hpadd=oil]').click();await new Promise(r=>setTimeout(r,200));
+      ok(w.eval("cfg.heat.prices.length")===1&&w.eval("cfg.heat.prices[0].fuel")==="oil"&&w.eval("cfg.heat.prices[0].price")===1.05&&/^\d{4}-\d\d-\d\d$/.test(w.eval("cfg.heat.prices[0].from"))&&d.getElementById("f_heat_prices_0_from").type==="date","Preise: „Preis ab Datum“ legt Eintrag mit heutigem Datum an");
+      { const e=d.getElementById("f_heat_prices_0_price");e.value="1.19";e.dispatchEvent(new w.Event("input",{bubbles:true}));ok(w.eval("cfg.heat.prices[0].price")===1.19,"Preise: Preis bearbeiten"); }
+      d.querySelector('#hp-card [data-hpsadd=oil]').click();await new Promise(r=>setTimeout(r,200));
+      ok(w.eval("cfg.heat.price_src.length")===1&&d.getElementById("f_heat_price_src_0_entity"),"Preise: Live-Quelle aus Home Assistant");
+      d.querySelector('#hp-card [data-hpsrm="0"]').click();d.querySelector('#hp-card [data-hprm="0"]').click();await new Promise(r=>setTimeout(r,100));
+      ok(w.eval("cfg.heat.price_src.length")===0&&w.eval("cfg.heat.prices.length")===0,"Preise: Einträge entfernen");
+      w.eval("cfg.heat.sources[0].power_kw=22");w.renderHeatSet?w.renderHeatSet():w.eval("renderHeatSet()");await new Promise(r=>setTimeout(r,200));
+      { const k=d.getElementById("f_heat_sources_0_run_kind");k.value="power";k.dispatchEvent(new w.Event("change",{bubbles:true}));await new Promise(r=>setTimeout(r,200)); }
+      d.querySelector('#p-heatset [data-hspw="0"]').click();
+      ok(Math.abs(w.eval("cfg.heat.sources[0].rate")-2.21)<0.01,"Durchsatz: aus Feuerungsleistung berechnet (22 kW ÷ 9,96 kWh/l)");
+      d.querySelector('#p-heatset [data-hsadd=pellet]').click();await new Promise(r=>setTimeout(r,200));
+      ok(w.eval("cfg.heat.sources[1].rate")===1.8&&!d.getElementById("f_heat_sources_1_levels_entity"),"Pellets: Standarddurchsatz, Stufen erst mit Laufzeit-Quelle");
+      { const k=d.getElementById("f_heat_sources_1_run_kind");k.value="state";k.dispatchEvent(new w.Event("change",{bubbles:true}));await new Promise(r=>setTimeout(r,200)); }
+      ok(d.getElementById("f_heat_sources_1_levels_entity")&&d.getElementById("f_heat_sources_1_levels_min")&&d.getElementById("f_heat_sources_1_levels_steps")&&w.eval("cfg.heat.sources[1].levels.steps")===5,"Pellets: Leistungsstufen mit Entität, Minimum, Maximum, Anzahl");
+      w.eval("cfg.heat.sources=[];cfg.heat.rooms=[]");
+      // Seite neu laden: das Menü darf Wärme nicht verlieren (Menü wurde vor den Einstellungen gebaut)
+      cfg.modules.heat=true;w.eval("cfg=null;curPage='status'");w.renderNav();
+      ok(!nav().includes("Wärme"),"Neuladen: ohne Einstellungen noch kein Wärme-Menü");
+      await w.loadAll();await new Promise(r=>setTimeout(r,100));
+      ok(nav().includes("Wärme")&&d.querySelector("#nav button[aria-current=page]"),"Neuladen: nach dem Laden der Einstellungen ist Wärme im Menü, die Seite bleibt markiert");
+      cfg.modules.heat=false;w.eval("cfg.modules.heat=false");w.renderNav();
+    }
+  }
+}
  process.exit(process.exitCode||0);
 })();

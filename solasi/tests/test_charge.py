@@ -114,6 +114,21 @@ import pytest
 from test_integration import start, stop, wait_for
 
 
+@pytest.fixture(autouse=True)
+def fresh_state_files():
+    """Die Tests teilen sich einen Datenordner: Reste (Auftrag, Sperren, Stopp) dürfen nicht in den nächsten Test wandern."""
+    import util
+    def wipe():
+        for n in ("chargejob.json", "dislock.json", "safety.json"):
+            try:
+                os.remove(util.data_path(n))
+            except OSError:
+                pass
+    wipe()
+    yield
+    wipe()
+
+
 @pytest.mark.asyncio
 async def test_job_live_lifecycle(tmp_path):
     m, ctrl, ha, tasks = await start(str(tmp_path))
@@ -124,9 +139,9 @@ async def test_job_live_lifecycle(tmp_path):
         names = [u["name"] for u in ctrl.cfg["units"]]
         job, err = await ctrl.charge_start({"target": 60, "units": [names[1]], "power_w": 500}, "Test")
         assert job and not err
+        assert await wait_for(lambda: (ctrl.status.get("charge") or {}).get("active"))
         assert await wait_for(lambda: any(c[:2] == ("select", "select_option") and c[2].get("option") == "charge" for c in m.calls)
                               or any(c[:2] == ("number", "set_value") and c[2]["entity_id"] == "number.pwr_b" for c in m.calls))
-        assert ctrl.status["charge"]["active"]
         # Ziel erreicht -> Auftrag endet von selbst
         m.set_state("sensor.soc_b", 61)
         assert await wait_for(lambda: ctrl.chg_job is None)
@@ -223,6 +238,9 @@ async def test_sperre_api_ablauf_und_halten(tmp_path):
             assert (await c.post("/api/locks", json={"unit": "gibtsnicht", "on": True})).status == 400
             r = await (await c.post("/api/locks", json={"unit": names[0], "on": True})).json()
             assert names[0] in r["locks"]
+            r = await (await c.post("/api/locks", json={"unit": names[0], "on": True, "hours": 2})).json()
+            import time as _t
+            assert 1.9 * 3600 < r["locks"][names[0]]["until"] - _t.time() < 2.1 * 3600
             assert await wait_for(lambda: ctrl.status.get("locks") and names[0] in ctrl.status["locks"])
             assert await wait_for(lambda: any(u["dis_lock"] for u in ctrl.status["units"]))
             ctrl.locks[names[0]]["until"] = 1.0                 # abgelaufen

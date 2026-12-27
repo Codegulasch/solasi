@@ -1,5 +1,6 @@
 """SOLASI – Home-Assistant-Add-on (Ingress-Oberfläche + Regelung für Anker SOLIX)."""
 import asyncio
+import time
 import logging
 import os
 import signal
@@ -17,9 +18,9 @@ import hogs
 import meterhist
 import replay
 import selfcheck
-from controller import Controller, ConfigStore
+from controller import Controller, ConfigStore, module_on, clean_modules
 from ha import HA
-from util import data_path
+from util import data_path, now_local
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("solasi")
@@ -200,14 +201,14 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
 
     def _update_allowed(request):
         """Code einspielen darf nur der Besitzer über Home Assistant (Ingress), nie über den direkten Port."""
-        if direct:
+        if direct or request.app.get("direct", True):
             return web.json_response({"ok": False, "error": "Updates sind nur über die Home-Assistant-Oberfläche möglich, nicht über den direkten Zugang"}, status=403)
         return None
 
     @routes.post("/api/update/upload")
     async def update_upload(request):
         denied = _update_allowed(request)
-        if denied:
+        if denied is not None:    # aiohttp-Antworten gelten als „falsch“, deshalb ausdrücklich prüfen
             return denied
         if request.content_length and request.content_length > upd.MAX_ZIP:
             return web.json_response({"ok": False, "error": "Die Datei ist größer als 25 MB"}, status=413)
@@ -226,7 +227,7 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
     @routes.post("/api/update/rollback")
     async def update_rollback(request):
         denied = _update_allowed(request)
-        if denied:
+        if denied is not None:    # aiohttp-Antworten gelten als „falsch“, deshalb ausdrücklich prüfen
             return denied
         try:
             body = await request.json()
@@ -310,6 +311,25 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
             out["compare"] = ctrl.hogs.curve(dev, cmp_day, res)
         return web.json_response(out)
 
+    @routes.get("/api/hogs/day")
+    async def hogs_day(request):
+        q = request.query
+        devs = (store.cfg.get("hogs") or {}).get("devices") or []
+        info = ctrl.hogs.info()
+        today = now_local().strftime("%Y-%m-%d")
+        day = q.get("date") or today
+        try:
+            datetime.strptime(day, "%Y-%m-%d")
+        except ValueError:
+            return web.json_response({"error": "ungültiges Datum"}, status=400)
+        dev = q.get("dev") or None
+        if dev and dev not in {d["id"] for d in devs}:
+            return web.json_response({"error": "unbekanntes Gerät"}, status=400)
+        res = ctrl.hogs.day_overview(devs[:40], day, dev, float((store.cfg.get("prices") or {}).get("import_ct", 35.0)))
+        res["today"] = today
+        res["first"] = datetime.fromtimestamp(info["since"], now_local().tzinfo).strftime("%Y-%m-%d") if info.get("since") else None
+        return web.json_response(res)
+
     @routes.get("/api/hogs/discover")
     async def hogs_discover(_):
         """Leistungssensoren (W/kW) in Home Assistant, die als Stromfresser in Frage kommen."""
@@ -327,6 +347,158 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
         out.sort(key=lambda x: x["name"].lower())
         return web.json_response({"sensors": out[:300]})
 
+    @routes.get("/api/heat")
+    async def heat_get(_):
+        if not module_on(store.cfg, "heat"):
+            return web.json_response({"rooms": [], "heating": 0, "pump": None, "off": True})
+        return web.json_response(ctrl.heat.view())
+
+    @routes.get("/api/heat/discover")
+    async def heat_discover(_):
+        """Thermostate (climate) und Messwerte, die für Räume und Wärmepumpe in Frage kommen."""
+        have = {r["climate"] for r in (store.cfg.get("heat") or {}).get("rooms") or []}
+        out = []
+        for eid, st in (ha.states or {}).items():
+            if eid.startswith("climate.") and eid not in have:
+                a = st.get("attributes") or {}
+                out.append({"entity": eid, "name": a.get("friendly_name") or eid, "temp": a.get("current_temperature")})
+        out.sort(key=lambda x: x["name"].lower())
+        return web.json_response({"climates": out[:100]})
+
+    async def _heat_body(req):
+        try:
+            b = await req.json()
+        except Exception:  # noqa: BLE001
+            b = {}
+        return b if isinstance(b, dict) else {}
+
+    @routes.post("/api/heat/room")
+    async def heat_room(req):
+        b = await _heat_body(req)
+        rid = str(b.get("id") or "")
+        try:
+            if "temp" in b:
+                ok = await ctrl.heat.set_target(rid, b["temp"])
+            else:
+                ok = await ctrl.heat.set_mode(rid, str(b.get("mode") or ""))
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"ok": False, "error": f"Home Assistant: {e}"}, status=502)
+        if not ok:
+            return web.json_response({"ok": False, "error": "Raum oder Wert unbekannt"}, status=400)
+        ctrl.event("info", f"Wärme: {rid} {'→ ' + str(b['temp']) + ' °C' if 'temp' in b else '→ ' + str(b.get('mode'))} ({req.get('user') or 'Oberfläche'})")
+        return web.json_response({"ok": True, **ctrl.heat.view()})
+
+    @routes.post("/api/heat/scene")
+    async def heat_scene(req):
+        b = await _heat_body(req)
+        try:
+            n = await ctrl.heat.scene(str(b.get("scene") or ""), b.get("until"))
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"ok": False, "error": f"Home Assistant: {e}"}, status=502)
+        if not n:
+            return web.json_response({"ok": False, "error": "Szene unbekannt oder keine Räume"}, status=400)
+        ctrl.event("info", f"Wärme: Szene „{b.get('scene')}“ für {n} Räume ({req.get('user') or 'Oberfläche'})")
+        return web.json_response({"ok": True, **ctrl.heat.view()})
+
+    @routes.post("/api/heat/offset")
+    async def heat_offset(req):
+        b = await _heat_body(req)
+        try:
+            ok = await ctrl.heat.set_offset(b.get("offset"))
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"ok": False, "error": f"Home Assistant: {e}"}, status=502)
+        if not ok:
+            return web.json_response({"ok": False, "error": "Wert ungültig"}, status=400)
+        ctrl.event("info", f"Wärme: Haus {float(b['offset']):+.1f} °C ({req.get('user') or 'Oberfläche'})")
+        return web.json_response({"ok": True, **ctrl.heat.view()})
+
+    @routes.get("/api/heat/fuel")
+    async def heat_fuel(_):
+        if not module_on(store.cfg, "heat"):
+            return web.json_response({"sources": [], "off": True})
+        return web.json_response(ctrl.heat.fuel.view())
+
+    @routes.get("/api/heat/trace")
+    async def heat_trace(req):
+        if not module_on(store.cfg, "heat"):
+            return web.json_response({"step": 900, "points": [], "off": True})
+        try:
+            hours = int(req.query.get("hours", "24"))
+        except ValueError:
+            hours = 24
+        return web.json_response(ctrl.heat.fuel.trace(hours, req.query.get("room") or None))
+
+    @routes.get("/api/heat/stats")
+    async def heat_stats(req):
+        if not module_on(store.cfg, "heat"):
+            return web.json_response({"days": [], "sources": [], "rooms": [], "off": True})
+        try:
+            days = int(req.query.get("days", "30"))
+        except ValueError:
+            days = 30
+        return web.json_response(ctrl.heat.fuel.stats(days))
+
+    @routes.get("/api/heat/power")
+    async def heat_power(req):
+        """Leistung der Laufzeit-Quelle der letzten Stunden – Hilfe beim Einstellen der Schwelle."""
+        src = ctrl.heat.fuel.source(req.query.get("source", ""))
+        if not src or src["run"]["kind"] != "power":
+            return web.json_response({"points": [], "error": "Keine Leistungs-Quelle eingestellt"})
+        try:
+            hours = max(1, min(48, int(req.query.get("hours", "6"))))
+        except ValueError:
+            hours = 6
+        eid = src["run"]["entity"]
+        end = datetime.now(timezone.utc)
+        start = end - timedelta(hours=hours)
+        try:
+            raw = await ha.history([eid], start, end)
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"points": [], "error": f"Verlauf nicht lesbar: {e}"})
+        pts = sorted(replay.parse_history(raw).get(eid) or [])
+        kw = str(ha.attr(eid, "unit_of_measurement") or "").lower() == "kw"
+        n = 72
+        step = hours * 3600 / n
+        out, i, cur = [], 0, None
+        for k in range(n):
+            t = start.timestamp() + (k + 1) * step
+            while i < len(pts) and pts[i][0] <= t:
+                try:
+                    cur = float(pts[i][1]) * (1000.0 if kw else 1.0)
+                except (TypeError, ValueError):
+                    pass
+                i += 1
+            out.append(None if cur is None else round(cur))
+        return web.json_response({"points": out, "step_s": step, "threshold": src["run"]["threshold"], "unit": "W"})
+
+    async def _fuel_cmd(req, fn, what):
+        b = await _heat_body(req)
+        ok = fn(b)
+        if not ok:
+            return web.json_response({"ok": False, "error": "Angaben unvollständig oder Erzeuger unbekannt"}, status=400)
+        ctrl.event("info", f"Wärme: {what} ({req.get('user') or 'Oberfläche'})")
+        return web.json_response({"ok": True, **ctrl.heat.fuel.view()})
+
+    @routes.post("/api/heat/delivery")
+    async def heat_delivery(req):
+        f = ctrl.heat.fuel
+        return await _fuel_cmd(req, lambda b: f.add_delivery(str(b.get("source") or ""), str(b.get("date") or ""), b.get("amount"), b.get("price"), bool(b.get("full")), b.get("level")), "Lieferung eingetragen")
+
+    @routes.post("/api/heat/delivery/delete")
+    async def heat_delivery_del(req):
+        f = ctrl.heat.fuel
+        return await _fuel_cmd(req, lambda b: f.del_delivery(str(b.get("source") or ""), str(b.get("id") or "")), "Lieferung gelöscht")
+
+    @routes.post("/api/heat/reading")
+    async def heat_reading(req):
+        f = ctrl.heat.fuel
+        return await _fuel_cmd(req, lambda b: f.add_reading(str(b.get("source") or ""), b.get("level"), b.get("tanks") if isinstance(b.get("tanks"), list) else None), "Tankstand abgelesen")
+
+    @routes.post("/api/heat/reading/delete")
+    async def heat_reading_del(req):
+        f = ctrl.heat.fuel
+        return await _fuel_cmd(req, lambda b: f.del_reading(str(b.get("source") or ""), str(b.get("id") or "")), "Ablesung gelöscht")
+
     @routes.get("/api/locks")
     async def locks_get(_):
         return web.json_response({"locks": ctrl.lock_view()})
@@ -339,6 +511,11 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
             b = {}
         name = str(b.get("unit") or "")
         until = ctrl.until_from_time(b["until"]) if b.get("until") else 0
+        try:
+            if not until and float(b.get("hours") or 0) > 0:
+                until = time.time() + min(float(b["hours"]), 72) * 3600
+        except (TypeError, ValueError):
+            pass
         ok = ctrl.set_lock(name, bool(b.get("on")), until, "Von Hand")
         if not ok:
             return web.json_response({"ok": False, "error": "Speicher unbekannt"}, status=400)
@@ -455,6 +632,20 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
         ctrl.event("info", "Einstellungen gespeichert")
         return web.json_response({"ok": True})
 
+    @routes.post("/api/modules")
+    async def set_modules(request):
+        """Funktionen ein-/ausschalten: wirkt und speichert sofort (nur die Schalter, nichts sonst)."""
+        try:
+            b = await request.json()
+            cur = copy.deepcopy(store.cfg)
+            cur["modules"] = clean_modules({**(cur.get("modules") or {}), **(b if isinstance(b, dict) else {})})
+            await ctrl.save_config(cur)
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"ok": False, "error": str(e)}, status=400)
+        on = [k for k, v in store.cfg["modules"].items() if v]
+        ctrl.event("info", f"Funktionen geändert ({len(on)} aktiv, {request.get('user') or 'Oberfläche'})")
+        return web.json_response({"ok": True, "modules": store.cfg["modules"]})
+
     @routes.post("/api/kill")
     async def kill_api(_):
         did = await ctrl.kill("Von Hand gestoppt", "manual")
@@ -533,6 +724,59 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
                                   "name": at.get("friendly_name") or eid, "source": source,
                                   "days": meterhist.fill(daily, days)})
 
+    @routes.get("/api/dayline")
+    async def dayline_api(request):
+        import dayline as dl
+        dates = ctrl.dayline.dates()
+        date = request.query.get("date") or (dates[-1] if dates else now_local().strftime("%Y-%m-%d"))
+        if not ctrl.dayline._valid(date):
+            return web.json_response({"ok": False, "error": "Ungültiges Datum"}, status=400)
+        day = ctrl.dayline.get(date)
+        out = {"ok": True, "date": date, "step": dl.STEP, "first": dates[0] if dates else None, "last": dates[-1] if dates else None,
+               "today": now_local().strftime("%Y-%m-%d"), "has": day is not None}
+        if day is not None:
+            out.update(day)
+            out["sum"] = dl.summarize(day, store.cfg["soc"]["min"] + 1)
+        return web.json_response(out)
+
+    @routes.get("/api/meter_hourly")
+    async def meter_hourly(request):
+        eid = request.query.get("entity", "")
+        items = (store.cfg.get("meters") or {}).get("items", [])
+        item = next((i for i in items if i.get("entity") == eid), None)
+        if item is None:
+            return web.json_response({"ok": False, "error": "Unbekannter Zähler"}, status=400)
+        date = request.query.get("date") or now_local().strftime("%Y-%m-%d")
+        try:
+            dt = datetime.strptime(date, "%Y-%m-%d")
+        except ValueError:
+            return web.json_response({"ok": False, "error": "Ungültiges Datum"}, status=400)
+        back = max((now_local().replace(tzinfo=None) - dt).days, 0) + 9
+        try:
+            by_day, unit = await ctrl.water_hourly(eid, min(back, 120))
+        except Exception as e:  # noqa: BLE001
+            return web.json_response({"ok": False, "error": f"Kein Verlauf verfügbar ({e})"}, status=502)
+        f = meterhist.LITERS.get(unit)
+        k = f or 1.0
+        hours = by_day.get(date) or [None] * 24
+        conv = lambda a: [None if v is None else round(v * k, 3) for v in a]  # noqa: E731
+        prev = []
+        for i in range(1, 8):
+            d = (dt - timedelta(days=i)).strftime("%Y-%m-%d")
+            if d in by_day:
+                prev.append(sum(v or 0 for v in by_day[d]) * k)
+        try:
+            thr = float(item.get("leak_lph") or 5)
+        except (TypeError, ValueError):
+            thr = 5.0
+        nb = meterhist.night_base(hours)
+        total = sum(v or 0 for v in hours) * k
+        return web.json_response({
+            "ok": True, "entity": eid, "name": item.get("name") or eid, "date": date, "liters": bool(f), "unit": "l" if f else unit,
+            "hours": conv(hours), "total": round(total, 3), "avg7": round(sum(prev) / len(prev), 3) if prev else None,
+            "night": None if nb is None else {"min": round(nb["min"] * k, 2), "avg": round(nb["avg"] * k, 2)},
+            "leak_on": bool(item.get("leak")), "leak_lph": thr, "leak": bool(f and nb and nb["min"] * f > thr)})
+
     @routes.get("/api/stats")
     async def stats_api(request):
         try:
@@ -603,6 +847,7 @@ def build_app(ctrl, store, ha, accounts=None, direct=False):
 
     app = web.Application(middlewares=[make_direct_middleware(accounts)] if direct else [guard],
                           client_max_size=26 * 1024 * 1024)
+    app["direct"] = bool(direct)
     app.add_routes(routes)
     return app
 

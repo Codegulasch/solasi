@@ -2,6 +2,89 @@
 
 🇬🇧 [English version](CHANGELOG.en.md)
 
+## 2.12.3
+- **Sicherheit, behoben:** Über den eigenen Port (Vorgabe aus) ließ sich ein Update einspielen oder zurücksetzen, obwohl das nur über Home Assistant erlaubt sein soll. Solange kein Konto angelegt war, konnte das jeder im Heimnetz. Wer den Port freigegeben hat, sollte dieses Update einspielen.
+
+## 2.12.2
+- **Behoben: Überschießen bei trägen Speichern.** Reagiert ein Speicher erst nach 10 bis 15 Sekunden auf einen Sollwert (im Video: DACH bei hoher Solarleistung), rechnete SOLASI den noch nicht gelieferten Teil bereits mit. Der Sollwert schaukelte sich hoch (z. B. 986 → 1160 W), und sobald das Gerät reagierte, floss die Leistung ins Netz (bis 800 W Einspeisung, obwohl die Last längst weg war). Weicht die gemessene Abgabe eines Speichers länger als 8 Sekunden deutlich vom Sollwert ab, zählt jetzt die Messung. In der Simulation sank die mittlere Abweichung bei 10 bis 15 s Reaktionszeit von etwa 800 W auf etwa 400 W. Schnelle Speicher verhalten sich wie bisher. Braucht den Leistungssensor des Speichers (Abgabe).
+
+## 2.12.1
+- **Leer-Erkennung am Verhalten:** Fordert SOLASI mehr als 50 W über der Solarleistung eines Speichers an, die Batterie gibt aber 20 Sekunden lang nichts ab und der Ladestand liegt höchstens 3 Punkte über der Grenze, gilt der Speicher als leer („Nur Solar“) bis zum Wiedereinstieg. So greift die Regelung auch, wenn die Entladegrenze im Gerät höher liegt, als SOLASI weiß. Bisher dauerte es 90 Sekunden bis zur Sperre.
+
+## 2.12.0
+- **Regelung bei leeren Speichern überarbeitet.** Ein Speicher an der Entladegrenze gilt jetzt als **„leer, nur Solar“**: Er gibt nur noch Solarstrom ins Haus und entlädt die Batterie erst wieder, wenn er um **„Wiedereinstieg“** Punkte über der Grenze liegt (neu unter *Akku-Grenzen & Eco*, voreingestellt 5, mindestens die Hysterese). Vorher pendelte der Speicher um die Grenze, weil die Abgabe ständig zwischen „nur Solar“ und „voll“ wechselte.
+- **Behoben: Sollwert sank in 10-W-Schritten trotz Netzbezug.** Das Solar-Limit eines leeren Speichers hing an der gerade gemessenen Solarleistung. Drosselt der Speicher seinen Solareingang auf die angeforderte Abgabe, sank das Limit mit jedem Zyklus um 10 W. Jetzt zählt der **Höchstwert der letzten 60 Sekunden** und die **nachweislich abgegebene Leistung**. Liefert das Gerät alles, was gesetzt ist, tastet SOLASI in 40-W-Schritten weiter nach oben.
+- Neue Anzeige **„Nur Solar: <Speicher>“** (Übersicht und Karte), damit sichtbar ist, warum gerade Netzbezug besteht.
+
+## 2.11.1
+- **Behoben: Thermostate zeigten bei tado CE im Automatikbetrieb falsche Werte.** Die `climate`-Entität meldet dort teils veraltete Ist- und Soll-Temperaturen. SOLASI nimmt jetzt die **eigenen Sensoren des Geräts**: Temperatur, Ziel, Heizung in %, Fenster und Verbindung. Sie werden **automatisch** über den Namen des Raums gefunden; ein Raum gilt als „heizt“, wenn die Heizleistung über 0 % liegt. In *Wärme → Einrichten* kannst du je Raum Temperatur-, Ziel-, Ventil- und Fenster-Sensor auch von Hand festlegen (hat Vorrang).
+
+## 2.11.0
+- **Brennstoffpreise** (neu, *Wärme → Einrichten*): Eine Preisliste für alles, was du verheizt (Öl €/l, Gas €/m³, Pellets €/kg, Strom und Fernwärme €/kWh). Jeder Eintrag gilt **ab seinem Datum**, damit alte Monate in der Statistik zum damaligen Preis gerechnet werden. Der jüngste Preis gewinnt, egal ob aus einer **Lieferung**, der **Liste** oder einer **Live-Quelle**. Die Live-Quelle ist eine Entität aus Home Assistant (z. B. ein REST-Sensor von einem Preisportal) mit Faktor, etwa 0,01 bei „€ je 100 l“; SOLASI merkt sich den Wert je Tag. Der Preis je Erzeuger entfällt dafür; bisherige Werte bleiben als Rückfall erhalten.
+- **Leistungsstufen für den Pelletofen:** Nenne die Entität, die die aktuelle Stufe liefert (Zahl 1 bis 5, auch „P3“ oder „3“). SOLASI rechnet den Verbrauch je Stufe linear zwischen Stufe 1 (z. B. 0,85 kg/h) und der höchsten Stufe (z. B. 2,7 kg/h) und zählt so den Verbrauch während der Laufzeit genauer. Die Abweichung zu deinen Messungen gleicht ein Korrekturfaktor aus.
+- **Durchsatz einfacher bestimmen:** (1) Feuerungsleistung vom Typenschild eintragen, ein Knopf rechnet daraus l/h bzw. kg/h. (2) Der Durchsatz **kalibriert sich jetzt auch an Tank-Ablesungen**, nicht nur an Volltank-Lieferungen: aus den beiden jüngsten bekannten Tankständen und der Laufzeit dazwischen. Messungen unter 3 % des Tankinhalts werden ignoriert, damit Ablesefehler nichts verfälschen.
+- Kosten je Tag nutzen den an diesem Tag gültigen Preis (Heute, Monat, Jahr, Statistik).
+
+## 2.10.1
+- **Behoben: Menüpunkt „Wärme“ verschwand nach dem Neuladen der Seite.** Beim Start wurde das Menü gebaut, bevor die Einstellungen geladen waren, und kannte Wärme deshalb noch nicht; erst ein Aus- und Einschalten holte es zurück. Das Menü baut sich jetzt neu auf, sobald die Einstellungen da sind (auch nach Import und „Verwerfen“), und behält dabei die markierte Seite. Die Ursache in 2.9.1 war nur ein Teil des Problems.
+
+## 2.10.0
+- **Wärme neu gestaltet.** *Wärme → Räume* beginnt mit einem Blick aufs ganze Haus: Haus-Ø im Ring, ein Satz zum Zustand, Außentemperatur, ob der Erzeuger läuft und wie lange der Tank reicht. Darunter der Haus-Modus und die **Raumkarte als Wärmebild**: jede Kachel ist nach ihrer Temperatur eingefärbt (kalt blau, warm orange) und zeigt Heizen, offenes Fenster und Boost. Bei Räumen mit **Etage** (neues Feld unter *Einrichten*) gibt es einen Etagen-Umschalter. Tageswerte (Verbrauch, Laufzeit, Tank) und der **Verlauf der letzten 24 Stunden** (Haus-Ø, Außen, Erzeuger läuft) stehen darunter.
+- **Raum-Blatt:** Ein Tipp auf eine Kachel öffnet Soll-Regler, Auto/Boost/Aus und den 24-Stunden-Verlauf (Ist, Soll, Heizphasen). Neu: die **Aufheizzeit** – SOLASI misst bei jedem Heizlauf, wie viele Minuten der Raum für +1 °C braucht, und zeigt, wie lange es noch bis zum Soll dauert.
+- **Statistik → Reiter „Wärme“** (statt eigener Menüpunkt): Energie, Kosten, **Heizgradtage und Effizienz (kWh je Heizgradtag)** mit Vorjahr, die **Heizkennlinie** des Hauses (Tagesverbrauch über Außentemperatur, mit Ausgleichsgerade und Hochrechnung „bei 0 °C brauchst du etwa …“), eine **Heatmap „Wann läuft der Erzeuger?“** (14 Tage × Uhrzeit), die Rangliste der Räume nach Heizzeit sowie Strom und Wärme zusammen pro Monat.
+- **Übersicht:** Zwei neue Kacheln hinter Solar, Haus, Speicher und Netz: **Heizung** (Leistung, läuft/aus, kWh heute) und **Heizöl** (Liter heute, Tankstand, Reichweite). Ein Tipp öffnet die Seite. Ohne Erzeuger erscheinen sie nicht; ausblenden geht wie bei den anderen Kacheln unter *Anordnung*.
+- Der Energiefluss bleibt ein reiner Stromfluss.
+
+## 2.9.1
+- **Behoben: Menüpunkt „Wärme“ verschwand.** Die Schalter unter *Einrichtung → Funktionen* galten nur bis zum nächsten Neuladen, weil sie auf „Speichern“ warteten. Sie werden jetzt **sofort gespeichert** (Wärme, Stromfresser usw. bleiben, wie du sie eingestellt hast).
+
+## 2.9.0
+- **Haus-Modus:** Auf *Wärme → Räume* steuerst du alle Räume zentral: **Automatik, Komfort, Nacht, Abwesend, Urlaub**, optional mit **Dauer** (2 Stunden bis 2 Wochen oder bis zu einem Datum) – danach springt das Haus selbst zurück auf Automatik. Dazu ein **Haus-Regler ±°C**, der alle Räume gemeinsam wärmer oder kälter stellt; Räume, die aus sind oder boosten, bleiben unberührt. Nacht = Komfort minus eine einstellbare Absenkung.
+- **Wärmeerzeuger** (neu, unter *Wärme → Einrichten*): Öl, Gas, Pellets, Wärmepumpe, Fernwärme oder Strom – auch mehrere zugleich. SOLASI holt den Verbrauch aus der besten vorhandenen Quelle: **Zähler** in Home Assistant, **Leistung** über die Zeit, **Laufzeit × Durchsatz** (Leistung über einer Schwelle, Status oder Betriebsstundenzähler) oder – ganz ohne Technik – **Lieferungen plus Heizgradtage**. Der Erzeuger wird nur beobachtet, nie geschaltet.
+- **Seite „Heizkessel“:** läuft / aus, Leistung, Laufzeit und Starts heute, Verbrauch in Einheit und kWh, Kessel-, Vor- und Rücklauf- und Warmwassertemperatur. Eine **Leistungskurve** der letzten 6 Stunden mit eingezeichneter Schwelle hilft, „läuft“ sauber einzustellen.
+- **Seite „Heizöl“** (bei Gas „Gas“, bei Pellets „Pellets“): **Tankstand** (mehrere Tanks, geschätzt aus Lieferung oder Ablesung), **Reichweite in Tagen**, Verbrauch heute, Ø pro Tag, Monat, Jahr mit kWh und Kosten, Preis und Durchsatz. **Tankstand ablesen** und **Lieferung eintragen** (Datum, Menge, Preis, Tank danach voll). Bei jeder Volltank-Lieferung **kalibriert** sich der Durchsatz selbst.
+- **Seite „Wärme-Statistik“:** Energie und Kosten je Erzeuger (Tage, bei einem Jahr Monate), Vergleich zum Vorjahr, Außentemperatur und Heizgradtage, je Raum Ø Ist, Ø Soll, Heizzeit und Verlauf. Die Aufzeichnung läuft ab dem Einschalten.
+- **Einrichten:** Außentemperatur (Wetter-Entität oder Sensor), Nacht-Absenkung, Erzeuger mit Art, Läuft-Erkennung, Durchsatz, Zähler, Energie je Einheit, Preis, Tanks und Temperaturen. Heizkessel und Heizöl erscheinen erst, wenn ein passender Erzeuger angelegt ist.
+- **Neu im Hintergrund:** `/api/heat/fuel`, `/api/heat/stats`, `/api/heat/power`, `/api/heat/delivery`, `/api/heat/reading`, `/api/heat/offset`. Szenen nehmen optional `until` an.
+
+## 2.8.0
+- **Neu: Wärme.** Heizkörper-Thermostate (z. B. tado) anzeigen und steuern. Pro Raum Ist- und Solltemperatur, Heizzustand, Ventilstellung und Fensterhinweis; Soll in 0,5-Schritten, **Auto / Boost / Aus**, dazu Szenen für alle Räume (**Automatik, Komfort, Abwesend, Urlaub**). Boost läuft eine einstellbare Zeit (Standard 30 Minuten) und springt danach zurück auf Auto. Einrichten unter *Wärme → Einrichten*: Räume als Vorschläge aus Home Assistant übernehmen.
+- **Wärmepumpe (Anzeige):** Sensoren zuordnen (Strom, Wärmeleistung, Vor-/Rücklauf, Außen, Warmwasser); SOLASI zeigt Leistung, COP und Temperaturen. Eine Steuerung (Solar-Vorrang für die Wärmepumpe) folgt, sobald die Anbindung feststeht.
+- **Funktionen wählen:** Neue Seite *Einrichtung → Funktionen*. Steuern, Netz-Laden, Stromfresser, Phasen, Überschuss, Automatik, Was-wäre-wenn und Wärme lassen sich einzeln ein- und ausblenden (Menü, Schnellwahl, Suche). Einstellungen und Daten bleiben erhalten; Stromfresser-Aufzeichnung und Wärme pausieren im Hintergrund. Wärme ist standardmäßig aus.
+- **Suche & Befehle:** Heizungs-Szenen und Boost je Raum.
+
+## 2.7.0
+- **Neue Seite „Steuern“:** Die Schaltzentrale und Startseite. Betrieb **Aus / Test / Live** in einem Schalter, Modi, Energiefluss im gewohnten Design, je Speicher **Entladen sperren** (1 h, 4 h, bis morgen früh oder bis Freigabe), **Aus Netz laden** und **Pause**, dazu aufklappbare **Grenzen** (Entladegrenze, Ladegrenze, max. Entlade- und Ladeleistung) mit Reglern, die sofort gespeichert werden. Rechts: **Laufende Eingriffe** als Chips (mit ✕ zum Aufheben) und ein kompaktes **Netz-Laden**.
+- **Suchen & Befehle (Strg/Cmd+K):** Aktionen (sperren, freigeben, Pause, Modus, Betrieb, Netz-Laden, Not-Aus) und Einstellungen per Tipp-Suche, z. B. „sperren 4“ oder „sicherung“. Auch über das Suchsymbol in der Kopfleiste.
+- **Aufgeräumte Navigation:** Steuern, Fluss, Verlauf, Geräte, Automatik, Einrichtung, System, mit Unterseiten statt vieler Einzelpunkte. Der Energiefluss bleibt mit **Fluss** einen Tipp entfernt. Am Handy: Steuern, Fluss, Verlauf, Geräte, Mehr. Die klassische Ansicht bleibt wählbar.
+- **Einrichtung › Speicher aufgeräumt:** Oben die wichtigen Einstellungen; Verbindung & Entitäten, Messwerte, Grenzen im Speicher und Umladen & Abregelung als aufklappbare Abschnitte mit Status („alles erkannt“, „2 Entitäten unbekannt“). Abschnitte öffnen sich von selbst, wenn etwas fehlt.
+- **Solar zuerst (Regelung):** Reicht die Sonne eines Speichers für den Hausbedarf, deckt sie ihn direkt, und die Batterie dieses Speichers gibt nichts ab, sondern lädt. Erst der Rest kommt nach der Aufteilung (z. B. „nach Ladestand“) aus den Batterien. Behebt den Fall, dass ein fast leerer Speicher ins Haus abgibt, obwohl ein anderer gerade genug Solarstrom hat. Schaltbar unter *Regelung → Funktionen*, voreingestellt an.
+- **Kleinigkeiten:** Doppelte Sperre-Anzeige in der Kopfleiste entfernt. Die Sperren-Schnittstelle versteht jetzt auch eine Dauer in Stunden.
+
+## 2.6.1
+- **Tagesverlauf: Lücken werden nachgefüllt:** SOLASI füllt leere 5-Minuten-Felder aus dem Verlauf von Home Assistant (Solar, Haus, Netz, Speicher, Ladestand). Das passiert 45 Sekunden nach dem Start (für die letzten 3 Tage) und danach stündlich. Eigene Aufzeichnungen werden nie überschrieben. Der Tooltip vermerkt „aus HA-Verlauf rekonstruiert“, das Protokoll nennt die Zahl der gefüllten Felder.
+- **Lücken sichtbar:** Zeiträume ohne Daten (ab 15 Minuten) werden schraffiert und mit „keine Aufzeichnung“ beschriftet.
+- **Hintergrund:** Die beim ersten Start übernommene Datei der letzten 24 Stunden war nicht lückenlos; die Karte überbrückt solche Lücken mit einer geraden Linie, deshalb fiel es dort nicht auf.
+
+## 2.6.0
+- **Stromfresser: Tagesverlauf:** Neuer Reiter neben der Rangliste. Alle Geräte liegen gestapelt übereinander (mit „Rest (nicht gemessen)“ = Haus minus Geräte), mit Datum-Navigation und Tooltip je Uhrzeit. Per Chip schaltest du auf ein einzelnes Gerät um: Fläche des Geräts, das Haus als dünne Linie (rechte Skala), Verbrauch und Kosten mit Vergleich zum 7-Tage-Schnitt, Spitze, Standby sowie Laufzeit und Zyklen.
+- **Auffällig lange Läufe:** Läuft ein Gerät mit Zyklen (z. B. Kühlschrank) deutlich länger am Stück als in den letzten 7 Tagen, wird der Zeitraum rot markiert.
+- **Daten:** Es werden die vorhandenen Minutenwerte der letzten 90 Tage genutzt, auch für vergangene Tage. Die bisherige Leistungskurve (10 s, 1 min, 15 min) bleibt auf der Rangliste.
+
+## 2.5.1
+- **Tagesverlauf ohne Lücken:** Die Punkte wurden nach 300 Sekunden Laufzeit gesetzt; durch den Zeitversatz der Regelzyklen fiel dabei gelegentlich ein 5-Minuten-Feld aus (senkrechte Lücken im Diagramm). Die Mittelwerte gehören jetzt fest zu den 5-Minuten-Feldern der Uhr. Einzelne fehlende Felder, auch aus dem übernommenen 24-Stunden-Verlauf, werden im Diagramm überbrückt.
+- **Beta-Marke:** „Beta · lokal x.y.z“ in der Kopfzeile wird nicht mehr abgeschnitten.
+
+## 2.5.0
+- **Tagesverlauf in der Statistik:** Neuer Reiter *Tagesverlauf* im Stil der Dashboard-Karte (Solar gelb, Haus grau, aus Speichern türkis, dazu Netzbezug rot und Speicher lädt blau) mit Zeitachse 00–24 Uhr. Mit ◀ ▶, „Heute“ oder einer Datumsauswahl blätterst du durch die Tage; Maus oder Fingertipp zeigt Uhrzeit, Leistungen und Ladestand. Darunter stehen Tageskacheln mit Summen, Spitzen samt Uhrzeit, Autarkie und „Speicher leer ab“.
+- **Aufzeichnung:** SOLASI speichert dafür je Tag eine kleine Datei mit 5-Minuten-Mittelwerten (400 Tage, wenige MB). Der bisherige 24-Stunden-Verlauf wird beim ersten Start übernommen. Frühere Tage lassen sich nicht rekonstruieren.
+- **Wasser & Zähler:** Neuer Reiter mit dem Verbrauch pro Stunde (Balken, aus der HA-Langzeitstatistik, auch rückwirkend), Tagessumme, Vergleich mit dem 7-Tage-Schnitt und der Nachtgrundlast.
+- **Leck-Überwachung:** Unter *Zähler* je Wasserzähler einschaltbar. Fließt zwischen 00 und 05 Uhr in jeder Stunde mehr als der Grenzwert (voreingestellt 5 l/h), zeigt SOLASI einen Hinweis und sendet eine Meldung (einmal pro Tag, abschaltbar unter *Meldungen → Leck-Verdacht*).
+
+## 2.4.1
+- **Update-Upload zusätzlich abgesichert:** Das Einspielen und Zurücksetzen prüft jetzt doppelt, dass die Anfrage nicht über den direkten Port kommt.
+- **Tests:** Zwei Tests störten sich über gemeinsame Zustandsdateien (Auftrag, Sperren, Stopp) und konnten sporadisch fehlschlagen. Jeder Test startet jetzt sauber.
+
 ## 2.4.0
 - **Lokales Update (Beta):** Unter System → *Update (Beta)* (nur im Experten-Modus) lädst du das Repo-Zip hoch, ohne es auf GitHub zu veröffentlichen. SOLASI prüft die Datei (Aufbau, Dateitypen, Syntax, Probe-Import aller Module in einem eigenen Prozess), spielt den Code in den Datenordner ein und startet neu. Den Vorgänger behält SOLASI als Rückfall.
 - **Sicherheitsnetz:** Ein neues Startprogramm (`boot.py`) startet SOLASI vom lokalen Stand. Stürzt ein frisch eingespielter Stand in der ersten Minute ab, geht SOLASI sofort auf den Stand im Add-on zurück; die Oberfläche zeigt, was passiert ist. Kommt ein echtes Add-on-Update mit gleicher oder höherer Version, wird der lokale Stand verworfen.

@@ -265,3 +265,170 @@ def test_drei_speicher_nacheinander_und_nach_soc():
     cfg2 = mk_cfg(split="soc"); cfg2["units"].append(default_unit("Dritter"))
     _, u2, _ = run(300, (50, 30, 90), sets=(0, 0, 0), cfg=cfg2)
     assert len(u2) == 3 and u2[2]["p"] > u2[0]["p"] > u2[1]["p"] >= 0
+
+
+def _pv_units(cfg, socs, pvs, sets):
+    us = [mk_unit(cfg, i, soc, sets[i]) for i, soc in enumerate(socs)]
+    for u, pv in zip(us, pvs):
+        u["pv"] = pv
+    return us
+
+
+def test_solar_vorrang_vollster_deckt_haus_leerer_laedt():
+    # Screenshot-Fall: HÜTTE 22 % (580 W Solar), DACH 82 % (1630 W Solar), Haus 629 W, Netz ~0
+    cfg = mk_cfg(); cfg["units"][0]["max_dis"] = 800; cfg["units"][1]["max_dis"] = 800
+    us = _pv_units(cfg, (22, 82), (580, 1630), (120, 510))
+    d = decide(cfg, mk_snap(cfg, 1, us, has_pv=True, pv_w=2210))
+    assert us[0]["p"] == 0 and 600 <= us[1]["p"] <= 640
+    cfg["features"]["solar_first"] = False                      # aus: anteilig wie bisher
+    us = _pv_units(cfg, (22, 82), (580, 1630), (120, 510))
+    decide(cfg, mk_snap(cfg, 1, us, has_pv=True, pv_w=2210))
+    assert us[0]["p"] > 0
+
+
+def test_solar_vorrang_reicht_nicht_dann_naechster_und_batterie():
+    cfg = mk_cfg(); cfg["units"][0]["max_dis"] = 800; cfg["units"][1]["max_dis"] = 800
+    us = _pv_units(cfg, (30, 80), (150, 200), (0, 0))
+    decide(cfg, mk_snap(cfg, 600, us, has_pv=True, pv_w=350))
+    assert us[1]["p"] >= 190 and us[0]["p"] >= 140             # beide geben ihr Solar, der Rest kommt aus den Batterien
+    assert 560 <= sum(x["p"] for x in us) <= 600
+
+
+def test_solar_vorrang_nachts_wie_vorher():
+    cfg = mk_cfg()
+    a = [mk_unit(cfg, i, soc) for i, soc in enumerate((80, 40))]
+    decide(cfg, mk_snap(cfg, 400, a))
+    assert [x["p"] for x in a] == [280, 110]
+
+
+def _u(cfg, i, soc, setv, pv, real=0.0, **kw):
+    u = mk_unit(cfg, i, soc, setv, real=real)
+    u["pv"] = pv
+    u.update(kw)
+    return u
+
+
+def test_leer_zustand_bleibt_bis_wiedereinstieg():
+    cfg = mk_cfg(); cfg["soc"].update(min=5, hyst=3, restart=5)
+    # an der Grenze: leer, nur Solar
+    u = [_u(cfg, 0, 5, 0, 100), _u(cfg, 1, 40, 0, 0)]
+    d = decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["empty"] and not u[0]["elig_dis"] and u[0]["dcap"] == u[0]["pvcap"] == 90 and d["empty"] == ["U0"]
+    # kurz darüber, aber vorher leer: bleibt leer (kein Pendeln um die Grenze)
+    u = [_u(cfg, 0, 6, 0, 100, was_empty=True), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["empty"] and not u[0]["elig_dis"]
+    u = [_u(cfg, 0, 9, 0, 100, was_empty=True), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["empty"]
+    # Wiedereinstieg bei Grenze + 5
+    u = [_u(cfg, 0, 10, 0, 100, was_empty=True), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert not u[0]["empty"] and u[0]["elig_dis"]
+
+
+def test_solar_limit_sinkt_nicht_schrittweise():
+    cfg = mk_cfg(); cfg["soc"].update(min=5, hyst=3, restart=5)
+    # Speicher drosselt den Solareingang auf die Abgabe: gemessen 440 W, Höchstwert der letzten Minute 600 W
+    u = [_u(cfg, 0, 5, 450, 440, real=450, pv_peak=600), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["pvcap"] == 590
+    # ohne Höchstwert und ohne nachgewiesene Abgabe sinkt das Limit wie bisher mit der Messung
+    u = [_u(cfg, 0, 5, 0, 440), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["pvcap"] == 430
+
+
+def test_nachgewiesene_abgabe_haelt_limit():
+    cfg = mk_cfg(); cfg["soc"].update(min=5, hyst=3, restart=5)
+    u = [_u(cfg, 0, 5, 520, 400, real=520), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["pvcap"] == 560                      # gibt nachweislich 520 W ab, +40 W zum Weitertasten
+    u = [_u(cfg, 0, 5, 520, 400, real=300), _u(cfg, 1, 40, 0, 0)]
+    decide(cfg, mk_snap(cfg, 300, u))
+    assert u[0]["pvcap"] == 390                      # Gerät liefert weniger als gesetzt: nur Messwert zählt, kein Tasten
+
+
+def test_controller_merkt_hoechstwert_und_leer(tmp_path):
+    import time
+    from controller import Controller
+    c = Controller.__new__(Controller)
+    from types import SimpleNamespace
+    c.store = SimpleNamespace(cfg=mk_cfg())
+    c._pvh, c._empty, c._nobatt, c._lagsince = {}, {"U0": True}, {}, {}
+    u = [{"k": "U0", "pv": 400.0}]
+    c._track_units(u)
+    assert u[0]["pv_peak"] == 400.0 and u[0]["was_empty"] is True
+    u = [{"k": "U0", "pv": 300.0}]
+    c._track_units(u)
+    assert u[0]["pv_peak"] == 400.0
+    c._pvh["U0"] = [(time.monotonic() - 120, 900.0)]
+    u = [{"k": "U0", "pv": 300.0}]
+    c._track_units(u)
+    assert u[0]["pv_peak"] == 300.0                  # alter Höchstwert ist verfallen
+
+
+def test_leer_erkannt_am_verhalten():
+    import time
+    from types import SimpleNamespace
+    from controller import Controller
+    cfg = mk_cfg(); cfg["soc"].update(min=5, hyst=3, restart=5)
+    c = Controller.__new__(Controller)
+    c.store = SimpleNamespace(cfg=cfg)
+    c._pvh, c._empty, c._nobatt, c._lagsince = {}, {}, {}, {}
+    def unit(soc=6, st=680, pv=360, bat=0):
+        u = _u(cfg, 0, soc, st, pv, real=pv); u["bat"] = bat; return u
+    u = [unit()]
+    c._track_units(u)
+    assert not u[0]["no_batt"]                              # erst beobachten
+    c._nobatt["U0"] = time.monotonic() - 25                 # seit 25 s: fordert 680 W, liefert nur Solar
+    u = [unit()]
+    c._track_units(u)
+    assert u[0]["no_batt"]
+    d = decide(cfg, mk_snap(cfg, 300, u + [_u(cfg, 1, 40, 0, 0)]))
+    assert u[0]["empty"] and not u[0]["elig_dis"] and d["empty"] == ["U0"]
+    # Batterie gibt wieder ab: Zustand wird verworfen
+    u = [unit(bat=200)]
+    c._track_units(u)
+    assert not u[0]["no_batt"] and "U0" not in c._nobatt
+    # weit über der Grenze: kein Leer-Zustand
+    c._nobatt["U0"] = time.monotonic() - 25
+    u = [unit(soc=40)]
+    c._track_units(u)
+    assert not u[0]["no_batt"]
+
+
+def test_traeger_speicher_zaehlt_mit_messwert():
+    import time
+    from types import SimpleNamespace
+    from controller import Controller
+    cfg = mk_cfg()
+    c = Controller.__new__(Controller)
+    c.store = SimpleNamespace(cfg=cfg)
+    c._pvh, c._empty, c._nobatt, c._lagsince = {}, {}, {}, {}
+    def snap_units(set0, ac0):
+        u0 = mk_unit(cfg, 0, 60, set0); u0["ac"] = ac0; u0["pv"] = None
+        u1 = mk_unit(cfg, 1, 60, 0.0); u1["ac"] = 0.0; u1["pv"] = None
+        return [u0, u1]
+    # Sollwert 986, gemessene Abgabe 0: erst abwarten (kurze Abweichung ist normal)
+    u = snap_units(986, 0.0)
+    c._track_units(u)
+    assert not u[0]["lag"]
+    d = decide(cfg, mk_snap(cfg, 629, u))
+    assert d["net_balance"] == 629 + 986                       # wie bisher
+    # Abweichung besteht seit 10 s: träge, es zählt die Messung
+    c._lagsince["U0"] = time.monotonic() - 10
+    u = snap_units(986, 0.0)
+    c._track_units(u)
+    assert u[0]["lag"]
+    d = decide(cfg, mk_snap(cfg, 629, u))
+    assert d["net_balance"] == 629                              # kein Hochschaukeln mehr
+    # Gerät hat aufgeholt: wieder der Sollwert
+    u = snap_units(986, 960.0)
+    c._track_units(u)
+    assert not u[0]["lag"] and "U0" not in c._lagsince
+    # ohne Messwert bleibt es beim Sollwert
+    c._lagsince["U0"] = time.monotonic() - 10
+    u = snap_units(986, None)
+    c._track_units(u)
+    assert not u[0]["lag"]
